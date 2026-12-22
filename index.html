@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>retrojav</title>
+<style>
+:root{--lcd:#b5c98e;--tinta:#1d2614;--az:#0b5cad}
+*{box-sizing:border-box;margin:0}
+body{background:#7fb2e5 linear-gradient(#2f79c4,#7fb2e5 300px) no-repeat;color:#222;font:12px/1.45 Tahoma,Verdana,sans-serif}
+.w{max-width:760px;margin:0 auto;background:#fff;padding:10px 12px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;background:linear-gradient(#8ccbff,#2b86d9 50%,#0b5cad 51%,#2a8be0);color:#fff;border-radius:8px 8px 0 0;margin-top:10px}
+header .logo{font:bold italic 30px "Trebuchet MS",sans-serif;text-shadow:1px 2px 0 #043a73}
+header a{color:#fff;margin-right:12px}
+a{color:var(--az)}
+h2{font-size:13px;background:linear-gradient(#f4f9ff,#cfe3f8);border:1px solid #9dbfe3;padding:4px 8px;margin:6px 0}
+input,button,.btn{font:12px Tahoma,sans-serif}
+#q{width:100%;padding:5px;border:1px solid #7f9db9}
+button,.btn{background:linear-gradient(#fff,#d6e6f7);border:1px solid #6f97c4;border-radius:4px;padding:6px 12px;color:#123;cursor:pointer}
+:focus-visible{outline:2px solid #f80}
+.juegos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));column-gap:14px}
+.juego{display:flex;gap:8px;padding:8px 0;border-bottom:1px dotted #99b}
+.juego i{width:44px;height:52px;background:var(--lcd);border:2px solid #444}
+.juego b{display:block}
+.fotos{display:flex;flex-wrap:wrap;gap:12px}
+figure{text-align:center}figure img{height:130px;max-width:100%;object-fit:contain}
+#tres{display:block;margin:auto}
+#jugar{text-align:center}#jugar[hidden],main[hidden]{display:none}
+.consola{max-width:520px;margin:10px auto;background:#b9c0cc;border:1px solid #667;border-radius:18px;padding:14px}
+#pantalla{display:grid;place-content:center;aspect-ratio:176/208;background:var(--lcd);color:var(--tinta);border:4px solid #333;padding:8px}
+.num{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px;touch-action:manipulation}
+footer{border-radius:0 0 8px 8px;margin-bottom:10px;text-align:center;color:#567}
+
+#cielo{position:fixed;inset:0;z-index:-1}
+header .logo{animation:brillo 3s ease-in-out infinite}
+@keyframes brillo{50%{text-shadow:0 0 10px #fff,0 0 18px #6ff}}
+.w{box-shadow:0 0 18px #043a7355}
+h2{position:relative;overflow:hidden}
+h2::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,#fff,transparent);animation:barrido 4s infinite}
+@keyframes barrido{40%,100%{left:110%}}
+.juego{transition:transform .15s,background .15s;padding-left:4px;text-decoration:none;color:inherit}
+.juego:hover{transform:translateX(4px);background:linear-gradient(#fff,#dcefff)}
+.juego i{border-radius:6px;background:linear-gradient(#fff 0,#8ff0ff 45%,#168ae0 50%,#9be23c);display:grid;place-items:center;color:#053;font-weight:bold;font-size:10px;text-shadow:0 1px 0 #cff}
+.btn:hover,button:hover{box-shadow:0 0 8px #3cf}
+#marco{width:100%;aspect-ratio:4/3;border:4px solid #333;background:#000;border-radius:4px}
+#marco[hidden],#pantalla[hidden]{display:none}
+.acciones{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.nota{margin-top:8px;color:#445;font-size:11px}
+@media(prefers-reduced-motion:reduce){header .logo,h2::after{animation:none}.juego{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="cielo"></canvas>
+<header class="w"><span class="logo">retrojav</span><nav><a href="#juegos">Juegos</a><a href="#telefonos">Teléfonos</a></nav></header>
+
+<main>
+<section id="juegos"><div class="w"><h2>Juegos</h2><input type="search" id="q" placeholder="Buscar un juego" aria-label="Buscar un juego"><p id="vacio" aria-live="polite"></p><div class="juegos" id="lista"></div></div></section>
+
+<section id="telefonos"><div class="w"><h2>Los de la época</h2><canvas id="tres" width="220" height="200" aria-label="Celular en 3D"></canvas><div class="fotos" id="fotos"></div></div></section>
+</main>
+<div id="jugar" class="w" hidden><a class="btn" href="#juegos" style="text-decoration:none">Volver a los juegos</a>
+  <div class="tel consola"><h2 id="titulo"></h2><div id="pantalla" aria-live="polite"></div><iframe id="marco" title="Juego" hidden allow="fullscreen; autoplay" allowfullscreen></iframe>
+    <div class="num" id="num"></div>
+    <p class="nota" id="nota"></p>
+  </div>
+  <div class="acciones">
+    <button id="full">Pantalla completa</button>
+    <a id="abrir" class="btn" href="#" target="_blank" rel="noopener" style="text-decoration:none">Abrir juego aparte</a>
+  </div>
+</div>
+<footer class="w">retrojav. Fotos de Wikimedia Commons; autor y licencia en el enlace de cada una.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const JUEGOS=[
+  {nombre:"Collider 4D", url:"juegos/collider-4d.html", desc:"Shooter 3D estilo J2ME (320x240)", icono:"4D"}
+];
+const tarjetas=()=>$("lista").innerHTML=JUEGOS.map((j,i)=>[j,i]).filter(([j])=>j.nombre.toLowerCase().includes($("q").value.trim().toLowerCase())).map(([j,i])=>`<a class="juego" href="#juego-${i+1}"><i>${j.icono||"J2ME"}</i><span><b>${j.nombre}</b>${j.desc||"Pantalla 176x208"}</span></a>`).join("");
+$("q").oninput=()=>{tarjetas();$("vacio").textContent=$("lista").children.length?"":"No hay juegos con ese nombre. Prueba otra búsqueda."};
+tarjetas();
+$("num").innerHTML=["1","2","3","4","5","6","7","8","9","*","0","#"].map(t=>`<button>${t}</button>`).join("");
+const pulsar=t=>{$("marco").contentWindow?.postMessage({tecla:t},"*");$("pantalla").textContent="Tecla "+t+". El juego irá aquí."};
+$("num").onclick=e=>{if(e.target.tagName=="BUTTON")pulsar(e.target.textContent)};
+addEventListener("keydown",e=>{if(!$("jugar").hidden&&/^[0-9*#]$/.test(e.key))pulsar(e.key)});
+$("full").onclick=()=>$($("marco").hidden?"pantalla":"marco").requestFullscreen?.();
+const ruta=()=>{
+  const m=location.hash.match(/^#juego-(\d+)$/),j=m&&JUEGOS[m[1]-1];
+  $("jugar").hidden=!j;document.querySelector("main").hidden=!!j;
+  if(j){$("titulo").textContent=j.nombre;$("pantalla").textContent="El juego irá aquí.";
+    const u=j.url;$("marco").hidden=!u;$("pantalla").hidden=!!u;$("marco").src=u||"about:blank";
+    $("abrir").href=u||"#";$("abrir").style.display=u?"":"none";
+    $("nota").textContent=u?"Tip: para jugar cómodo usa «Pantalla completa» o «Abrir juego aparte». El teclado numérico envía teclas al juego.":"";
+    scrollTo(0,0)}
+  else{$("marco").src="about:blank";if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()}
+};
+addEventListener("hashchange",ruta);ruta();
+
+["Nokia 3310 Blue R7309170 (retouch).png","Nokia 3310 grey all sides.jpg","Motorola RAZR V3x.jpg"].forEach((f,i)=>{
+  const n=["Nokia 3310","Nokia 3310 por todos lados","Motorola RAZR V3x"][i],u=encodeURIComponent(f.replace(/ /g,"_"));
+  $("fotos").insertAdjacentHTML("beforeend",`<figure><img loading="lazy" alt="${n}" src="https://commons.wikimedia.org/wiki/Special:FilePath/${u}?width=500"><figcaption>${n}<br><a href="https://commons.wikimedia.org/wiki/File:${u}">Autor y licencia</a></figcaption></figure>`);
+});
+
+if(window.THREE){try{
+  const r=new THREE.WebGLRenderer({canvas:$("tres"),alpha:true,antialias:true});
+  const e=new THREE.Scene(),c=new THREE.PerspectiveCamera(40,1.1,.1,50);c.position.z=7.5;
+  const tel=new THREE.Group();e.add(tel);
+  const caja=(w,h,d,col,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshPhongMaterial({color:col}));m.position.set(x,y,z);tel.add(m)};
+  caja(2,4.4,.6,0x2d4a7a,0,0,0);caja(1.6,1.6,.05,0xb5c98e,0,.95,.33);
+  for(let i=0;i<12;i++)caja(.4,.25,.12,0xd5d9e0,(i%3-1)*.55,-.35-Math.floor(i/3)*.45,.34);
+  const l=new THREE.DirectionalLight(0xffffff,.8);l.position.set(2,3,5);e.add(l,new THREE.AmbientLight(0xffffff,.5));
+  const quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  (function paso(t){tel.rotation.y=quieto?.4:Math.sin((t||0)/1500)*.7;r.render(e,c);if(!quieto)requestAnimationFrame(paso)})();
+}catch(x){}}
+if(window.THREE){try{
+  const r=new THREE.WebGLRenderer({canvas:$("cielo"),alpha:true,antialias:true});
+  const e=new THREE.Scene(),c=new THREE.PerspectiveCamera(60,1,.1,100);c.position.z=14;
+  const piezas=[];
+  const geos=[new THREE.TorusGeometry(.8,.25,12,32),new THREE.IcosahedronGeometry(.8,0),new THREE.SphereGeometry(.6,20,20)];
+  for(let i=0;i<36;i++){
+    const m=new THREE.Mesh(geos[i%3],new THREE.MeshPhongMaterial({color:[0xc8f4ff,0xb6ff5a,0xff8ad8][i%3],shininess:150,transparent:true,opacity:.7}));
+    m.position.set(Math.random()*34-17,Math.random()*24-12,-Math.random()*8);e.add(m);piezas.push(m);
+  }
+  const l=new THREE.DirectionalLight(0xffffff,.9);l.position.set(2,3,5);e.add(l,new THREE.AmbientLight(0xffffff,.5));
+  let mx=0;addEventListener("pointermove",v=>mx=v.clientX/innerWidth-.5);
+  const medir=()=>{r.setSize(innerWidth,innerHeight);c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();r.render(e,c)};
+  addEventListener("resize",medir);medir();
+  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)(function paso(){
+    piezas.forEach(m=>{m.rotation.x+=.008;m.rotation.y+=.01;m.position.y+=.012;if(m.position.y>13)m.position.y=-13});
+    c.position.x+=(mx*3-c.position.x)*.04;r.render(e,c);requestAnimationFrame(paso);
+  })();
+}catch(x){}}
+</script>
+</body>
+</html>
