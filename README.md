@@ -1,43 +1,30 @@
 # retrojav
 
-Página web retro para jugar juegos estilo J2ME en el navegador.
+A tiny chill Y2K-style web page for playing retro Java-phone-style games in the browser.
 
-## Juego incluido
+**Live site:** https://jhoniwana.github.io/retrojav/
 
-- **Collider 4D** (`juegos/collider-4d.html`) — port HTML5 autocontenido (320x240).
+## What's inside
 
-## Estructura
+- `index.html` — the main site (game catalog + player).
+- `juegos/collider-4d.html` — **Collider 4D** (self-contained HTML5 port, 320x240).
 
-- `index.html` — página principal (catálogo + visor).
-- `juegos/` — archivos HTML de los juegos.
+## Add another game
 
-## Agregar un juego
-
-1. Copia el archivo `.html` del juego dentro de `juegos/`.
-2. En `index.html`, agrega una entrada en el arreglo `JUEGOS`:
+1. Put the game's `.html` file inside `juegos/`.
+2. Add an entry to the `JUEGOS` array in `index.html`:
 
 ```js
 const JUEGOS = [
-  { nombre: "Collider 4D", url: "juegos/collider-4d.html", desc: "Shooter 3D estilo J2ME (320x240)", icono: "4D" },
-  { nombre: "Mi juego", url: "juegos/mi-juego.html", desc: "Descripción corta", icono: "J2" },
+  { nombre: "Collider 4D", url: "juegos/collider-4d.html", desc: "3D shooter, J2ME style (320x240)", icono: "4D" },
+  { nombre: "My Game", url: "juegos/my-game.html", desc: "Short description", icono: "JG" },
 ];
 ```
 
-## Publicar en GitHub Pages
-
-1. Crea un repo en GitHub (por ejemplo `retrojav`).
-2. Sube estos archivos a la rama `main`.
-3. En GitHub: **Settings → Pages → Build and deployment**.
-4. En **Source** elige `Deploy from a branch`.
-5. Selecciona rama `main` y carpeta `/ (root)`.
-6. Guarda. Tu sitio quedará en `https://<tu-usuario>.github.io/retrojav/`.
-
-## Uso local
-
-Abre `index.html` en un navegador, o sirve la carpeta con un servidor estático:
+## Run locally
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Luego entra a `http://localhost:8000`.
+Then open `http://localhost:8000`.
