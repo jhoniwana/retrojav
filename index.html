@@ -313,9 +313,33 @@
     </nav>
   </header>
 
-      <a href="#games">Games</a>
-      <a href="#about">About</a>
-      <a href="https://github.com/jhoniwana/retrojav" target="_blank" rel="noopener">GitHub</a>
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-inner">
+        <div>
+          <span class="eyebrow">Y2K MOBILE ARCADE</span>
+          <h1>Play Java classics.<br><span class="pop">No install. Just vibes.</span></h1>
+          <p>retrojav brings old-school J2ME phone games back to life in your browser. Pick a cover, tap play, and get that tiny-screen magic on any device.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#games">Browse games</a>
+            <a class="btn" id="hero-play" href="#game-1">Play now</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><b id="stat-games">0</b> games ready</div>
+            <div class="stat"><b>100%</b> browser play</div>
+            <div class="stat"><b>Y2K</b> chill mode</div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <canvas id="hero-3d" width="360" height="280" aria-label="3D floating retro game scene"></canvas>
+          <div class="hero-badge">FREE<br>TO PLAY</div>
+        </div>
+      </div>
+      <div class="scanline" aria-hidden="true"></div>
+    </section>
+
+    <!-- GAME CATALOG -->
+    <section id="games" class="panel">
       <div class="panel-title">
         <h2>Games</h2>
         <span class="pill">free to play</span>
@@ -423,6 +447,12 @@
     $("empty").hidden = items.length !== 0;
     $("game-count").textContent = GAMES.length + (GAMES.length === 1 ? " game" : " games");
     const sg = document.getElementById("stat-games"); if (sg) sg.textContent = String(GAMES.length);
+    const hp = document.getElementById("hero-play");
+    if (hp && GAMES.length) {
+      const featured = GAMES.length; // last added
+      hp.href = "#game-" + featured;
+      hp.textContent = "Play " + GAMES[featured - 1].name;
+    }
   }
 
   function escapeHtml(str) {
