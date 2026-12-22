@@ -564,6 +564,18 @@
         displayCtx = displayCanvas.getContext('2d');
         displayCtx.imageSmoothingEnabled = false;
 
+        // Optional cover art passed by the catalog page: ?cover=covers/foo.png
+        try {
+            var params = new URLSearchParams(location.search);
+            var cover = params.get('cover');
+            var coverEl = $('boot-cover');
+            if (cover && coverEl && !/^https?:/i.test(cover) && !cover.startsWith('//')) {
+                coverEl.src = cover;
+                coverEl.classList.add('show');
+                coverEl.onerror = function () { coverEl.classList.remove('show'); };
+            }
+        } catch (e) {}
+
         initPad();
         fitScreen();
         window.addEventListener('resize', fitScreen);

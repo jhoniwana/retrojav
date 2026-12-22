@@ -70,6 +70,18 @@
     box-shadow: 0 10px 30px rgba(40,50,90,.28), 0 1px 0 rgba(255,255,255,.6) inset;
     backdrop-filter: blur(4px);
   }
+  .boot-cover {
+    width: min(180px, 52vw);
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 3px solid rgba(255,255,255,.75);
+    box-shadow: 0 8px 20px rgba(20,30,60,.28);
+    margin: 0 auto 14px;
+    display: none;
+    background: rgba(255,255,255,.15);
+  }
+  .boot-cover.show { display: block; }
   .boot-brand {
     font-size: 11px;
     letter-spacing: 2px;
@@ -447,6 +459,7 @@
   <div id="start-overlay" class="overlay">
     <div class="boot-card">
       <div class="boot-brand">retrojav · mobile classic</div>
+      <img id="boot-cover" class="boot-cover" alt="Game cover" />
       <h1>{{GAME_NAME}}</h1>
       <h2>J2ME &middot; {{SCREEN_W}}&times;{{SCREEN_H}}</h2>
       <div class="start">Tap to play</div>

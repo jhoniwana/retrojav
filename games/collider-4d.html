@@ -49,6 +49,8 @@
       linear-gradient(180deg, #7fc3ff 0%, #9a9df0 45%, #f0a8d8 100%);
     cursor: pointer; z-index: 10; padding: 20px; box-sizing: border-box; }
   .boot-card { width: min(420px, 92vw); background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.55); border-radius: 24px; padding: 22px 20px 18px; box-shadow: 0 10px 30px rgba(40,50,90,.28), 0 1px 0 rgba(255,255,255,.6) inset; backdrop-filter: blur(4px); }
+  .boot-cover { width: min(180px, 52vw); aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; border: 3px solid rgba(255,255,255,.75); box-shadow: 0 8px 20px rgba(20,30,60,.28); margin: 0 auto 14px; display: none; background: rgba(255,255,255,.15); }
+  .boot-cover.show { display: block; }
   .boot-brand { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #eaf7ff; margin-bottom: 10px; text-shadow: 0 1px 0 rgba(30,60,110,.35); }
   .overlay h1 { font-size: clamp(28px, 7vw, 42px); margin: 0 0 6px; line-height: 1.05; font-style: italic; background: linear-gradient(180deg,#ffffff 0%,#eef8ff 35%,#9ec6f0 50%,#e9f6ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(1px 2px 0 rgba(25,55,100,.45)); }
   .overlay h2 { font-size: 12px; font-weight: normal; margin: 0 0 18px; color: #e9f5ff; letter-spacing: 3px; text-shadow: 0 1px 0 rgba(30,60,110,.25); }
@@ -366,6 +368,7 @@
   <div id="start-overlay" class="overlay">
     <div class="boot-card">
       <div class="boot-brand">retrojav · mobile classic</div>
+      <img id="boot-cover" class="boot-cover" alt="Game cover" />
       <h1>Collider 4D</h1>
       <h2>J2ME · 320×240</h2>
       <div class="start">Tap to play</div>
@@ -1798,6 +1801,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
         displayCanvas.height = H;
         displayCtx = displayCanvas.getContext('2d');
         displayCtx.imageSmoothingEnabled = false;
+
+        // Optional cover art passed by the catalog page: ?cover=covers/foo.png
+        try {
+            var params = new URLSearchParams(location.search);
+            var cover = params.get('cover');
+            var coverEl = $('boot-cover');
+            if (cover && coverEl && !/^https?:/i.test(cover) && !cover.startsWith('//')) {
+                coverEl.src = cover;
+                coverEl.classList.add('show');
+                coverEl.onerror = function () { coverEl.classList.remove('show'); };
+            }
+        } catch (e) {}
 
         initPad();
         fitScreen();
