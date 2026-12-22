@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#23272c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>{{GAME_TITLE}}</title>
+<style>
+  html, body {
+    margin: 0; padding: 0;
+    background: #000;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    touch-action: manipulation;
+  }
+  @supports (height: 100dvh) { body { height: 100dvh; } }
+  #stage {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #screen {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    background: #000;
+    outline: none;
+    touch-action: none;
+  }
+
+  /* ============ pantalla de arranque (LCD monocromo, plano) ============ */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: "Courier New", monospace;
+    color: #9db98a;
+    background: #071008;
+    cursor: pointer;
+    z-index: 10;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+  .overlay h1 {
+    font-size: 32px;
+    margin: 0 0 4px;
+    color: #b7e59a;
+    letter-spacing: 3px;
+  }
+  .overlay h2 {
+    font-size: 13px;
+    font-weight: normal;
+    margin: 0 0 24px;
+    color: #6f8f63;
+    letter-spacing: 5px;
+  }
+  .overlay .start {
+    font-size: 16px;
+    animation: pulse 1.4s infinite step-end;
+    margin-bottom: 24px;
+  }
+  @keyframes pulse { 0%,100% {opacity:.4} 50% {opacity:1} }
+  .controls {
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: #8aa87e;
+    border: 1px solid #2c4430;
+    padding: 12px 20px;
+    background: #0c140e;
+    max-width: 92vw;
+    box-sizing: border-box;
+  }
+  .controls b { color: #cfe8bd; }
+  #exit-overlay, #error-overlay { display: none; }
+  #error-overlay { background: #180404; cursor: default; }
+  #error-overlay h1 { color: #e08a8a; font-size: 22px; }
+  #error-msg {
+    max-width: 90%;
+    max-height: 55vh;
+    overflow: auto;
+    text-align: left;
+    font-size: 12px;
+    color: #e8c9c9;
+    white-space: pre-wrap;
+  }
+  .foot { margin-top: 20px; font-size: 11px; color: #4c6a44; }
+
+  /* ============================================================
+   * TELEFONO: cuerpo grafito + teclado fisico estilo candybar 2003
+   * Bisel de 1px duro (sin difuminos ni degradados): plastico moldeado.
+   * ============================================================ */
+  #gamepad {
+    display: none;
+    font-family: "Courier New", monospace;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    z-index: 5;
+    background: #23272c;
+  }
+  #gamepad.on { display: flex; }
+
+  .vbtn {
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    box-sizing: border-box;
+    background: #d6d6cd;
+    color: #2b2e33;
+    border: 0;
+    border-top: 1px solid #f4f4ee;        /* bisel superior */
+    border-bottom: 1px solid #a3a39a;     /* bisel inferior */
+    box-shadow: inset 1px 0 0 rgba(255,255,255,.35),
+                inset -1px 0 0 rgba(0,0,0,.16),
+                0 2px 0 #101318;          /* tecla salida del cuerpo (dura) */
+    border-radius: 3px;
+  }
+  .vbtn.press {
+    background: #c0c0b6;
+    transform: translateY(2px);
+    box-shadow: inset 1px 0 0 rgba(255,255,255,.2),
+                inset -1px 0 0 rgba(0,0,0,.24),
+                0 0 0 #101318;
+    border-top-color: #d6d6cd;
+    border-bottom-color: #8f8f86;
+  }
+
+  /* fila de softkeys: dos rayitas + tecla C, como S60 */
+  .pad-softbar {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+  .sb {
+    flex: 1 1 0;
+    height: 32px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .sb .dash {
+    width: 26px; height: 3px;
+    background: #2b2e33;
+    border-radius: 2px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.5);
+  }
+  .sb small { font-size: 11px; color: #7e838a; font-weight: bold; }
+  .sb.key-c { flex: 0 0 48px; font-weight: bold; font-size: 15px; }
+
+  /* pad de navegacion + FIRE */
+  .pad-navi {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  #dpad {
+    display: grid;
+    grid-template-columns: repeat(3, var(--db));
+    grid-template-rows: repeat(3, var(--db));
+    background: #1d2228;
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid #0f1216;
+    box-shadow: inset 0 1px 0 #38404a, 0 2px 0 #101318;
+  }
+  .dbtn {
+    margin: 1px;
+    border-radius: 5px;
+    font-size: calc(var(--db) * .42);
+    line-height: 1;
+    color: #3a3e44;
+  }
+  /* colocacion en cruz dentro de la rejilla 3x3 (sin esto el flujo
+     natural alinea ▲◀● / ▶▼ y el centro acaba arriba a la derecha) */
+  .dbtn.up    { grid-area: 1 / 2; }
+  .dbtn.left  { grid-area: 2 / 1; }
+  .dbtn.center{ grid-area: 2 / 2; }
+  .dbtn.right { grid-area: 2 / 3; }
+  .dbtn.down  { grid-area: 3 / 2; }
+  .dbtn.center {
+    display: flex; align-items: center; justify-content: center;
+    background: #c8c8bf;
+    border-radius: 50%;
+    box-shadow: inset 0 1px 0 #ecece4, inset 0 -1px 0 #a3a39a;
+  }
+  .dbtn.center::after {           /* hoyuelo del pad */
+    content: "";
+    width: 26%; height: 26%;
+    border-radius: 50%;
+    background: #adada4;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.45);
+  }
+  #firewrap { display: flex; align-items: center; }
+  #firebtn {
+    width: var(--fire); height: var(--fire);
+    border-radius: 50%;
+    font-size: calc(var(--fire) * .16);
+    font-weight: bold; letter-spacing: 1px;
+    background: #467d52;                   /* verde tecla de llamada */
+    color: #eaf5ec;
+    border-top: 1px solid #7db98a;
+    border-bottom: 1px solid #2c5738;
+    box-shadow: inset 1px 0 0 rgba(255,255,255,.25),
+                inset -1px 0 0 rgba(0,0,0,.3),
+                0 3px 0 #16311f;
+  }
+  #firebtn.press {
+    background: #3a6b45;
+    transform: translateY(3px);
+    box-shadow: inset 1px 0 0 rgba(255,255,255,.15),
+                inset -1px 0 0 rgba(0,0,0,.35),
+                0 0 0 #16311f;
+    border-top-color: #5c9a6b;
+    border-bottom-color: #234730;
+  }
+
+  /* teclado T9: digito + letras, 4 filas x 3 */
+  .pad-t9 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    width: 100%;
+  }
+  .tk {
+    height: clamp(30px, 5.4vh, 44px);
+    flex: 0 0 auto;
+  }
+  .tk b { font-size: 17px; line-height: 1.1; font-weight: bold; }
+  .tk small { font-size: 9px; line-height: 1.3; color: #7e838a; letter-spacing: 1px; }
+  .tk .only { visibility: hidden; }   /* 1, *, #, 0 sin letras */
+
+  /* botones de esquina: teclas cuadradas de plastico */
+  #pad-toggle, #fs-btn {
+    position: fixed;
+    top: calc(6px + env(safe-area-inset-top));
+    z-index: 15;
+    width: 34px; height: 30px;
+    padding: 0;
+    border-radius: 3px;
+    background: #d6d6cd;
+    border-top: 1px solid #f4f4ee;
+    border-bottom: 1px solid #a3a39a;
+    box-shadow: inset 1px 0 0 rgba(255,255,255,.35),
+                inset -1px 0 0 rgba(0,0,0,.16),
+                0 2px 0 #101318;
+    color: #2b2e33;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #pad-toggle:active, #fs-btn:active {
+    transform: translateY(2px);
+    box-shadow: inset 1px 0 0 rgba(255,255,255,.2), 0 0 0 #101318;
+    background: #c0c0b6;
+  }
+  #pad-toggle { right: calc(8px + env(safe-area-inset-right)); }
+  #fs-btn { right: calc(48px + env(safe-area-inset-right)); display: none; }
+  body.touch-ui #fs-btn { display: flex; }
+
+  /* ---- VERTICAL: el juego arriba, el telefono entero abajo ---- */
+  @media (orientation: portrait) {
+    body.pad-on { background: #262a30; }
+    body.pad-on #stage {
+      flex-direction: column;
+      background: #262a30;
+    }
+    /* auricular del telefono sobre la pantalla */
+    body.pad-on #stage::before {
+      content: "";
+      width: 64px; height: 5px;
+      border-radius: 3px;
+      background: #14171b;
+      box-shadow: inset 0 1px 0 #3d444c;
+      margin: 6px auto 7px;
+      flex: 0 0 auto;
+    }
+    /* pantalla embutida en el cuerpo */
+    body.pad-on #screen {
+      border: 2px solid #101318;
+      box-shadow: 0 0 0 1px #3d444c;
+      background: #000;
+    }
+    #gamepad.on {
+      --db: clamp(36px, 12vmin, 64px);      /* pad de navegacion */
+      --fire: clamp(64px, 18vmin, 104px);  /* tecla verde */
+      flex: 0 0 auto;
+      width: 100%;
+      height: min(56vh, 434px);
+      min-height: 288px;
+      flex-direction: column;
+      justify-content: space-evenly;
+      gap: 7px;
+      padding: 9px 14px calc(10px + env(safe-area-inset-bottom));
+      box-sizing: border-box;
+      /* junta moldeada entre pantalla y teclado */
+      border-top: 2px solid #191d22;
+      box-shadow: 0 -1px 0 #3d444c;
+    }
+    .pad-navi { flex: 0 0 auto; }
+    .pad-softbar { flex: 0 0 auto; }
+    .pad-t9 { flex: 1 1 auto; grid-auto-rows: 1fr; }
+    .tk { height: auto; min-height: 30px; }
+  }
+
+  /* ---- APaisADO: teclas sueltas sobre el juego ---- */
+  @media (orientation: landscape) {
+    #gamepad.on {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      background: none;
+      --db: clamp(34px, 11.5vmin, 56px);
+      --fire: clamp(58px, 17vmin, 92px);
+    }
+    #gamepad.on .vbtn { pointer-events: auto; }
+    #dpad {
+      position: absolute;
+      left: calc(14px + env(safe-area-inset-left));
+      bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+    #firewrap {
+      position: absolute;
+      right: calc(20px + env(safe-area-inset-right));
+      bottom: calc(18px + env(safe-area-inset-bottom));
+    }
+    .pad-softbar {
+      position: absolute;
+      width: auto;
+      flex-direction: column;
+      right: calc(28px + env(safe-area-inset-right));
+      bottom: calc(30px + env(safe-area-inset-bottom) + var(--fire));
+      gap: 6px;
+    }
+    .sb { width: 48px; height: 36px; flex: 0 0 auto; }
+    .sb.key-c { flex: 0 0 auto; }
+    .pad-t9 {
+      position: absolute;
+      left: 50%; transform: translateX(-50%);
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 4px;
+      width: auto;
+    }
+    .tk {
+      width: clamp(22px, 3.2vmin, 30px);
+      height: clamp(28px, 5.4vmin, 40px);
+    }
+    .tk b { font-size: 13px; }
+    .tk small { display: none; }
+    .tk-star, .tk-hash { display: none; }   /* en horizontal sobran */
+  }
+</style>
+</head>
+<body>
+  <div id="stage"><canvas id="screen" width="{{SCREEN_W}}" height="{{SCREEN_H}}"></canvas></div>
+
+  <div id="gamepad" aria-hidden="true">
+    <div class="pad-softbar">
+      <div class="vbtn sb" data-k="-6"><span class="dash"></span><small>Z</small></div>
+      <div class="vbtn sb key-c" data-k="-8">C</div>
+      <div class="vbtn sb" data-k="-7"><small>X</small><span class="dash"></span></div>
+    </div>
+    <div class="pad-navi">
+      <div id="dpad">
+        <div class="vbtn dbtn up" data-k="-1">&#9650;</div>
+        <div class="vbtn dbtn left" data-k="-3">&#9664;</div>
+        <div class="dbtn center"></div>
+        <div class="vbtn dbtn right" data-k="-4">&#9654;</div>
+        <div class="vbtn dbtn down" data-k="-2">&#9660;</div>
+      </div>
+      <div id="firewrap"><div class="vbtn" id="firebtn" data-k="-5">FIRE</div></div>
+    </div>
+    <div class="pad-t9">
+      <div class="vbtn tk" data-k="49"><b>1</b><small class="only">&#9711;</small></div>
+      <div class="vbtn tk" data-k="50"><b>2</b><small>abc</small></div>
+      <div class="vbtn tk" data-k="51"><b>3</b><small>def</small></div>
+      <div class="vbtn tk" data-k="52"><b>4</b><small>ghi</small></div>
+      <div class="vbtn tk" data-k="53"><b>5</b><small>jkl</small></div>
+      <div class="vbtn tk" data-k="54"><b>6</b><small>mno</small></div>
+      <div class="vbtn tk" data-k="55"><b>7</b><small>pqrs</small></div>
+      <div class="vbtn tk" data-k="56"><b>8</b><small>tuv</small></div>
+      <div class="vbtn tk" data-k="57"><b>9</b><small>wxyz</small></div>
+      <div class="vbtn tk tk-star" data-k="42"><b>*</b><small class="only">+</small></div>
+      <div class="vbtn tk" data-k="48"><b>0</b><small class="only">&#9251;</small></div>
+      <div class="vbtn tk tk-hash" data-k="35"><b>#</b><small class="only">&#8613;</small></div>
+    </div>
+  </div>
+
+  <button id="fs-btn" aria-label="Pantalla completa" title="Pantalla completa (gira a horizontal)">
+    <svg viewBox="0 0 16 16" width="15" height="15"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <button id="pad-toggle" aria-label="Mostrar u ocultar controles táctiles" title="Controles táctiles">
+    <svg viewBox="0 0 16 16" width="15" height="15"><path d="M6 1h4v5h5v4h-5v5H6v-5H1V6h5z" fill="currentColor"/></svg>
+  </button>
+
+  <div id="start-overlay" class="overlay">
+    <h1>{{GAME_NAME}}</h1>
+    <h2>J2ME PORT &middot; {{SCREEN_W}}&times;{{SCREEN_H}}</h2>
+    <div class="start">Tap the screen (or press any key) to play</div>
+    <div class="controls">
+      <b>Mobile / tablet:</b> on-screen phone keypad &mdash; D-pad to move,
+      <b>FIRE</b> to shoot / confirm, <b>Z</b> / <b>X</b> softkeys,
+      <b>C</b> clear, <b>1&ndash;9, 0</b> keys<br>
+      <b>Keyboard:</b> arrows / WASD &middot; Enter / Space &middot; Z / X / Backspace &middot; 1-0<br>
+      <span style="color:#5b7a52">You can also drag your finger on the game screen</span>
+    </div>
+    <div class="foot">J2ME web port &middot; self-contained HTML5 &middot; MIDI synthesized in real time</div>
+  </div>
+
+  <div id="exit-overlay" class="overlay">
+    <h1>THANKS FOR PLAYING</h1>
+    <div class="start">Click to play again</div>
+  </div>
+
+  <div id="error-overlay" class="overlay">
+    <h1>ERROR</h1>
+    <pre id="error-msg"></pre>
+  </div>
+
+<script>/*__RESOURCES__*/</script>
+<script>/*__MIDISYNTH__*/</script>
+<script>/*__BOOT__*/</script>
+<script>/*__GAME__*/</script>
+</body>
+</html>

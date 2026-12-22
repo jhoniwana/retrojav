@@ -1,0 +1,6 @@
+libs/
+build/
+target/
+teavm-out/
+__pycache__/
+*.class

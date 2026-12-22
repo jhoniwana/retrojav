@@ -1,0 +1,957 @@
+/* ============================================================
+ * Collider 4D — glue del runtime web (puente Java/TeaVM <-> página)
+ * C4DJ: superficies canvas, primitivas, RMS (localStorage), WAV,
+ * callbacks y presentación a 60 Hz.
+ * ============================================================ */
+(function () {
+    'use strict';
+
+    // ================= C4DJ =================
+    var surfaces = {};
+    var nextSurf = 1;
+    var screenSurfId = 0;
+    var measureCtx = null;
+    var tmpCanvasEl = null;
+    var bridge = { tick: null, key: null, keyrep: null, ch: null, pointer: null, visible: null };
+    var rmsMem = {};
+
+    function colorCss(rgb) {
+        return 'rgb(' + ((rgb >> 16) & 255) + ',' + ((rgb >> 8) & 255) + ',' + (rgb & 255) + ')';
+    }
+
+    function ctxOf(id) {
+        var s = surfaces[id];
+        return s ? s.getContext('2d') : null;
+    }
+
+    /** Prepara el contexto con clip; devuelve ctx (ya en save()).
+     *  Cada primitiva termina con restore(). */
+    function prep(id, cx, cy, cw, ch) {
+        var ctx = ctxOf(id);
+        if (!ctx) return null;
+        ctx.save();
+        if (cw > 0 && ch > 0) {
+            ctx.beginPath();
+            ctx.rect(cx, cy, cw, ch);
+            ctx.clip();
+        }
+        return ctx;
+    }
+
+    var C4DJ = window.C4DJ = {
+
+        // ---- superficies ----
+        createSurface: function (w, h) {
+            var c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            var id = nextSurf++;
+            surfaces[id] = c;
+            return id;
+        },
+
+        freeSurface: function (id) {
+            delete surfaces[id];
+        },
+
+        surfaceFromPixels: function (w, h, argb) {
+            var c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            var ctx = c.getContext('2d');
+            var img = ctx.createImageData(w, h);
+            var d = img.data;
+            for (var i = 0; i < w * h; i++) {
+                var p = argb[i] | 0;
+                d[i * 4] = (p >>> 16) & 255;
+                d[i * 4 + 1] = (p >>> 8) & 255;
+                d[i * 4 + 2] = p & 255;
+                d[i * 4 + 3] = (p >>> 24) & 255;
+            }
+            ctx.putImageData(img, 0, 0);
+            var id = nextSurf++;
+            surfaces[id] = c;
+            return id;
+        },
+
+        surfaceFromRegion: function (srcId, x, y, w, h, transform) {
+            var src = surfaces[srcId];
+            if (!src) return 0;
+            var rot = transform & 3;
+            var mir = (transform & 4) !== 0;
+            var nw = (rot === 1 || rot === 3) ? h : w;
+            var nh = (rot === 1 || rot === 3) ? w : h;
+            var c = document.createElement('canvas');
+            c.width = nw;
+            c.height = nh;
+            var ctx = c.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+            ctx.translate(nw / 2, nh / 2);
+            if (mir) ctx.scale(-1, 1);
+            ctx.rotate(rot * Math.PI / 2);
+            ctx.drawImage(src, x, y, w, h, -w / 2, -h / 2, w, h);
+            var id = nextSurf++;
+            surfaces[id] = c;
+            return id;
+        },
+
+        markScreen: function (id) {
+            screenSurfId = id;
+        },
+
+        getSurface: function (id) {
+            return surfaces[id];
+        },
+
+        // ---- primitivas (stateless) ----
+
+        fillRect: function (id, cx, cy, cw, ch, rgb, x, y, w, h) {
+            if (w <= 0 || h <= 0) return;
+            var ctx = prep(id, cx, cy, cw, ch);
+            if (!ctx) return;
+            ctx.fillStyle = colorCss(rgb);
+            ctx.fillRect(x, y, w, h);
+            ctx.restore();
+        },
+
+        drawRect: function (id, cx, cy, cw, ch, rgb, dotted, x, y, w, h) {
+            if (w <= 0 || h <= 0) return;
+            var ctx = prep(id, cx, cy, cw, ch);
+            if (!ctx) return;
+            if (dotted) {
+                ctx.strokeStyle = colorCss(rgb);
+                ctx.lineWidth = 1;
+                ctx.setLineDash([1, 2]);
+                ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+                ctx.setLineDash([]);
+            } else {
+                // caja de 1px tipo Java2D (contorno exterior w×h)
+                ctx.fillStyle = colorCss(rgb);
+                var x2 = x + w - 1;
+                var y2 = y + h - 1;
+                if (w > 1) {
+                    ctx.fillRect(x, y, w, 1);
+                    if (h > 1) ctx.fillRect(x, y2, w, 1);
+                }
+                if (h > 2) {
+                    ctx.fillRect(x, y + 1, 1, h - 2);
+                    if (w > 1) ctx.fillRect(x2, y + 1, 1, h - 2);
+                } else if (h > 0 && w > 1) {
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+            ctx.restore();
+        },
+
+        drawLine: function (id, cx, cy, cw, ch, rgb, dotted, x1, y1, x2, y2) {
+            var ctx = prep(id, cx, cy, cw, ch);
+            if (!ctx) return;
+            ctx.strokeStyle = colorCss(rgb);
+            ctx.lineWidth = 1;
+            if (dotted) {
+                ctx.setLineDash([1, 2]);
+            }
+            ctx.beginPath();
+            if (x1 === x2 || y1 === y2) {
+                ctx.moveTo(x1 + 0.5, y1 + 0.5);
+                ctx.lineTo(x2 + 0.5, y2 + 0.5);
+            } else {
+                ctx.moveTo(x1 + 0.5, y1 + 0.5);
+                ctx.lineTo(x2 + 0.5, y2 + 0.5);
+            }
+            ctx.stroke();
+            if (dotted) ctx.setLineDash([]);
+            ctx.restore();
+        },
+
+        drawRoundRect: function (id, cx, cy, cw, ch, rgb, dotted, x, y, w, h, aw, ah) {
+            if (w <= 0 || h <= 0) return;
+            var ctx = prep(id, cx, cy, cw, ch);
+            if (!ctx) return;
+            ctx.strokeStyle = colorCss(rgb);
+            ctx.lineWidth = 1;
+            if (dotted) ctx.setLineDash([1, 2]);
+            ctx.strokeRect(x + 0.5, y + 0.5, Math.max(0, w - 1), Math.max(0, h - 1));
+            if (dotted) ctx.setLineDash([]);
+            ctx.restore();
+        },
+
+        fillRoundRect: function (id, cx, cy, cw, ch, rgb, x, y, w, h, aw, ah) {
+            if (w <= 0 || h <= 0) return;
+            var ctx = prep(id, cx, cy, cw, ch);
+            if (!ctx) return;
+            ctx.fillStyle = colorCss(rgb);
+            var r = Math.max(aw, ah) / 2;
+            if (r > 0) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.arcTo(x + w, y, x + w, y + h, r);
+                ctx.arcTo(x + w, y + h, x, y + h, r);
+                ctx.arcTo(x, y + h, x, y, r);
+                ctx.arcTo(x, y, x + w, y, r);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                ctx.fillRect(x, y, w, h);
+            }
+            ctx.restore();
+        },
+
+        drawArc: function (id, cx, cy, cw, ch, rgb, dotted, x, y, w, h, a0, a1) {
+            if (w <= 0 || h <= 0) return;
+            var ctx = prep(id, cx, cy, cw, ch);
+            if (!ctx) return;
+            ctx.strokeStyle = colorCss(rgb);
+            ctx.lineWidth = 1;
+            if (dotted) ctx.setLineDash([1, 2]);
+            ctx.beginPath();
+            ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2,
+                a0 * Math.PI / 180, (a0 + a1) * Math.PI / 180, a1 < 0);
+            ctx.stroke();
+            if (dotted) ctx.setLineDash([]);
+            ctx.restore();
+        },
+
+        fillArc: function (id, cx, cy, cw, ch, rgb, x, y, w, h, a0, a1) {
+            if (w <= 0 || h <= 0) return;
+            var ctx = prep(id, cx, cy, cw, ch);
+            if (!ctx) return;
+            ctx.fillStyle = colorCss(rgb);
+            ctx.beginPath();
+            ctx.moveTo(x + w / 2, y + h / 2);
+            ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2,
+                a0 * Math.PI / 180, (a0 + a1) * Math.PI / 180, a1 < 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        },
+
+        fillTriangle: function (id, cx, cy, cw, ch, rgb, x1, y1, x2, y2, x3, y3) {
+            var ctx = prep(id, cx, cy, cw, ch);
+            if (!ctx) return;
+            ctx.fillStyle = colorCss(rgb);
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.lineTo(x3, y3);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        },
+
+        drawString: function (id, cx, cy, cw, ch, rgb, fontCss, s, x, y, baseline) {
+            var ctx = prep(id, cx, cy, cw, ch);
+            if (!ctx) return;
+            ctx.font = fontCss;
+            ctx.fillStyle = colorCss(rgb);
+            ctx.textBaseline = baseline === 1 ? 'top' : baseline === 2 ? 'bottom'
+                : baseline === 3 ? 'middle' : 'alphabetic';
+            ctx.fillText(s, x, y);
+            ctx.restore();
+        },
+
+        drawImage: function (id, cx, cy, cw, ch, srcId, dx, dy) {
+            var src = surfaces[srcId];
+            if (!src) return;
+            var ctx = prep(id, cx, cy, cw, ch);
+            if (!ctx) return;
+            ctx.drawImage(src, dx, dy);
+            ctx.restore();
+        },
+
+        /** Blit de un int[] ARGB (ruta crítica del motor 3D). */
+        drawRGB: function (id, cx, cy, cw, ch, argb, offset, scanlength, x, y, w, h, processAlpha) {
+            if (w <= 0 || h <= 0) return;
+            var surf = surfaces[id];
+            if (!surf) return;
+            var ctx = surf.getContext('2d');
+            // recorte manual (putImageData ignora el clip del contexto)
+            var clipL = Math.max(0, cx - x);
+            var clipT = Math.max(0, cy - y);
+            var clipR = Math.min(w, cx + cw - x);
+            var clipB = Math.min(h, cy + ch - y);
+            if (clipR <= clipL || clipB <= clipT) return;
+            var dx = x + clipL;
+            var dy = y + clipT;
+            var dw = clipR - clipL;
+            var dh = clipB - clipT;
+            if (!processAlpha) {
+                var img = ctx.createImageData(dw, dh);
+                var d = img.data;
+                var p = 0;
+                for (var row = 0; row < dh; row++) {
+                    var srcRow = offset + (clipT + row) * scanlength + clipL;
+                    for (var col = 0; col < dw; col++) {
+                        var px = argb[srcRow + col] | 0;
+                        d[p++] = (px >>> 16) & 255;
+                        d[p++] = (px >>> 8) & 255;
+                        d[p++] = px & 255;
+                        d[p++] = 255;
+                    }
+                }
+                ctx.putImageData(img, dx, dy);
+            } else {
+                // con alfa: componer vía canvas temporal (source-over)
+                if (!tmpCanvasEl) tmpCanvasEl = document.createElement('canvas');
+                tmpCanvasEl.width = dw;
+                tmpCanvasEl.height = dh;
+                var tctx = tmpCanvasEl.getContext('2d');
+                var img2 = tctx.createImageData(dw, dh);
+                var d2 = img2.data;
+                var p2 = 0;
+                for (var row2 = 0; row2 < dh; row2++) {
+                    var srcRow2 = offset + (clipT + row2) * scanlength + clipL;
+                    for (var col2 = 0; col2 < dw; col2++) {
+                        var px2 = argb[srcRow2 + col2] | 0;
+                        d2[p2++] = (px2 >>> 16) & 255;
+                        d2[p2++] = (px2 >>> 8) & 255;
+                        d2[p2++] = px2 & 255;
+                        d2[p2++] = (px2 >>> 24) & 255;
+                    }
+                }
+                tctx.putImageData(img2, 0, 0);
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(cx, cy, cw, ch);
+                ctx.clip();
+                ctx.drawImage(tmpCanvasEl, dx, dy);
+                ctx.restore();
+            }
+        },
+
+        copyArea: function (id, sx, sy, w, h, dx, dy) {
+            var surf = surfaces[id];
+            if (!surf) return;
+            var ctx = surf.getContext('2d');
+            ctx.save();
+            ctx.drawImage(surf, sx, sy, w, h, dx, dy, w, h);
+            ctx.restore();
+        },
+
+        // ---- métricas de fuente ----
+
+        _measureCtx: function () {
+            if (!measureCtx) {
+                var c = document.createElement('canvas');
+                c.width = 8;
+                c.height = 8;
+                measureCtx = c.getContext('2d');
+            }
+            return measureCtx;
+        },
+
+        measureText: function (css, s) {
+            var ctx = this._measureCtx();
+            ctx.font = css;
+            return ctx.measureText(s).width;
+        },
+
+        fontAscent: function (css) {
+            var ctx = this._measureCtx();
+            ctx.font = css;
+            var m = ctx.measureText('Mg');
+            if (m.fontBoundingBoxAscent !== undefined) return m.fontBoundingBoxAscent;
+            return parseFloat(css) * 1.05;
+        },
+
+        fontDescent: function (css) {
+            var ctx = this._measureCtx();
+            ctx.font = css;
+            var m = ctx.measureText('Mg');
+            if (m.fontBoundingBoxDescent !== undefined) return m.fontBoundingBoxDescent;
+            return parseFloat(css) * 0.3;
+        },
+
+        // ---- RMS (localStorage) ----
+
+        rmsSave: function (name, b64) {
+            try {
+                localStorage.setItem('c4d.rms.' + name, b64);
+            } catch (e) {
+                rmsMem[name] = b64;
+            }
+        },
+
+        rmsLoad: function (name) {
+            try {
+                var v = localStorage.getItem('c4d.rms.' + name);
+                if (v !== null) return v;
+            } catch (e) { /* sin localStorage */ }
+            return Object.prototype.hasOwnProperty.call(rmsMem, name) ? rmsMem[name] : null;
+        },
+
+        rmsDelete: function (name) {
+            try {
+                localStorage.removeItem('c4d.rms.' + name);
+            } catch (e) { /* ignorar */ }
+            delete rmsMem[name];
+        },
+
+        rmsList: function () {
+            var names = [];
+            try {
+                for (var i = 0; i < localStorage.length; i++) {
+                    var k = localStorage.key(i);
+                    if (k && k.indexOf('c4d.rms.') === 0) names.push(k.substring(8));
+                }
+            } catch (e) { /* ignorar */ }
+            for (var mk in rmsMem) {
+                if (names.indexOf(mk) < 0) names.push(mk);
+            }
+            return names.join(';');
+        },
+
+        // ---- WAV (Web Audio, AudioContext compartido con el sintetizador) ----
+
+        _audioCtx: function () {
+            return (typeof C4DSynth !== 'undefined' && C4DSynth.ctx()) ? C4DSynth.ctx() : null;
+        },
+
+        wavLoad: function (name, b64) {
+            var self = this;
+            try {
+                var ctx = this._audioCtx();
+                if (!ctx) {
+                    window.__c4dWavPend = window.__c4dWavPend || {};
+                    window.__c4dWavPend[name] = { b64: b64 };
+                    return;
+                }
+                var bin = atob(b64);
+                var buf = new Uint8Array(bin.length);
+                for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+                ctx.decodeAudioData(buf.buffer, function (audioBuf) {
+                    window.__c4dWavBufs = window.__c4dWavBufs || {};
+                    window.__c4dWavBufs[name] = audioBuf;
+                    if (window.__c4dWavWant && window.__c4dWavWant[name]) {
+                        window.__c4dWavWant[name] = false;
+                        self.wavPlay(name, window.__c4dWavLoops ? window.__c4dWavLoops[name] : 1,
+                            audioBuf.duration);
+                    }
+                }, function (err) {
+                    console.warn('[wav] no se pudo decodificar ' + name);
+                });
+            } catch (e) {
+                console.warn('[wav] load: ' + e);
+            }
+        },
+
+        wavPlay: function (name, loopCount, durationSec) {
+            try {
+                var ctx = this._audioCtx();
+                if (!ctx) return;
+                window.__c4dWavBufs = window.__c4dWavBufs || {};
+                window.__c4dWavSrcs = window.__c4dWavSrcs || {};
+                window.__c4dWavWant = window.__c4dWavWant || {};
+                window.__c4dWavLoops = window.__c4dWavLoops || {};
+                window.__c4dWavLoops[name] = loopCount;
+                var buf = window.__c4dWavBufs[name];
+                if (!buf) {
+                    // aún decodificando: reproducir al terminar
+                    window.__c4dWavWant[name] = true;
+                    return;
+                }
+                var old = window.__c4dWavSrcs[name];
+                if (old) {
+                    try { old.stop(); } catch (e) { /* ya parado */ }
+                }
+                var src = ctx.createBufferSource();
+                src.buffer = buf;
+                src.connect(ctx.destination);
+                if (loopCount < 0) {
+                    src.loop = true;
+                    src.start();
+                } else if (loopCount > 0) {
+                    src.loop = true;
+                    src.start(0, 0, buf.duration * (loopCount + 1));
+                } else {
+                    src.start();
+                }
+                window.__c4dWavSrcs[name] = src;
+            } catch (e) {
+                console.warn('[wav] play: ' + e);
+            }
+        },
+
+        wavStop: function (name) {
+            try {
+                window.__c4dWavWant = window.__c4dWavWant || {};
+                window.__c4dWavWant[name] = false;
+                var srcs = window.__c4dWavSrcs || {};
+                var src = srcs[name];
+                if (src) {
+                    src.stop();
+                    delete srcs[name];
+                }
+            } catch (e) { /* ignorar */ }
+        },
+
+        // ---- callbacks desde Java ----
+
+        setTick: function (fn) { bridge.tick = fn; },
+        setKey: function (fn) { bridge.key = fn; },
+        setKeyRep: function (fn) { bridge.keyrep = fn; },
+        setChar: function (fn) { bridge.ch = fn; },
+        setPointer: function (fn) { bridge.pointer = fn; },
+        setVisible: function (fn) { bridge.visible = fn; },
+
+        // ---- gamepad táctil (ruta interna + control externo/pruebas) ----
+
+        /** Simula pulsar (true) o soltar (false) una tecla del juego. */
+        virtualKey: function (code, pressed) {
+            if (pressed) padDown(code); else padUp(code);
+        },
+        /** Un punto de contacto sobre el gamepad: 'start' | 'move' | 'end'. */
+        padTouch: function (kind, id, x, y) {
+            padPoint(kind, id, x, y);
+        },
+        /** Muestra u oculta el gamepad en pantalla. */
+        padVisible: function (on) {
+            setPad(on);
+        },
+
+        // ---- ciclo de vida ----
+
+        gameExit: function () {
+            try {
+                if (typeof C4DSynth !== 'undefined') C4DSynth.stop();
+            } catch (e) { /* ignorar */ }
+            var ov = document.getElementById('exit-overlay');
+            if (ov) ov.style.display = 'flex';
+            window.__c4dExited = true;
+        },
+
+        bootFail: function (msg) {
+            console.error('[boot] ' + msg);
+            var ov = document.getElementById('error-overlay');
+            if (ov) {
+                document.getElementById('error-msg').textContent = String(msg).substring(0, 400);
+                ov.style.display = 'flex';
+            }
+        }
+    };
+
+    // ---- diagnóstico: envolver métodos para capturar stacks ----
+    (function wrapC4DJ() {
+        Object.keys(C4DJ).forEach(function (k) {
+            if (typeof C4DJ[k] === 'function' && k !== '_measureCtx' && k !== '_audioCtx') {
+                var orig = C4DJ[k];
+                C4DJ[k] = function () {
+                    try {
+                        return orig.apply(C4DJ, arguments);
+                    } catch (e) {
+                        console.error('[C4DJ.' + k + '] ' + (e && e.stack ? e.stack : e));
+                        throw e;
+                    }
+                };
+            }
+        });
+    })();
+
+    // ================= shell de la página =================
+
+    var W = window.SCREEN_W || 240, H = window.SCREEN_H || 320;
+    var displayCanvas = null;
+    var displayCtx = null;
+    var started = false;
+
+    function $(id) { return document.getElementById(id); }
+
+    function initShell() {
+        displayCanvas = $('screen');
+        if (!displayCanvas) return;
+        displayCanvas.width = W;
+        displayCanvas.height = H;
+        displayCtx = displayCanvas.getContext('2d');
+        displayCtx.imageSmoothingEnabled = false;
+
+        initPad();
+        fitScreen();
+        window.addEventListener('resize', fitScreen);
+
+        // arranque con gesto del usuario (necesario para Web Audio)
+        window.addEventListener('keydown', function (e) {
+            if (!started) {
+                startGame();
+                e.preventDefault();
+                return;
+            }
+            onKey(e, true);
+        });
+        window.addEventListener('keyup', function (e) {
+            if (started) onKey(e, false);
+        });
+        $('start-overlay').addEventListener('click', function () {
+            if (!started) startGame();
+        });
+        $('exit-overlay').addEventListener('click', function () {
+            location.reload();
+        });
+
+        // puntero: ratón + táctil (escala a coordenadas del "teléfono")
+        function pointerXY(e) {
+            var r = displayCanvas.getBoundingClientRect();
+            var px, py;
+            if (e.touches && e.touches.length > 0) {
+                px = e.touches[0].clientX;
+                py = e.touches[0].clientY;
+            } else {
+                px = e.clientX;
+                py = e.clientY;
+            }
+            var x = Math.floor((px - r.left) / r.width * W);
+            var y = Math.floor((py - r.top) / r.height * H);
+            if (x < 0) x = 0;
+            if (y < 0) y = 0;
+            if (x >= W) x = W - 1;
+            if (y >= H) y = H - 1;
+            return { x: x, y: y };
+        }
+
+        displayCanvas.addEventListener('mousedown', function (e) {
+            e.preventDefault();
+            if (started && bridge.pointer) {
+                var p = pointerXY(e);
+                bridge.pointer(p.x, p.y, 0);
+            }
+        });
+        displayCanvas.addEventListener('mousemove', function (e) {
+            if (started && bridge.pointer && (e.buttons & 1) !== 0) {
+                var p = pointerXY(e);
+                bridge.pointer(p.x, p.y, 1);
+            }
+        });
+        displayCanvas.addEventListener('mouseup', function (e) {
+            if (started && bridge.pointer) {
+                var p = pointerXY(e);
+                bridge.pointer(p.x, p.y, 2);
+            }
+        });
+        displayCanvas.addEventListener('touchstart', function (e) {
+            e.preventDefault();
+            if (started && bridge.pointer) {
+                var p = pointerXY(e);
+                bridge.pointer(p.x, p.y, 0);
+            }
+        }, { passive: false });
+        displayCanvas.addEventListener('touchmove', function (e) {
+            e.preventDefault();
+            if (started && bridge.pointer) {
+                var p = pointerXY(e);
+                bridge.pointer(p.x, p.y, 1);
+            }
+        }, { passive: false });
+        displayCanvas.addEventListener('touchend', function (e) {
+            e.preventDefault();
+            if (started && bridge.pointer) {
+                bridge.pointer(W - 1, H - 1, 2);
+            }
+        }, { passive: false });
+
+        document.addEventListener('visibilitychange', function () {
+            if (bridge.visible) bridge.visible(document.hidden ? 0 : 1);
+            if (!document.hidden && started) reqWake();
+        });
+
+        window.addEventListener('error', function (ev) {
+            if (!window.__c4dExited) {
+                console.error('[page] ' + ev.message);
+            }
+        });
+
+        // bucle de presentación a 60 Hz
+        requestAnimationFrame(loop);
+    }
+
+    function fitScreen() {
+        if (!displayCanvas) return;
+        var holder = document.getElementById('stage') || document.body;
+        var vw = holder.clientWidth || window.innerWidth;
+        var vh = holder.clientHeight || window.innerHeight;
+        if (!vw || !vh) { vw = window.innerWidth; vh = window.innerHeight; }
+        // escala entera (nítida) cuando hay espacio de sobra; fraccional
+        // en pantallas pequeñas (móvil) para no desperdiciar espacio
+        var s = Math.min(vw / W, vh / H);
+        if (s >= 2) s = Math.floor(s);
+        if (!isFinite(s) || s <= 0) s = 1;
+        s = Math.round(s * 100) / 100;
+        displayCanvas.style.width = (W * s) + 'px';
+        displayCanvas.style.height = (H * s) + 'px';
+    }
+
+    function loop() {
+        try {
+            if (!window.__c4dExited) {
+                if (bridge.tick) bridge.tick();
+                var scr = surfaces[screenSurfId];
+                if (scr && displayCtx) {
+                    displayCtx.drawImage(scr, 0, 0);
+                }
+            }
+        } catch (e) {
+            console.error('[loop] ' + e);
+        }
+        requestAnimationFrame(loop);
+    }
+
+    function startGame() {
+        if (started) return;
+        started = true;
+        try {
+            if (typeof C4DSynth !== 'undefined') C4DSynth.init();
+        } catch (e) {
+            console.warn('[audio] ' + e);
+        }
+        reqWake();
+        var ov = $('start-overlay');
+        if (ov) ov.style.display = 'none';
+        try {
+            if (typeof main === 'function') main();
+        } catch (e) {
+            console.error('[stack] ' + (e && e.stack ? e.stack : e));
+            if (window.C4DJ) C4DJ.bootFail(e && e.stack ? e.stack : e);
+        }
+    }
+
+    // ---- teclado (mapa idéntico al port de escritorio) ----
+
+    var K_UP = -1, K_DOWN = -2, K_LEFT = -3, K_RIGHT = -4, K_FIRE = -5;
+    var K_SOFT_L = -6, K_SOFT_R = -7, K_CLEAR = -8;
+
+    function mapKey(e) {
+        switch (e.key) {
+            case 'ArrowUp': case 'w': case 'W': return K_UP;
+            case 'ArrowDown': case 's': case 'S': return K_DOWN;
+            case 'ArrowLeft': case 'a': case 'A': return K_LEFT;
+            case 'ArrowRight': case 'd': case 'D': return K_RIGHT;
+            case 'Enter': return K_FIRE;
+            case ' ': return K_FIRE;
+            case 'Backspace': return K_CLEAR;
+            case 'z': case 'Z': return K_SOFT_L;
+            case 'x': case 'X': return K_SOFT_R;
+        }
+        if (e.key >= '0' && e.key <= '9') return e.key.charCodeAt(0);
+        if (e.key === '*') return 42;
+        if (e.key === '#') return 35;
+        var ch = e.key.length === 1 ? e.key : null;
+        if (ch && ch >= 'a' && ch <= 'z') return ch.charCodeAt(0);
+        if (ch && ch >= 'A' && ch <= 'Z') return ch.toLowerCase().charCodeAt(0);
+        return 0;
+    }
+
+    function gameKey(e) {
+        var k = e.key;
+        return k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight'
+            || k === ' ' || k === 'Backspace' || k === '*' || k === '#' || k === 'Enter'
+            || (k.length === 1 && k.charCodeAt(0) >= 32);
+    }
+
+    function onKey(e, pressed) {
+        var code = mapKey(e);
+        if (pressed) {
+            if (code !== 0 && e.repeat && bridge.keyrep) {
+                bridge.keyrep(code);
+            } else if (code !== 0 && bridge.key) {
+                bridge.key(code, true);
+            }
+            // caracteres imprimibles para los Form/TextField
+            if (!e.repeat && bridge.ch && e.key.length === 1) {
+                var c = e.key.charCodeAt(0);
+                if (c >= 32 && c !== 127) bridge.ch(c);
+            }
+            if (!e.repeat && e.key === 'Backspace' && bridge.ch) {
+                bridge.ch(8); // '\b'
+            }
+        } else {
+            if (code !== 0 && bridge.key) {
+                bridge.key(code, false);
+            }
+        }
+        if (gameKey(e)) e.preventDefault();
+    }
+
+    // ================= gamepad táctil =================
+    // Enruta cada dedo al botón virtual que hay bajo él (multitáctil,
+    // con deslizamiento entre botones) y genera pulsación + repetición
+    // automática igual que un teléfono real.
+
+    var padEl = null;
+    var padTouchKeys = {};   // identifier -> tecla que sostiene ese dedo
+    var padRefs = {};        // tecla -> nº de dedos que la sostienen
+    var padRep = {};         // tecla -> temporizadores de auto-repetición
+
+    function padIsTouch() {
+        return ('ontouchstart' in window) || ((navigator.maxTouchPoints | 0) > 0);
+    }
+
+    function padBtnAt(x, y) {
+        var el = document.elementFromPoint(x, y);
+        while (el && el !== document.documentElement) {
+            if (el.classList && el.classList.contains('vbtn')) {
+                var k = parseInt(el.getAttribute('data-k'), 10);
+                return isNaN(k) ? 0 : k;
+            }
+            el = el.parentElement;
+        }
+        return 0;
+    }
+
+    function padDown(code) {
+        padRefs[code] = (padRefs[code] || 0) + 1;
+        if (padRefs[code] > 1) return; // ya estaba pulsada por otro dedo
+        if (bridge.key) bridge.key(code, true);
+        // dígitos y borrado también como caracteres (Forms/TextField del juego)
+        if (bridge.ch && ((code >= 48 && code <= 57) || code === -8)) {
+            bridge.ch(code === -8 ? 8 : code);
+        }
+        try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { /* sin vibración */ }
+        var r = { t: 0, i: 0 };
+        r.t = setTimeout(function () {
+            r.i = setInterval(function () {
+                if (bridge.keyrep) bridge.keyrep(code);
+            }, 110);
+        }, 400);
+        padRep[code] = r;
+    }
+
+    function padUp(code) {
+        if (!padRefs[code]) return;
+        if (--padRefs[code] > 0) return; // aún la sostiene otro dedo
+        delete padRefs[code];
+        var r = padRep[code];
+        if (r) {
+            clearTimeout(r.t);
+            clearInterval(r.i);
+            delete padRep[code];
+        }
+        if (bridge.key) bridge.key(code, false);
+    }
+
+    function padPoint(kind, id, x, y) {
+        var prev = padTouchKeys[id] || 0;
+        var cur = kind === 'end' ? 0 : padBtnAt(x, y);
+        if (cur !== prev) {
+            if (prev) padUp(prev);
+            if (cur) padDown(cur);
+            if (cur) padTouchKeys[id] = cur; else delete padTouchKeys[id];
+            padRepaint();
+        }
+    }
+
+    function padRepaint() {
+        if (!padEl) return;
+        var held = {};
+        for (var id in padTouchKeys) held[padTouchKeys[id]] = true;
+        var btns = padEl.querySelectorAll('.vbtn');
+        for (var i = 0; i < btns.length; i++) {
+            var k = parseInt(btns[i].getAttribute('data-k'), 10);
+            btns[i].classList.toggle('press', !!held[k]);
+        }
+    }
+
+    function padReleaseAll() {
+        for (var id in padTouchKeys) {
+            if (padTouchKeys[id]) padUp(padTouchKeys[id]);
+            delete padTouchKeys[id];
+        }
+        padRepaint();
+    }
+
+    function setPad(on) {
+        if (!padEl) return;
+        padEl.classList.toggle('on', !!on);
+        try { localStorage.setItem('c4d.pad', on ? '1' : '0'); } catch (e) { /* sin almacenamiento */ }
+        padReleaseAll();
+        document.body.classList.toggle('pad-on', !!on);
+        fitScreen();
+    }
+
+    function initPad() {
+        padEl = $('gamepad');
+        if (!padEl) return;
+        var isTouch = padIsTouch();
+
+        var pref = null;
+        try { pref = localStorage.getItem('c4d.pad'); } catch (e) { /* sin almacenamiento */ }
+        var showPad = pref === null ? isTouch : pref === '1';
+        padEl.classList.toggle('on', showPad);
+        document.body.classList.toggle('pad-on', showPad);
+        if (isTouch) document.body.classList.add('touch-ui');
+
+        function padEv(e) {
+            e.preventDefault();
+            var end = (e.type === 'touchend' || e.type === 'touchcancel');
+            var ts = e.changedTouches;
+            for (var i = 0; i < ts.length; i++) {
+                padPoint(end ? 'end' : 'move', ts[i].identifier, ts[i].clientX, ts[i].clientY);
+            }
+        }
+        padEl.addEventListener('touchstart', padEv, { passive: false });
+        padEl.addEventListener('touchmove', padEv, { passive: false });
+        padEl.addEventListener('touchend', padEv, { passive: false });
+        padEl.addEventListener('touchcancel', padEv, { passive: false });
+        // sin menú contextual ni selección al mantener pulsado
+        padEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+        var tgl = $('pad-toggle');
+        if (tgl) tgl.addEventListener('click', function () {
+            setPad(!padEl.classList.contains('on'));
+        });
+
+        var fsBtn = $('fs-btn');
+        if (fsBtn) fsBtn.addEventListener('click', function () {
+            try {
+                var doc = document;
+                var cur = doc.fullscreenElement || doc.webkitFullscreenElement;
+                if (!cur) {
+                    var req = doc.documentElement.requestFullscreen
+                        || doc.documentElement.webkitRequestFullscreen;
+                    if (req) {
+                        var p = req.call(doc.documentElement);
+                        if (p && p.then) p.then(function () {
+                            try {
+                                if (screen.orientation && screen.orientation.lock) {
+                                    screen.orientation.lock('landscape')
+                                        .catch(function () { /* no soportado */ });
+                                }
+                            } catch (e2) { /* no soportado */ }
+                            fitScreen();
+                        }).catch(function () { /* denegado */ });
+                    }
+                } else {
+                    var exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+                    if (exit) exit.call(doc);
+                }
+            } catch (e) { /* sin pantalla completa */ }
+        });
+        document.addEventListener('fullscreenchange', function () {
+            var b = $('fs-btn');
+            var cur = document.fullscreenElement || document.webkitFullscreenElement;
+            if (b) b.style.display = cur ? 'none' : '';
+            fitScreen();
+        });
+        document.addEventListener('webkitfullscreenchange', function () {
+            var b = $('fs-btn');
+            var cur = document.fullscreenElement || document.webkitFullscreenElement;
+            if (b) b.style.display = cur ? 'none' : '';
+            fitScreen();
+        });
+    }
+
+    // mantener la pantalla encendida mientras se juega
+    var wakeLock = null;
+    function reqWake() {
+        try {
+            if ('wakeLock' in navigator && navigator.wakeLock && navigator.wakeLock.request) {
+                navigator.wakeLock.request('screen').then(function (wl) {
+                    wakeLock = wl;
+                }).catch(function () { /* denegado */ });
+            }
+        } catch (e) { /* sin wake lock */ }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initShell);
+    } else {
+        initShell();
+    }
+})();
