@@ -41,7 +41,7 @@
     touch-action: none;
   }
 
-  /* ============ pantalla de arranque (LCD monocromo, plano) ============ */
+  /* ============ start screen (chill Y2K / retro phone) ============ */
   .overlay {
     position: fixed;
     inset: 0;
@@ -50,57 +50,91 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    font-family: "Courier New", monospace;
-    color: #9db98a;
-    background: #071008;
+    font-family: "Trebuchet MS", Tahoma, Verdana, sans-serif;
+    color: #eaf6ff;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(255,255,255,.18) 0 2px, transparent 3px) 0 0/90px 90px,
+      radial-gradient(circle at 75% 30%, rgba(255,255,255,.12) 0 1.5px, transparent 2px) 0 0/70px 70px,
+      linear-gradient(180deg, #7fc3ff 0%, #9a9df0 45%, #f0a8d8 100%);
     cursor: pointer;
     z-index: 10;
-    padding: 16px;
+    padding: 20px;
     box-sizing: border-box;
+  }
+  .boot-card {
+    width: min(420px, 92vw);
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.55);
+    border-radius: 24px;
+    padding: 22px 20px 18px;
+    box-shadow: 0 10px 30px rgba(40,50,90,.28), 0 1px 0 rgba(255,255,255,.6) inset;
+    backdrop-filter: blur(4px);
+  }
+  .boot-brand {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #eaf7ff;
+    text-shadow: 0 1px 0 rgba(30,60,110,.35);
+    margin-bottom: 10px;
   }
   .overlay h1 {
-    font-size: 32px;
-    margin: 0 0 4px;
-    color: #b7e59a;
-    letter-spacing: 3px;
+    font-size: clamp(28px, 7vw, 42px);
+    margin: 0 0 6px;
+    line-height: 1.05;
+    font-style: italic;
+    background: linear-gradient(180deg,#ffffff 0%,#eef8ff 35%,#9ec6f0 50%,#e9f6ff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(1px 2px 0 rgba(25,55,100,.45));
   }
   .overlay h2 {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: normal;
-    margin: 0 0 24px;
-    color: #6f8f63;
-    letter-spacing: 5px;
+    margin: 0 0 18px;
+    color: #e9f5ff;
+    letter-spacing: 3px;
+    text-shadow: 0 1px 0 rgba(30,60,110,.25);
   }
-  .overlay .start {
-    font-size: 16px;
-    animation: pulse 1.4s infinite step-end;
-    margin-bottom: 24px;
+  .start {
+    display: inline-block;
+    font-size: 15px;
+    font-weight: bold;
+    color: #24507f;
+    background: linear-gradient(180deg,#ffffff,#eaf4ff 50%,#cfe3fb);
+    border: 1px solid #8fb4e2;
+    border-radius: 999px;
+    padding: 10px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 0 rgba(255,255,255,.8) inset, 0 4px 10px rgba(40,60,110,.18);
+    animation: pulse 1.8s ease-in-out infinite;
   }
-  @keyframes pulse { 0%,100% {opacity:.4} 50% {opacity:1} }
+  @keyframes pulse { 0%,100% {transform:scale(1); opacity:1} 50% {transform:scale(1.03); opacity:.88} }
   .controls {
-    font-size: 12.5px;
-    line-height: 1.8;
-    color: #8aa87e;
-    border: 1px solid #2c4430;
-    padding: 12px 20px;
-    background: #0c140e;
-    max-width: 92vw;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #f2f8ff;
+    background: rgba(35, 55, 95, 0.28);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 14px;
+    padding: 10px 14px;
+    max-width: 100%;
     box-sizing: border-box;
+    text-align: left;
   }
-  .controls b { color: #cfe8bd; }
+  .controls b { color: #ffffff; }
   #exit-overlay, #error-overlay { display: none; }
-  #error-overlay { background: #180404; cursor: default; }
-  #error-overlay h1 { color: #e08a8a; font-size: 22px; }
+  #error-overlay { background: linear-gradient(180deg,#6a2a3a,#2a1020); cursor: default; }
+  #error-overlay h1 { color: #ffd6de; -webkit-text-fill-color: #ffd6de; background: none; }
   #error-msg {
     max-width: 90%;
     max-height: 55vh;
     overflow: auto;
     text-align: left;
     font-size: 12px;
-    color: #e8c9c9;
+    color: #ffe8ec;
     white-space: pre-wrap;
   }
-  .foot { margin-top: 20px; font-size: 11px; color: #4c6a44; }
+  .foot { margin-top: 16px; font-size: 11px; color: #e7f2ff; opacity: .9; }
 
   /* ============================================================
    * TELEFONO: cuerpo grafito + teclado fisico estilo candybar 2003
@@ -411,22 +445,26 @@
   </button>
 
   <div id="start-overlay" class="overlay">
-    <h1>{{GAME_NAME}}</h1>
-    <h2>J2ME PORT &middot; {{SCREEN_W}}&times;{{SCREEN_H}}</h2>
-    <div class="start">Tap the screen (or press any key) to play</div>
-    <div class="controls">
-      <b>Mobile / tablet:</b> on-screen phone keypad &mdash; D-pad to move,
-      <b>FIRE</b> to shoot / confirm, <b>Z</b> / <b>X</b> softkeys,
-      <b>C</b> clear, <b>1&ndash;9, 0</b> keys<br>
-      <b>Keyboard:</b> arrows / WASD &middot; Enter / Space &middot; Z / X / Backspace &middot; 1-0<br>
-      <span style="color:#5b7a52">You can also drag your finger on the game screen</span>
+    <div class="boot-card">
+      <div class="boot-brand">retrojav · mobile classic</div>
+      <h1>{{GAME_NAME}}</h1>
+      <h2>J2ME &middot; {{SCREEN_W}}&times;{{SCREEN_H}}</h2>
+      <div class="start">Tap to play</div>
+      <div class="controls">
+        <b>Mobile / tablet:</b> on-screen phone keypad &mdash; D-pad, <b>FIRE</b>, <b>Z</b>/<b>X</b> softkeys, <b>C</b>, <b>1&ndash;9, 0</b>.<br>
+        <b>Keyboard:</b> arrows / WASD &middot; Enter / Space &middot; Z / X / Backspace &middot; 1-0.<br>
+        <span style="opacity:.9">Tip: you can also drag on the game screen.</span>
+      </div>
+      <div class="foot">self-contained HTML5 port · MIDI synthesized in real time</div>
     </div>
-    <div class="foot">J2ME web port &middot; self-contained HTML5 &middot; MIDI synthesized in real time</div>
   </div>
 
   <div id="exit-overlay" class="overlay">
-    <h1>THANKS FOR PLAYING</h1>
-    <div class="start">Click to play again</div>
+    <div class="boot-card">
+      <div class="boot-brand">retrojav</div>
+      <h1>Thanks for playing</h1>
+      <div class="start">Play again</div>
+    </div>
   </div>
 
   <div id="error-overlay" class="overlay">

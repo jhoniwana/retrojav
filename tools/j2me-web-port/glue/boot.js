@@ -678,13 +678,20 @@
         displayCanvas.style.height = (H * s) + 'px';
     }
 
-    function loop() {
+    var lastPresent = 0;
+    var lastW = 0, lastH = 0, resizeT = 0;
+    function loop(ts) {
         try {
             if (!window.__c4dExited) {
-                if (bridge.tick) bridge.tick();
-                var scr = surfaces[screenSurfId];
-                if (scr && displayCtx) {
-                    displayCtx.drawImage(scr, 0, 0);
+                // throttle presentation to ~30fps on mobile to save battery/CPU
+                var minDt = (navigator.maxTouchPoints > 0) ? 33 : 16;
+                if (!ts || (ts - lastPresent) >= minDt) {
+                    if (bridge.tick) bridge.tick();
+                    var scr = surfaces[screenSurfId];
+                    if (scr && displayCtx) {
+                        displayCtx.drawImage(scr, 0, 0);
+                    }
+                    lastPresent = ts || 0;
                 }
             }
         } catch (e) {

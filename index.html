@@ -132,29 +132,31 @@
     gap: 10px;
   }
   .game-card {
-    display: flex; gap: 12px; align-items: flex-start;
-    padding: 12px;
+    display: flex; flex-direction: column;
     text-decoration: none; color: inherit;
     background: linear-gradient(180deg,#ffffff,#f6faff);
     border: 1px solid #d3e4f7;
-    border-radius: 14px;
+    border-radius: 16px;
+    overflow: hidden;
     transition: transform .15s, box-shadow .15s;
   }
   .game-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(90,130,190,.18);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(90,130,190,.2);
   }
-  .game-icon {
-    width: 52px; height: 62px; flex: 0 0 auto;
+  .game-cover {
+    width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block;
+    background: linear-gradient(180deg,#dff1ff,#bfd8f5);
+    border-bottom: 1px solid #d3e4f7;
+  }
+  .game-cover.placeholder {
     display: grid; place-items: center;
-    border-radius: 10px;
-    border: 2px solid #6a86aa;
+    font: bold 28px/1 "Trebuchet MS", sans-serif; color: #4a7ab5;
     background: linear-gradient(180deg,#f5ffff 0%,#b3f0ff 35%,#57b2ea 50%,#c6ff7a 100%);
-    color: #0e4260; font-weight: bold; font-size: 11px;
     text-shadow: 0 1px 0 #ebffff;
-    box-shadow: 0 1px 0 #fff inset;
   }
-  .game-meta b { display: block; color: #24558f; font-size: 14px; margin-bottom: 2px; }
+  .game-meta { padding: 12px 12px 14px; }
+  .game-meta b { display: block; color: #24558f; font-size: 15px; margin-bottom: 3px; }
   .game-meta span { color: var(--muted); font-size: 12px; }
   .empty { color: var(--muted); font-size: 13px; padding: 10px 2px; }
 
@@ -342,6 +344,7 @@
       url: "games/collider-4d.html",
       desc: "3D shooter, J2ME style (320x240)",
       icon: "4D",
+      cover: "covers/collider-4d-cover.png",
       aspect: "4 / 3",
       meta: "320x240 · action"
     },
@@ -350,6 +353,7 @@
       url: "games/armadillo-gold-rush.html",
       desc: "Puzzle platformer, J2ME (240x320)",
       icon: "AG",
+      cover: "covers/armadillo-gold-rush-cover.png",
       aspect: "3 / 4",
       meta: "240x320 · puzzle"
     }
@@ -365,7 +369,9 @@
 
     $("game-list").innerHTML = items.map(({ game, index }) => `
       <a class="game-card" href="#game-${index + 1}">
-        <div class="game-icon" aria-hidden="true">${escapeHtml(game.icon || "J2")}</div>
+        ${game.cover
+          ? `<img class="game-cover" src="${escapeHtml(game.cover)}" alt="${escapeHtml(game.name)} cover" loading="lazy">`
+          : `<div class="game-cover placeholder" aria-hidden="true">${escapeHtml(game.icon || "J2ME")}</div>`}
         <div class="game-meta">
           <b>${escapeHtml(game.name)}</b>
           <span>${escapeHtml(game.desc || "")}</span>
@@ -459,8 +465,8 @@
     // Small 3D phone
     try {
       const canvas = $("phone-3d");
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !lowPower, powerPreference: lowPower ? "low-power" : "default" });
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowPower ? 1 : 2));
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
       camera.position.z = 7.4;
@@ -491,22 +497,23 @@
       draw(0);
     } catch (e) { /* decorative only */ }
 
-    // Floating shapes background
+    // Floating shapes background (skip on low-power/mobile devices)
+    if (lowPower) return;
     try {
       const canvas = $("bg-canvas");
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "low-power" });
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
       camera.position.z = 14;
       const shapes = [];
       const geos = [
-        new THREE.TorusGeometry(0.8, 0.25, 12, 32),
+        new THREE.TorusGeometry(0.8, 0.25, 8, 18),
         new THREE.IcosahedronGeometry(0.8, 0),
-        new THREE.SphereGeometry(0.6, 20, 20),
+        new THREE.SphereGeometry(0.6, 12, 12),
         new THREE.OctahedronGeometry(0.75, 0)
       ];
       const colors = [0xd8fbff, 0xc6ff8a, 0xffb3e6, 0xcdb7ff];
-      for (let i = 0; i < 36; i++) {
+      for (let i = 0; i < 18; i++) {
         const mesh = new THREE.Mesh(
           geos[i % geos.length],
           new THREE.MeshPhongMaterial({ color: colors[i % colors.length], shininess: 140, transparent: true, opacity: 0.55 })
