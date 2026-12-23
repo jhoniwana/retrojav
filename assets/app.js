@@ -55,6 +55,41 @@ const GAMES = [
     res: "240×320", aspect: "3 / 4",
     cover: "covers/feeding-frenzy.png", icon: "FF",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Metal Gear", url: SITE + "games/metal-gear.html",
+    desc: "1987 by Konami Industry Co", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/metal-gear.png", icon: "MG",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Wonder Zoo", url: SITE + "games/wonder-zoo.html",
+    desc: "Classic J2ME mobile game", genre: "Simulation",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/wonder-zoo.png", icon: "WZ",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Gauntlet", url: SITE + "games/gauntlet.html",
+    desc: "1988 by Mindscape", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/gauntlet.png", icon: "GA",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Ghouls 'N Ghosts", url: SITE + "games/ghouls-n-ghosts.html",
+    desc: "Classic J2ME mobile game", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/ghouls-n-ghosts.png", icon: "GN",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "PaperBoy", url: SITE + "games/paperboy.html",
+    desc: "Classic J2ME mobile game", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/paperboy.png", icon: "PA",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   }
 ];
 
