@@ -40,6 +40,20 @@ const GAMES = [
     res: "240×320", aspect: "3 / 4",
     cover: "covers/pac-mania.png", icon: "PM",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Pac-Mania", url: SITE + "games/pac-mania-2.html",
+    desc: "1991 by Tengen Inc", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/pac-mania-2.png", icon: "PM",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Lemmings", url: SITE + "games/lemmings.html",
+    desc: "Classic J2ME mobile game", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/lemmings.png", icon: "LE",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   }
 ];
 
