@@ -922,7 +922,7 @@ function showPlayer(game) {
   // actions
   $("btn-open").href = game.url ? standaloneUrl(game) : "#";
   $("btn-open").style.display = game.url ? "" : "none";
-  $("player-note").innerHTML = 'Inside the game, tap + to show the phone keypad on desktop. Fullscreen fills the whole screen. · <a href="star.html">★ Enjoying it? Star retrojav</a>';
+  $("player-note").innerHTML = 'Inside the game, tap + for the touch keypad and 123 for the number pad. Fullscreen fills the whole screen. · <a href="star.html">★ Enjoying it? Star retrojav</a>';
 
   window.scrollTo({ top: $("player-view").offsetTop - 10, behavior: "smooth" });
 }

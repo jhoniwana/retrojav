@@ -240,21 +240,31 @@
     display: flex; align-items: center; justify-content: space-between;
     width: 100%;
   }
+  /* joystick: base circular + direcciones de fondo + knob central */
   #dpad {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(3, var(--db));
     grid-template-rows: repeat(3, var(--db));
-    background: linear-gradient(180deg, #e4f0ff, #c8dbf8);
+    background:
+      radial-gradient(circle at 34% 28%, rgba(255,255,255,.8), transparent 36%),
+      linear-gradient(180deg, #e4f0ff, #c8dbf8);
     padding: 6px;
-    border-radius: 16px;
+    border-radius: 50%;
     border: 1px solid var(--chrome-edge);
     box-shadow: 0 1px 0 #ffffff inset, 0 3px 8px rgba(40, 65, 140, .16);
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
   }
   .dbtn {
     margin: 1px;
-    border-radius: 10px;
-    font-size: calc(var(--db) * .40);
-    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    font: 700 calc(var(--db) * .36)/1 var(--font-pixel);
+    color: var(--cyan-ink);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
   .dbtn.up    { grid-area: 1 / 2; }
   .dbtn.left  { grid-area: 2 / 1; }
@@ -262,14 +272,18 @@
   .dbtn.right { grid-area: 2 / 3; }
   .dbtn.down  { grid-area: 3 / 2; }
   .dbtn.center {
-    background: linear-gradient(180deg, #a9edff 0%, #22d3ff 60%, #0aa2e8 100%);
-    border-color: #0894cc;
+    margin: 2px;
     border-radius: 50%;
-    box-shadow: 0 1px 0 #d7f7ff inset, 0 2px 0 #087cb8;
+    background: radial-gradient(circle at 34% 28%, #e8fbff 0%, #22d3ff 42%, #0aa2e8 100%);
+    border: 1px solid #0894cc;
+    box-shadow: 0 1px 0 #d7f7ff inset, 0 3px 0 #087cb8, 0 4px 8px rgba(0, 80, 140, .28);
+    transition: transform .07s ease-out;
+    will-change: transform;
+    z-index: 1;
   }
   .dbtn.center::after {
     content: "";
-    width: 26%; height: 26%;
+    width: 24%; height: 24%;
     border-radius: 50%;
     background: #e8fbff;
     box-shadow: 0 1px 2px rgba(0, 60, 110, .35);
@@ -310,7 +324,7 @@
   .tk .only { visibility: hidden; }
 
   /* botones de esquina: pastillitas chrome como las del sitio */
-  #pad-toggle, #fs-btn {
+  #pad-toggle, #fs-btn, #t9-toggle {
     position: fixed;
     top: calc(8px + env(safe-area-inset-top));
     z-index: 15;
@@ -327,14 +341,26 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  #pad-toggle:active, #fs-btn:active {
+  #pad-toggle:active, #fs-btn:active, #t9-toggle:active {
     transform: translateY(1px);
     box-shadow: 0 1px 0 #ffffff inset, 0 0 0 2px #aeeeff;
   }
   #pad-toggle { right: calc(8px + env(safe-area-inset-right)); }
   #fs-btn { right: calc(46px + env(safe-area-inset-right)); display: none; }
+  #t9-toggle { display: none; right: calc(46px + env(safe-area-inset-right)); }
   body.touch-ui #fs-btn { display: flex; }
   #pad-toggle svg, #fs-btn svg { width: 15px; height: 15px; flex: none; }
+  #t9-toggle {
+    font-size: 12px; font-weight: 700; letter-spacing: 0;
+    color: #5a3a00;
+    background: linear-gradient(180deg, #fff4b8 0%, #ffd23d 55%, #f5b400 100%);
+    border-color: #e8a800;
+    box-shadow: 0 1px 0 #fff8d6 inset, 0 2px 0 #d49600, 0 4px 8px rgba(180, 120, 0, .2);
+  }
+  #t9-toggle:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #fff8d6 inset, 0 0 0 2px #ffd23d;
+  }
 
   /* ---- VERTICAL: el juego arriba, el telefono entero abajo ---- */
   @media (orientation: portrait) {
@@ -449,12 +475,15 @@
     position: absolute;
     left: calc(8px + env(safe-area-inset-left));
     bottom: calc(8px + env(safe-area-inset-bottom));
-    background: rgba(232, 243, 255, 0.86);
+    background:
+      radial-gradient(circle at 34% 28%, rgba(255,255,255,.85), transparent 36%),
+      rgba(232, 243, 255, 0.88);
     padding: 4px;
-    border-radius: 12px;
+    border-radius: 50%;
     box-shadow: 0 1px 0 #ffffff inset, 0 4px 12px rgba(40, 65, 140, 0.25);
   }
-  body.embed .dbtn { border-radius: 8px; }
+  body.embed .dbtn { border-radius: 0; }
+  body.embed .dbtn.center { border-radius: 50%; }
   body.embed #firewrap {
     position: absolute;
     right: calc(10px + env(safe-area-inset-right));
@@ -462,20 +491,23 @@
   }
   body.embed .pad-softbar {
     position: absolute;
-    top: calc(6px + env(safe-area-inset-top));
-    left: calc(6px + env(safe-area-inset-left));
+    top: auto;
+    left: auto;
+    right: calc(10px + env(safe-area-inset-right));
+    bottom: calc(10px + env(safe-area-inset-bottom) + var(--fire) + 9px);
     width: auto;
     flex-direction: row;
-    gap: 4px;
+    gap: 5px;
     z-index: 2;
   }
   body.embed .sb {
-    width: auto; height: 28px; padding: 0 9px;
-    flex: 0 0 auto; border-radius: 999px;
+    width: 38px; height: 30px; padding: 0;
+    flex: 0 0 auto; border-radius: 10px;
+    justify-content: center;
   }
-  body.embed .sb .dash { width: 16px; }
-  body.embed .sb.key-c { flex: 0 0 42px; height: 28px; font-size: 13px; }
-  body.embed .sb small { font-size: 9px; }
+  body.embed .sb .dash { display: none; }
+  body.embed .sb.key-c { flex: 0 0 38px; height: 30px; font-size: 13px; border-radius: 10px; }
+  body.embed .sb small { font-family: var(--font-body); font-size: 12px; color: inherit; font-weight: 700; }
   body.embed .pad-t9 { display: none; }
   body.embed #fs-btn { display: none !important; }
   body.embed #pad-toggle {
@@ -483,6 +515,41 @@
     right: calc(6px + env(safe-area-inset-right));
     height: 30px; width: 34px; padding: 0;
   }
+  body.embed #t9-toggle {
+    display: flex;
+    top: calc(6px + env(safe-area-inset-top));
+    right: calc(46px + env(safe-area-inset-right));
+    height: 30px; width: 46px; padding: 0;
+    z-index: 16;
+  }
+  /* full numeric keypad mode in the embedded mobile player */
+  body.embed.t9-open #gamepad.on .pad-softbar,
+  body.embed.t9-open #gamepad.on #dpad,
+  body.embed.t9-open #gamepad.on #firewrap { display: none; }
+  body.embed.t9-open #gamepad.on .pad-t9 {
+    display: grid;
+    position: fixed;
+    left: 50%;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(260px, calc(100vw - 28px));
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 8px;
+    padding: 10px;
+    background: rgba(247, 251, 255, 0.95);
+    border: 1px solid var(--chrome-edge);
+    border-radius: 20px;
+    box-shadow: 0 1px 0 #ffffff inset, 0 6px 18px rgba(30, 55, 120, 0.28);
+    pointer-events: auto;
+    z-index: 3;
+  }
+  body.embed.t9-open #gamepad.on .pad-t9 .tk {
+    height: clamp(42px, 9.5vh, 58px);
+    border-radius: 12px;
+  }
+  body.embed.t9-open #gamepad.on .pad-t9 .tk b { font-size: 22px; }
+  body.embed.t9-open #gamepad.on .pad-t9 .tk small { font-size: 10px; }
 </style>
 </head>
 <body>
@@ -495,12 +562,12 @@
       <div class="vbtn sb" data-k="-7"><small>X</small><span class="dash"></span></div>
     </div>
     <div class="pad-navi">
-      <div id="dpad">
-        <div class="vbtn dbtn up" data-k="-1">&#9650;</div>
-        <div class="vbtn dbtn left" data-k="-3">&#9664;</div>
-        <div class="dbtn center"></div>
-        <div class="vbtn dbtn right" data-k="-4">&#9654;</div>
-        <div class="vbtn dbtn down" data-k="-2">&#9660;</div>
+      <div id="dpad" aria-label="Joystick">
+        <div class="dbtn up" aria-hidden="true">&#9650;</div>
+        <div class="dbtn left" aria-hidden="true">&#9664;</div>
+        <div class="dbtn center" aria-hidden="true"></div>
+        <div class="dbtn right" aria-hidden="true">&#9654;</div>
+        <div class="dbtn down" aria-hidden="true">&#9660;</div>
       </div>
       <div id="firewrap"><div class="vbtn" id="firebtn" data-k="-5">FIRE</div></div>
     </div>
@@ -526,6 +593,7 @@
   <button id="pad-toggle" aria-label="Show or hide touch keypad" title="Touch keypad">
     <svg viewBox="0 0 16 16" width="15" height="15"><path d="M6 1h4v5h5v4h-5v5H6v-5H1V6h5z" fill="currentColor"/></svg>
   </button>
+  <button id="t9-toggle" aria-label="Show or hide number keypad" title="Number keypad" aria-pressed="false">123</button>
 
   <div id="start-overlay" class="overlay">
     <div class="boot-card">
@@ -2447,7 +2515,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
 
     var padEl = null;
     var padTouchKeys = {};   // identifier -> tecla que sostiene ese dedo
+    var padStickIds = {};    // identifier -> direcciones mantenidas por el joystick
     var padMouseKey = 0;     // tecla sostenida con el ratón (PC)
+    var padMouseStick = false;
     var lastTouchAt = 0;
     var padRefs = {};        // tecla -> nº de dedos que la sostienen
     var padRep = {};         // tecla -> temporizadores de auto-repetición
@@ -2499,6 +2569,63 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
         if (bridge.key) bridge.key(code, false);
     }
 
+    // Virtual joystick: one thumb controls the whole stick and can hold
+    // diagonals (e.g. up+right), which is much more natural than four tiny
+    // separate arrow buttons on a phone screen.
+    function stickKnob() {
+        var dpad = document.getElementById('dpad');
+        return dpad ? dpad.querySelector('.center') : null;
+    }
+
+    function stickRelease(id) {
+        if (!(id in padStickIds)) return;
+        var held = padStickIds[id] || [];
+        for (var i = 0; i < held.length; i++) padUp(held[i]);
+        delete padStickIds[id];
+        if (Object.keys(padStickIds).length === 0) {
+            var knob = stickKnob();
+            if (knob) knob.style.transform = '';
+        }
+        padRepaint();
+    }
+
+    function stickApply(id, x, y) {
+        var dpad = document.getElementById('dpad');
+        if (!dpad) return;
+        var r = dpad.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        var cx = r.left + r.width / 2;
+        var cy = r.top + r.height / 2;
+        var max = Math.max(18, r.width * 0.225);
+        var dx = x - cx;
+        var dy = y - cy;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist > max) {
+            dx = dx / dist * max;
+            dy = dy / dist * max;
+        }
+        var nx = dx / max;
+        var ny = dy / max;
+        var knob = stickKnob();
+        if (knob) knob.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+        var thr = 0.34;
+        var next = [];
+        if (ny <= -thr) next.push(-1);
+        if (ny >= thr) next.push(-2);
+        if (nx <= -thr) next.push(-3);
+        if (nx >= thr) next.push(-4);
+        var prev = padStickIds[id] || [];
+        var changed = false;
+        for (var i = 0; i < prev.length; i++) {
+            if (next.indexOf(prev[i]) < 0) { padUp(prev[i]); changed = true; }
+        }
+        for (var j = 0; j < next.length; j++) {
+            if (prev.indexOf(next[j]) < 0) { padDown(next[j]); changed = true; }
+        }
+        padStickIds[id] = next;
+        if (changed) padRepaint();
+    }
+
     function padPoint(kind, id, x, y) {
         var prev = padTouchKeys[id] || 0;
         var cur = kind === 'end' ? 0 : padBtnAt(x, y);
@@ -2527,6 +2654,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
             if (padTouchKeys[id]) padUp(padTouchKeys[id]);
             delete padTouchKeys[id];
         }
+        var stickIds = Object.keys(padStickIds);
+        for (var si = 0; si < stickIds.length; si++) stickRelease(stickIds[si]);
+        if (padMouseStick) {
+            padMouseStick = false;
+            stickRelease('mouse');
+        }
         if (padMouseKey) {
             padUp(padMouseKey);
             padMouseKey = 0;
@@ -2540,6 +2673,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
         try { localStorage.setItem('c4d.pad', on ? '1' : '0'); } catch (e) { /* sin almacenamiento */ }
         padReleaseAll();
         document.body.classList.toggle('pad-on', !!on);
+        if (!on) {
+            document.body.classList.remove('t9-open');
+            var t9Btn = $('t9-toggle');
+            if (t9Btn) { t9Btn.textContent = '123'; t9Btn.setAttribute('aria-pressed', 'false'); }
+        }
         fitScreen();
     }
 
@@ -2561,7 +2699,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
             var end = (e.type === 'touchend' || e.type === 'touchcancel');
             var ts = e.changedTouches;
             for (var i = 0; i < ts.length; i++) {
-                padPoint(end ? 'end' : 'move', ts[i].identifier, ts[i].clientX, ts[i].clientY);
+                var id = ts[i].identifier;
+                var x = ts[i].clientX;
+                var y = ts[i].clientY;
+                if (end) {
+                    if (id in padStickIds) stickRelease(id);
+                    else padPoint('end', id, x, y);
+                    continue;
+                }
+                var el = document.elementFromPoint(x, y);
+                var onStick = id in padStickIds ||
+                    !!(el && el.closest && el.closest('#dpad'));
+                if (onStick) stickApply(id, x, y);
+                else padPoint('move', id, x, y);
             }
         }
         padEl.addEventListener('touchstart', padEv, { passive: false });
@@ -2601,6 +2751,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
             padRepaint();
         });
         window.addEventListener('blur', function () {
+            if (padMouseStick) {
+                padMouseStick = false;
+                stickRelease('mouse');
+            }
             if (padMouseKey) {
                 padUp(padMouseKey);
                 padMouseKey = 0;
@@ -2608,9 +2762,39 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
             }
         });
 
+        // PC mouse drag on the virtual joystick
+        var dpadEl = $('dpad');
+        if (dpadEl) {
+            dpadEl.addEventListener('mousedown', function (e) {
+                if (e.button !== 0 || Date.now() - lastTouchAt < 800) return;
+                e.preventDefault();
+                padMouseStick = true;
+                stickApply('mouse', e.clientX, e.clientY);
+            });
+            window.addEventListener('mousemove', function (e) {
+                if (!padMouseStick) return;
+                e.preventDefault();
+                stickApply('mouse', e.clientX, e.clientY);
+            });
+            window.addEventListener('mouseup', function () {
+                if (!padMouseStick) return;
+                padMouseStick = false;
+                stickRelease('mouse');
+            });
+        }
+
         var tgl = $('pad-toggle');
         if (tgl) tgl.addEventListener('click', function () {
             setPad(!padEl.classList.contains('on'));
+        });
+
+        var t9Btn = $('t9-toggle');
+        if (t9Btn) t9Btn.addEventListener('click', function () {
+            var open = document.body.classList.toggle('t9-open');
+            t9Btn.textContent = open ? 'PAD' : '123';
+            t9Btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+            padReleaseAll();
+            fitScreen();
         });
 
         var fsBtn = $('fs-btn');

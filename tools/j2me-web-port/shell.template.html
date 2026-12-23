@@ -240,21 +240,31 @@
     display: flex; align-items: center; justify-content: space-between;
     width: 100%;
   }
+  /* joystick: base circular + direcciones de fondo + knob central */
   #dpad {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(3, var(--db));
     grid-template-rows: repeat(3, var(--db));
-    background: linear-gradient(180deg, #e4f0ff, #c8dbf8);
+    background:
+      radial-gradient(circle at 34% 28%, rgba(255,255,255,.8), transparent 36%),
+      linear-gradient(180deg, #e4f0ff, #c8dbf8);
     padding: 6px;
-    border-radius: 16px;
+    border-radius: 50%;
     border: 1px solid var(--chrome-edge);
     box-shadow: 0 1px 0 #ffffff inset, 0 3px 8px rgba(40, 65, 140, .16);
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
   }
   .dbtn {
     margin: 1px;
-    border-radius: 10px;
-    font-size: calc(var(--db) * .40);
-    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    font: 700 calc(var(--db) * .36)/1 var(--font-pixel);
+    color: var(--cyan-ink);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
   .dbtn.up    { grid-area: 1 / 2; }
   .dbtn.left  { grid-area: 2 / 1; }
@@ -262,14 +272,18 @@
   .dbtn.right { grid-area: 2 / 3; }
   .dbtn.down  { grid-area: 3 / 2; }
   .dbtn.center {
-    background: linear-gradient(180deg, #a9edff 0%, #22d3ff 60%, #0aa2e8 100%);
-    border-color: #0894cc;
+    margin: 2px;
     border-radius: 50%;
-    box-shadow: 0 1px 0 #d7f7ff inset, 0 2px 0 #087cb8;
+    background: radial-gradient(circle at 34% 28%, #e8fbff 0%, #22d3ff 42%, #0aa2e8 100%);
+    border: 1px solid #0894cc;
+    box-shadow: 0 1px 0 #d7f7ff inset, 0 3px 0 #087cb8, 0 4px 8px rgba(0, 80, 140, .28);
+    transition: transform .07s ease-out;
+    will-change: transform;
+    z-index: 1;
   }
   .dbtn.center::after {
     content: "";
-    width: 26%; height: 26%;
+    width: 24%; height: 24%;
     border-radius: 50%;
     background: #e8fbff;
     box-shadow: 0 1px 2px rgba(0, 60, 110, .35);
@@ -310,7 +324,7 @@
   .tk .only { visibility: hidden; }
 
   /* botones de esquina: pastillitas chrome como las del sitio */
-  #pad-toggle, #fs-btn {
+  #pad-toggle, #fs-btn, #t9-toggle {
     position: fixed;
     top: calc(8px + env(safe-area-inset-top));
     z-index: 15;
@@ -327,14 +341,26 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  #pad-toggle:active, #fs-btn:active {
+  #pad-toggle:active, #fs-btn:active, #t9-toggle:active {
     transform: translateY(1px);
     box-shadow: 0 1px 0 #ffffff inset, 0 0 0 2px #aeeeff;
   }
   #pad-toggle { right: calc(8px + env(safe-area-inset-right)); }
   #fs-btn { right: calc(46px + env(safe-area-inset-right)); display: none; }
+  #t9-toggle { display: none; right: calc(46px + env(safe-area-inset-right)); }
   body.touch-ui #fs-btn { display: flex; }
   #pad-toggle svg, #fs-btn svg { width: 15px; height: 15px; flex: none; }
+  #t9-toggle {
+    font-size: 12px; font-weight: 700; letter-spacing: 0;
+    color: #5a3a00;
+    background: linear-gradient(180deg, #fff4b8 0%, #ffd23d 55%, #f5b400 100%);
+    border-color: #e8a800;
+    box-shadow: 0 1px 0 #fff8d6 inset, 0 2px 0 #d49600, 0 4px 8px rgba(180, 120, 0, .2);
+  }
+  #t9-toggle:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #fff8d6 inset, 0 0 0 2px #ffd23d;
+  }
 
   /* ---- VERTICAL: el juego arriba, el telefono entero abajo ---- */
   @media (orientation: portrait) {
@@ -449,12 +475,15 @@
     position: absolute;
     left: calc(8px + env(safe-area-inset-left));
     bottom: calc(8px + env(safe-area-inset-bottom));
-    background: rgba(232, 243, 255, 0.86);
+    background:
+      radial-gradient(circle at 34% 28%, rgba(255,255,255,.85), transparent 36%),
+      rgba(232, 243, 255, 0.88);
     padding: 4px;
-    border-radius: 12px;
+    border-radius: 50%;
     box-shadow: 0 1px 0 #ffffff inset, 0 4px 12px rgba(40, 65, 140, 0.25);
   }
-  body.embed .dbtn { border-radius: 8px; }
+  body.embed .dbtn { border-radius: 0; }
+  body.embed .dbtn.center { border-radius: 50%; }
   body.embed #firewrap {
     position: absolute;
     right: calc(10px + env(safe-area-inset-right));
@@ -462,20 +491,23 @@
   }
   body.embed .pad-softbar {
     position: absolute;
-    top: calc(6px + env(safe-area-inset-top));
-    left: calc(6px + env(safe-area-inset-left));
+    top: auto;
+    left: auto;
+    right: calc(10px + env(safe-area-inset-right));
+    bottom: calc(10px + env(safe-area-inset-bottom) + var(--fire) + 9px);
     width: auto;
     flex-direction: row;
-    gap: 4px;
+    gap: 5px;
     z-index: 2;
   }
   body.embed .sb {
-    width: auto; height: 28px; padding: 0 9px;
-    flex: 0 0 auto; border-radius: 999px;
+    width: 38px; height: 30px; padding: 0;
+    flex: 0 0 auto; border-radius: 10px;
+    justify-content: center;
   }
-  body.embed .sb .dash { width: 16px; }
-  body.embed .sb.key-c { flex: 0 0 42px; height: 28px; font-size: 13px; }
-  body.embed .sb small { font-size: 9px; }
+  body.embed .sb .dash { display: none; }
+  body.embed .sb.key-c { flex: 0 0 38px; height: 30px; font-size: 13px; border-radius: 10px; }
+  body.embed .sb small { font-family: var(--font-body); font-size: 12px; color: inherit; font-weight: 700; }
   body.embed .pad-t9 { display: none; }
   body.embed #fs-btn { display: none !important; }
   body.embed #pad-toggle {
@@ -483,6 +515,41 @@
     right: calc(6px + env(safe-area-inset-right));
     height: 30px; width: 34px; padding: 0;
   }
+  body.embed #t9-toggle {
+    display: flex;
+    top: calc(6px + env(safe-area-inset-top));
+    right: calc(46px + env(safe-area-inset-right));
+    height: 30px; width: 46px; padding: 0;
+    z-index: 16;
+  }
+  /* full numeric keypad mode in the embedded mobile player */
+  body.embed.t9-open #gamepad.on .pad-softbar,
+  body.embed.t9-open #gamepad.on #dpad,
+  body.embed.t9-open #gamepad.on #firewrap { display: none; }
+  body.embed.t9-open #gamepad.on .pad-t9 {
+    display: grid;
+    position: fixed;
+    left: 50%;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(260px, calc(100vw - 28px));
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 8px;
+    padding: 10px;
+    background: rgba(247, 251, 255, 0.95);
+    border: 1px solid var(--chrome-edge);
+    border-radius: 20px;
+    box-shadow: 0 1px 0 #ffffff inset, 0 6px 18px rgba(30, 55, 120, 0.28);
+    pointer-events: auto;
+    z-index: 3;
+  }
+  body.embed.t9-open #gamepad.on .pad-t9 .tk {
+    height: clamp(42px, 9.5vh, 58px);
+    border-radius: 12px;
+  }
+  body.embed.t9-open #gamepad.on .pad-t9 .tk b { font-size: 22px; }
+  body.embed.t9-open #gamepad.on .pad-t9 .tk small { font-size: 10px; }
 </style>
 </head>
 <body>
@@ -495,12 +562,12 @@
       <div class="vbtn sb" data-k="-7"><small>X</small><span class="dash"></span></div>
     </div>
     <div class="pad-navi">
-      <div id="dpad">
-        <div class="vbtn dbtn up" data-k="-1">&#9650;</div>
-        <div class="vbtn dbtn left" data-k="-3">&#9664;</div>
-        <div class="dbtn center"></div>
-        <div class="vbtn dbtn right" data-k="-4">&#9654;</div>
-        <div class="vbtn dbtn down" data-k="-2">&#9660;</div>
+      <div id="dpad" aria-label="Joystick">
+        <div class="dbtn up" aria-hidden="true">&#9650;</div>
+        <div class="dbtn left" aria-hidden="true">&#9664;</div>
+        <div class="dbtn center" aria-hidden="true"></div>
+        <div class="dbtn right" aria-hidden="true">&#9654;</div>
+        <div class="dbtn down" aria-hidden="true">&#9660;</div>
       </div>
       <div id="firewrap"><div class="vbtn" id="firebtn" data-k="-5">FIRE</div></div>
     </div>
@@ -526,6 +593,7 @@
   <button id="pad-toggle" aria-label="Show or hide touch keypad" title="Touch keypad">
     <svg viewBox="0 0 16 16" width="15" height="15"><path d="M6 1h4v5h5v4h-5v5H6v-5H1V6h5z" fill="currentColor"/></svg>
   </button>
+  <button id="t9-toggle" aria-label="Show or hide number keypad" title="Number keypad" aria-pressed="false">123</button>
 
   <div id="start-overlay" class="overlay">
     <div class="boot-card">

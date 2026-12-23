@@ -1047,7 +1047,9 @@
 
     var padEl = null;
     var padTouchKeys = {};   // identifier -> tecla que sostiene ese dedo
+    var padStickIds = {};    // identifier -> direcciones mantenidas por el joystick
     var padMouseKey = 0;     // tecla sostenida con el ratón (PC)
+    var padMouseStick = false;
     var lastTouchAt = 0;
     var padRefs = {};        // tecla -> nº de dedos que la sostienen
     var padRep = {};         // tecla -> temporizadores de auto-repetición
@@ -1099,6 +1101,63 @@
         if (bridge.key) bridge.key(code, false);
     }
 
+    // Virtual joystick: one thumb controls the whole stick and can hold
+    // diagonals (e.g. up+right), which is much more natural than four tiny
+    // separate arrow buttons on a phone screen.
+    function stickKnob() {
+        var dpad = document.getElementById('dpad');
+        return dpad ? dpad.querySelector('.center') : null;
+    }
+
+    function stickRelease(id) {
+        if (!(id in padStickIds)) return;
+        var held = padStickIds[id] || [];
+        for (var i = 0; i < held.length; i++) padUp(held[i]);
+        delete padStickIds[id];
+        if (Object.keys(padStickIds).length === 0) {
+            var knob = stickKnob();
+            if (knob) knob.style.transform = '';
+        }
+        padRepaint();
+    }
+
+    function stickApply(id, x, y) {
+        var dpad = document.getElementById('dpad');
+        if (!dpad) return;
+        var r = dpad.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        var cx = r.left + r.width / 2;
+        var cy = r.top + r.height / 2;
+        var max = Math.max(18, r.width * 0.225);
+        var dx = x - cx;
+        var dy = y - cy;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist > max) {
+            dx = dx / dist * max;
+            dy = dy / dist * max;
+        }
+        var nx = dx / max;
+        var ny = dy / max;
+        var knob = stickKnob();
+        if (knob) knob.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+        var thr = 0.34;
+        var next = [];
+        if (ny <= -thr) next.push(-1);
+        if (ny >= thr) next.push(-2);
+        if (nx <= -thr) next.push(-3);
+        if (nx >= thr) next.push(-4);
+        var prev = padStickIds[id] || [];
+        var changed = false;
+        for (var i = 0; i < prev.length; i++) {
+            if (next.indexOf(prev[i]) < 0) { padUp(prev[i]); changed = true; }
+        }
+        for (var j = 0; j < next.length; j++) {
+            if (prev.indexOf(next[j]) < 0) { padDown(next[j]); changed = true; }
+        }
+        padStickIds[id] = next;
+        if (changed) padRepaint();
+    }
+
     function padPoint(kind, id, x, y) {
         var prev = padTouchKeys[id] || 0;
         var cur = kind === 'end' ? 0 : padBtnAt(x, y);
@@ -1127,6 +1186,12 @@
             if (padTouchKeys[id]) padUp(padTouchKeys[id]);
             delete padTouchKeys[id];
         }
+        var stickIds = Object.keys(padStickIds);
+        for (var si = 0; si < stickIds.length; si++) stickRelease(stickIds[si]);
+        if (padMouseStick) {
+            padMouseStick = false;
+            stickRelease('mouse');
+        }
         if (padMouseKey) {
             padUp(padMouseKey);
             padMouseKey = 0;
@@ -1140,6 +1205,11 @@
         try { localStorage.setItem('c4d.pad', on ? '1' : '0'); } catch (e) { /* sin almacenamiento */ }
         padReleaseAll();
         document.body.classList.toggle('pad-on', !!on);
+        if (!on) {
+            document.body.classList.remove('t9-open');
+            var t9Btn = $('t9-toggle');
+            if (t9Btn) { t9Btn.textContent = '123'; t9Btn.setAttribute('aria-pressed', 'false'); }
+        }
         fitScreen();
     }
 
@@ -1161,7 +1231,19 @@
             var end = (e.type === 'touchend' || e.type === 'touchcancel');
             var ts = e.changedTouches;
             for (var i = 0; i < ts.length; i++) {
-                padPoint(end ? 'end' : 'move', ts[i].identifier, ts[i].clientX, ts[i].clientY);
+                var id = ts[i].identifier;
+                var x = ts[i].clientX;
+                var y = ts[i].clientY;
+                if (end) {
+                    if (id in padStickIds) stickRelease(id);
+                    else padPoint('end', id, x, y);
+                    continue;
+                }
+                var el = document.elementFromPoint(x, y);
+                var onStick = id in padStickIds ||
+                    !!(el && el.closest && el.closest('#dpad'));
+                if (onStick) stickApply(id, x, y);
+                else padPoint('move', id, x, y);
             }
         }
         padEl.addEventListener('touchstart', padEv, { passive: false });
@@ -1201,6 +1283,10 @@
             padRepaint();
         });
         window.addEventListener('blur', function () {
+            if (padMouseStick) {
+                padMouseStick = false;
+                stickRelease('mouse');
+            }
             if (padMouseKey) {
                 padUp(padMouseKey);
                 padMouseKey = 0;
@@ -1208,9 +1294,39 @@
             }
         });
 
+        // PC mouse drag on the virtual joystick
+        var dpadEl = $('dpad');
+        if (dpadEl) {
+            dpadEl.addEventListener('mousedown', function (e) {
+                if (e.button !== 0 || Date.now() - lastTouchAt < 800) return;
+                e.preventDefault();
+                padMouseStick = true;
+                stickApply('mouse', e.clientX, e.clientY);
+            });
+            window.addEventListener('mousemove', function (e) {
+                if (!padMouseStick) return;
+                e.preventDefault();
+                stickApply('mouse', e.clientX, e.clientY);
+            });
+            window.addEventListener('mouseup', function () {
+                if (!padMouseStick) return;
+                padMouseStick = false;
+                stickRelease('mouse');
+            });
+        }
+
         var tgl = $('pad-toggle');
         if (tgl) tgl.addEventListener('click', function () {
             setPad(!padEl.classList.contains('on'));
+        });
+
+        var t9Btn = $('t9-toggle');
+        if (t9Btn) t9Btn.addEventListener('click', function () {
+            var open = document.body.classList.toggle('t9-open');
+            t9Btn.textContent = open ? 'PAD' : '123';
+            t9Btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+            padReleaseAll();
+            fitScreen();
         });
 
         var fsBtn = $('fs-btn');
