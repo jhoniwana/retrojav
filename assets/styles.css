@@ -143,7 +143,7 @@ a { color: var(--cyan-ink); }
 .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .brand-mark { width: 22px; height: 22px; flex: none; filter: drop-shadow(0 1px 0 rgba(20,50,100,.8)); }
 .logo {
-  font: 700 30px/1 var(--font-pixel);
+  font: 700 24px/1 var(--font-pixel);
   letter-spacing: 1px;
   color: #fff;
   text-decoration: none;
@@ -200,16 +200,17 @@ a { color: var(--cyan-ink); }
 .eyebrow svg { width: 12px; height: 12px; }
 
 .hero h1 {
-  font: 700 clamp(30px, 5.2vw, 54px)/1.02 var(--font-pixel);
+  font: 700 clamp(22px, 3.4vw, 36px)/1.08 var(--font-pixel);
   color: var(--ink);
   text-shadow: 0 3px 0 #fff;
   margin-bottom: 14px;
 }
 .hero h1 .pop { color: var(--magenta-ink); }
-.squiggle { display: block; width: 190px; margin-top: 4px; }
-.hero-copy p { font-size: 15px; color: var(--ink-soft); max-width: 540px; margin-bottom: 18px; }
+.squiggle { display: block; width: 150px; height: 8px; margin-top: 4px; }
+.hero-copy p { font-size: 14px; color: var(--ink-soft); max-width: 540px; margin-bottom: 18px; }
 
 .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.hero-actions .btn { max-width: min(100%, 280px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .hero-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
 .stat {
@@ -348,7 +349,7 @@ a { color: var(--cyan-ink); }
   margin-bottom: 16px;
 }
 .panel-title h2 {
-  font: 700 16px/1 var(--font-pixel);
+  font: 700 14px/1 var(--font-pixel);
   letter-spacing: 2px; text-transform: uppercase;
   color: var(--ink);
   padding: 8px 14px; border-radius: var(--radius-pill);
@@ -472,7 +473,7 @@ a { color: var(--cyan-ink); }
 
 .game-meta { padding: 12px 13px 14px; flex: 1; display: flex; flex-direction: column; }
 .game-meta .gm-name {
-  display: block; font: 700 14px/1.2 var(--font-pixel);
+  display: block; font: 700 13px/1.25 var(--font-pixel);
   color: var(--ink); margin-bottom: 4px; letter-spacing: .5px;
 }
 .game-meta .gm-desc { display: block; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
@@ -485,7 +486,7 @@ a { color: var(--cyan-ink); }
   text-align: center; padding: 30px 16px 34px;
 }
 .empty.show { display: block; }
-.empty .empty-title { font: 700 18px/1 var(--font-pixel); color: var(--ink); margin-bottom: 8px; letter-spacing: 1px; }
+.empty .empty-title { font: 700 15px/1 var(--font-pixel); color: var(--ink); margin-bottom: 8px; letter-spacing: 1px; }
 .empty p { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
 
 /* ---------- 9. Player · the device screen ---------- */
@@ -511,7 +512,7 @@ a { color: var(--cyan-ink); }
   gap: 10px; flex-wrap: wrap;
   margin: 0 auto 14px;
 }
-.player-head h2 { font: 700 19px/1 var(--font-pixel); color: var(--ink); letter-spacing: 1px; }
+.player-head h2 { font: 700 16px/1 var(--font-pixel); color: var(--ink); letter-spacing: 1px; }
 
 .device-shell {
   max-width: 660px; margin: 0 auto;
@@ -719,7 +720,7 @@ a { color: var(--cyan-ink); }
 .cat-group { min-width: 0; }
 .cat-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .cat-heading h3 {
-  font: 700 15px/1 var(--font-pixel); letter-spacing: 1px;
+  font: 700 13px/1 var(--font-pixel); letter-spacing: 1px;
   text-transform: uppercase; color: var(--ink);
 }
 .cat-heading .pill { font-size: 9px; padding: 4px 8px; }
@@ -768,11 +769,12 @@ a { color: var(--cyan-ink); }
   .hero-badge { right: 3%; top: 5%; }
 }
 @media (max-width: 620px) {
-  .logo { font-size: 26px; }
+  .logo { font-size: 22px; }
   .tagline { display: none; }
   .site-header { justify-content: center; }
   .nav { width: 100%; justify-content: center; }
-  .hero { padding: 22px 16px; }
+  .hero { padding: 20px 16px; }
+  .hero h1 { font-size: 24px; }
   .hero-scene { min-height: 290px; }
   .phone { width: 176px; height: 302px; }
   .phone-screen { height: 244px; }
@@ -783,7 +785,7 @@ a { color: var(--cyan-ink); }
   .game-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .cat-bar { gap: 6px; }
   .cat-chip { padding: 7px 10px; font-size: 9px; }
-  .cat-heading h3 { font-size: 13px; }
+  .cat-heading h3 { font-size: 12px; }
   .gm-credit { font-size: 9px; }
   .cg-icon { font-size: 32px; }
   .play-chip { opacity: 1; transform: none; }   /* no hover on touch: always visible */
@@ -796,7 +798,7 @@ a { color: var(--cyan-ink); }
   .boot-title { font-size: 16px; max-width: 100%; }
   .boot-controls { font-size: 9px; max-width: 180px; }
   .boot-start { flex-basis: 100%; justify-content: center; font-size: 13px; padding: 9px 16px; }
-  .player-head h2 { font-size: 16px; }
+  .player-head h2 { font-size: 14px; }
 }
 @media (max-width: 380px) {
   .hero-badge { font-size: 10px; padding: 7px 8px; }

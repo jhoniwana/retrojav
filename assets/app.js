@@ -552,6 +552,17 @@ const GAMES = [
     publisher: "The Edge",
     source: "https://www.myabandonware.com/game/bobby-bearing-4lf",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "God of War: Betrayal", url: SITE + "games/god-of-war-betrayal.html",
+    desc: "Action game by Sony Pictures Mobile", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/god-of-war-betrayal.png", icon: "GO",
+    year: "2007",
+    developer: "Javaground",
+    publisher: "Sony Pictures Mobile",
+    source: "https://www.myabandonware.com/game/god-of-war-betrayal-w7e",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   }
 ];
 
@@ -813,17 +824,33 @@ $("btn-fullscreen").addEventListener("click", () => {
 
 window.addEventListener("hashchange", route);
 
-/* hero featured game (first entry) */
+/* hero featured game: random on each visit (don't repeat the last one) */
 (function initHero() {
   if (!GAMES.length) return;
-  const featured = GAMES[0];
+  let featured = GAMES[0];
+  try {
+    const last = localStorage.getItem("retrojav.featured");
+    const pool = GAMES.filter((g) => g.url !== last);
+    const pickFrom = pool.length ? pool : GAMES;
+    featured = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+    localStorage.setItem("retrojav.featured", featured.url);
+  } catch (e) {
+    featured = GAMES[Math.floor(Math.random() * GAMES.length)];
+  }
+  const idx = GAMES.indexOf(featured);
   const heroPlay = $("hero-play");
-  heroPlay.href = "#game-1";
+  heroPlay.href = "#game-" + (idx + 1);
   heroPlay.textContent = "Play " + featured.name;
+  heroPlay.title = "Play " + featured.name;
   const mini = $("mini-cover");
   if (mini) {
-    if (featured.cover) { mini.src = featured.cover; }
-    else { mini.style.display = "none"; }
+    if (featured.cover) {
+      mini.src = featured.cover;
+      mini.alt = featured.name + " cover";
+      mini.style.display = "";
+    } else {
+      mini.style.display = "none";
+    }
   }
 })();
 
