@@ -115,6 +115,24 @@ public final class Display {
         renderNow();
     }
 
+    /** MIDP Display.callSerially: ejecuta la tarea en el hilo de eventos. */
+    public void callSerially(Runnable r) {
+        if (r != null) EventPump.INSTANCE.post(r);
+    }
+
+    /** Vibración del teléfono (si el navegador la soporta). */
+    public boolean vibrate(int duration) {
+        try {
+            return vibrateJs(duration);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    @org.teavm.jso.JSBody(params = {"ms"}, script =
+        "try { if (navigator.vibrate) { return navigator.vibrate(ms|0); } } catch (e) {} return false;")
+    private static native boolean vibrateJs(int ms);
+
     public static void renderNow() {
         Display d = primary();
         if (d == null) return;

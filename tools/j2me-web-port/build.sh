@@ -152,8 +152,8 @@ public final class RetroJavLauncher {
     private RetroJavLauncher() {}
     public static void main(String[] args) {
         Canvas2D.log("starting midlet ${MIDLET_CLASS}");
-        setTick(Main::onTick); setKey(Main::onKey); setKeyRep(Main::onKeyRep);
-        setChar(Main::onChar); setPointer(Main::onPointer); setVisible(Main::onVisible);
+        setTick(RetroJavLauncher::onTick); setKey(RetroJavLauncher::onKey); setKeyRep(RetroJavLauncher::onKeyRep);
+        setChar(RetroJavLauncher::onChar); setPointer(RetroJavLauncher::onPointer); setVisible(RetroJavLauncher::onVisible);
         try {
             MIDlet midlet = new ${MIDLET_CLASS}();
             EventPump.INSTANCE.post(() -> {

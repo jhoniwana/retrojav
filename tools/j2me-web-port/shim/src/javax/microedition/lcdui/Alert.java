@@ -32,6 +32,10 @@ public class Alert extends Screen {
         this.type = alertType;
     }
 
+    public Alert(String title, String alertText, Image alertImage, AlertType alertType) {
+        this(title, alertText, alertImage, alertType == null ? INFO : alertType.code());
+    }
+
     public void setString(String s) {
         this.text = s == null ? "" : s;
         Display.refresh();
@@ -62,7 +66,21 @@ public class Alert extends Screen {
         this.type = t;
     }
 
-    public int getType() {
+    public void setType(AlertType t) {
+        this.type = t == null ? INFO : t.code();
+    }
+
+    public AlertType getType() {
+        switch (type) {
+            case WARNING: return AlertType.WARNING;
+            case ERROR: return AlertType.ERROR;
+            case ALARM: return AlertType.ALARM;
+            case CONFIRMATION: return AlertType.CONFIRMATION;
+            default: return AlertType.INFO;
+        }
+    }
+
+    public int getTypeCode() {
         return type;
     }
 

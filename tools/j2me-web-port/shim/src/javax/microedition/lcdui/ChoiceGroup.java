@@ -111,8 +111,8 @@ public class ChoiceGroup extends Item implements Choice {
 
     public void setFitPolicy(int p) { /* no usado */ }
 
-    public int getFont(int i) {
-        return 0;
+    public Font getFont(int i) {
+        return Font.getDefaultFont();
     }
 
     public void setFont(int i, Font f) { /* no usado */ }

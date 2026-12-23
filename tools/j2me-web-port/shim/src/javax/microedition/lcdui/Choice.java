@@ -28,6 +28,6 @@ public interface Choice {
     Image getImage(int elementNum);
     int getFitPolicy();
     void setFitPolicy(int fitPolicy);
-    int getFont(int elementNum);
+    javax.microedition.lcdui.Font getFont(int elementNum);
     void setFont(int elementNum, javax.microedition.lcdui.Font font);
 }

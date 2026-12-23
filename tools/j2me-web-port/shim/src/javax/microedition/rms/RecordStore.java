@@ -73,6 +73,16 @@ public class RecordStore {
         }
     }
 
+    public static RecordStore openRecordStore(String recordStoreName, boolean createIfNecessary,
+                                              boolean writeable) throws RecordStoreException, RecordStoreNotFoundException {
+        return openRecordStore(recordStoreName, createIfNecessary);
+    }
+
+    public static RecordStore openRecordStore(String recordStoreName, String vendorName,
+                                              String suiteName) throws RecordStoreException, RecordStoreNotFoundException {
+        return openRecordStore(recordStoreName, true);
+    }
+
     // ---- operaciones ----
 
     public int addRecord(byte[] data, int offset, int numBytes) throws RecordStoreException {
@@ -133,6 +143,15 @@ public class RecordStore {
             if (r == null) throw new InvalidRecordIDException("" + recordId);
             records.remove(r);
             save();
+        }
+    }
+
+    public int getRecordSize(int recordId) throws RecordStoreException, InvalidRecordIDException {
+        ensureOpen();
+        synchronized (IO_LOCK) {
+            Rec r = findById(recordId);
+            if (r == null) throw new InvalidRecordIDException("" + recordId);
+            return r.data.length;
         }
     }
 

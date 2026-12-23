@@ -20,4 +20,12 @@ public interface HttpConnection extends ContentConnection {
     void setRequestProperty(String key, String value);
     int getResponseCode();
     String getResponseMessage();
+
+    default long getDate() { return 0L; }
+    default long getExpiration() { return 0L; }
+    default long getLastModified() { return 0L; }
+    default String getHeaderField(String name) { return null; }
+    default String getHeaderField(int n) { return null; }
+    default String getHeaderFieldKey(int n) { return null; }
+    default void close() throws java.io.IOException { }
 }
