@@ -4,19 +4,21 @@
 Usage:
   python3 tools/j2me-web-port/port-myabandonware.py \
       https://www.myabandonware.com/game/dig-dug-n \
-      --slug dig-dug --genre Arcade --desc "Classic maze chomper, J2ME"
+      --slug dig-dug --genre Arcade --desc "Classic maze chomper, J2ME" \
+      --add-to-catalog
 
 What it does:
   1. Fetches the game page (with a cookie session) and finds the J2ME download.
-  2. Downloads and extracts the ZIP, chooses the game JAR and reads its manifest.
-  3. Detects screen size (manifest properties, then safe default 240x320).
+  2. Downloads and extracts the ZIP; accepts a JAR inside or loose classes + MANIFEST/JAD.
+  3. Detects screen size (manifest properties, landscape flags, else 240x320).
   4. Calls build.sh to produce games/<slug>.html (TeaVM + MIDP shim).
-  5. Generates covers/<slug>.png from the game's own splash/title art, or from
-     the MyAbandonware screenshot as a fallback.
-  6. Prints the exact GAMES entry to paste into assets/app.js (or appends it
-     automatically with --add-to-catalog).
+  5. Generates covers/<slug>.png from the game's own splash/title art or screenshot.
+  6. Adds the catalog entry to assets/app.js (with --add-to-catalog).
+
+Also importable: fetch_game(url, slug) returns a GamePack with all the pieces.
 """
 import argparse
+import html as htmllib
 import http.cookiejar
 import io
 import json
@@ -34,15 +36,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = Path(__file__).resolve().parent
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+CACHE_DIR = Path(os.environ.get("RETROJAV_PORT_CACHE", "/home/jhon/.cache/retrojav-port"))
 
-_cj = http.cookiejar.CookieJar()
-_opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_cj))
-_opener.addheaders = [("User-Agent", UA)]
+import threading
+_tls = threading.local()
+
+
+def _get_opener():
+    op = getattr(_tls, "opener", None)
+    if op is None:
+        cj = http.cookiejar.CookieJar()
+        op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+        op.addheaders = [("User-Agent", UA)]
+        _tls.opener = op
+    return op
 
 
 def fetch(url, referer=None):
     req = urllib.request.Request(url, headers={"Referer": referer} if referer else {})
-    with _opener.open(req, timeout=60) as r:
+    with _get_opener().open(req, timeout=60) as r:
         return r.read(), r.headers
 
 
@@ -70,28 +82,31 @@ def manifest_props(raw):
 
 
 def j2me_downloads(page_html):
-    """Return list of (label, url, english) for J2ME files on a game page."""
+    """Return list of (label, url, english, size_bytes) for J2ME files on a game page."""
     i = page_html.find('id="downloads_j2me"')
     if i < 0:
         return []
-    section = page_html[i:i + 60000]
-    # stop at next platform block
+    section = page_html[i:i + 120000]
     nxt = re.search(r'id="downloads_[a-z0-9_-]+"', section[10:])
     if nxt:
         section = section[:10 + nxt.start()]
     out = []
-    for m in re.finditer(
-        r'<div class="game-downloads__platform-header">(.*?)</div>\s*<div class="game-downloads__platform-info">',
-        section, re.S
-    ):
-        head, info = m.group(1), section[m.end():m.end() + 600]
-        title = re.search(r'platform-title">([^<]*)<', head)
-        link = re.search(r'href="(/download/[^"]+)"', head)
-        if not link:
+    # Every J2ME download lives in a .game-downloads__platform block.
+    blocks = re.split(r'<div class="game-downloads__platform ', section)
+    for blk in blocks[1:]:
+        head = blk[:1500]
+        m = re.search(r'href="(/download/[^"]+)"', head)
+        if not m:
             continue
-        eng = bool(re.search(r'/flags/(gb|us)\.svg', info))
-        out.append(((title.group(1).strip() if title else "J2ME"),
-                    "https://www.myabandonware.com" + link.group(1), eng))
+        label = re.search(r'platform-title">([^<]*)<', head)
+        size = re.search(r'data-file-size="(\d+)"', head)
+        eng = bool(re.search(r'/flags/(gb|us)\.svg', blk[:4000]))
+        out.append((
+            htmllib.unescape(label.group(1).strip()) if label else "J2ME",
+            "https://www.myabandonware.com" + m.group(1),
+            eng,
+            int(size.group(1)) if size else 0,
+        ))
     return out
 
 
@@ -103,36 +118,263 @@ def pick_download(cands):
 
 
 def parse_screen(props):
-    for key in ("MIDlet-Resolution", "Nokia-MIDlet-Original-Display-Size",
-                "Nokia-MIDlet-App-Orientation", "ScreenSize"):
-        v = props.get(key, "")
-        m = re.search(r"(\d{2,4})\s*[xX×]\s*(\d{2,4})", v)
-        if m:
-            w, h = int(m.group(1)), int(m.group(2))
-            if 100 <= w <= 800 and 100 <= h <= 800:
+    """Detect screen size from manifest/JAD properties. Returns (w, h, is_manifest_hint)."""
+    def parse_wh(v):
+        parts = re.findall(r"\d{2,4}", v or "")
+        if len(parts) >= 2:
+            w, h = int(parts[0]), int(parts[1])
+            if 100 <= w <= 1024 and 100 <= h <= 1024:
                 return w, h
-    return 240, 320
-
-
-def pick_jar(tmpdir):
-    jars = sorted(tmpdir.rglob("*.jar"), key=lambda p: p.stat().st_size, reverse=True)
-    if not jars:
         return None
-    # prefer jars with a MIDlet-1 manifest entry
+
+    for key in (
+        "SEMC-Screen-Size", "Nokia-MIDlet-Original-Display-Size",
+        "MIDlet-Resolution", "ScreenSize", "X-MIDlet-Screen-Size",
+        "MIDlet-Screen-Size", "Original-Display-Size", "Display-Size",
+    ):
+        if key in props:
+            wh = parse_wh(props[key])
+            if wh:
+                return wh[0], wh[1], True
+
+    # Some jars carry a splash image with exact phone dimensions; leave to default/CLI.
+    return 240, 320, False
+
+
+def screen_hint_from_props(props):
+    w, h, known = parse_screen(props)
+    orient = (props.get("Nokia-MIDlet-App-Orientation") or "").lower()
+    if "landscape" in orient and h > w:
+        w, h = h, w
+    return w, h, known
+
+
+def clean_manifest(props, game_name):
+    props = dict(props)
+    if not props.get("MIDlet-Name"):
+        props["MIDlet-Name"] = game_name
+    if not props.get("MIDlet-1"):
+        # try JAD/class discovery elsewhere; default entry
+        props["MIDlet-1"] = f"{game_name}, , Main"
+    return props
+
+
+def _extract_zip(zbytes, dest):
+    with zipfile.ZipFile(io.BytesIO(zbytes)) as z:
+        for info in z.infolist():
+            # prevent zip-slip
+            target = (dest / info.filename).resolve()
+            if not str(target).startswith(str(dest.resolve())):
+                continue
+            if info.is_dir():
+                target.mkdir(parents=True, exist_ok=True)
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(z.read(info))
+
+
+def _find_jar(src: Path):
+    jars = sorted(src.rglob("*.jar"), key=lambda p: p.stat().st_size, reverse=True)
     for j in jars:
         try:
             with zipfile.ZipFile(j) as z:
-                mf = z.read("META-INF/MANIFEST.MF")
-                p = manifest_props(mf)
-                if p.get("MIDlet-1") or p.get("MIDlet-Name"):
-                    return j
+                if "META-INF/MANIFEST.MF" in z.namelist():
+                    props = manifest_props(z.read("META-INF/MANIFEST.MF"))
+                    if props.get("MIDlet-1") or props.get("MIDlet-Name"):
+                        return j
         except Exception:
             continue
-    return jars[0]
+    return jars[0] if jars else None
 
 
-def make_cover(jar, screenshot_bytes, out_path, name, w, h):
-    """Generate a 3:4 or 4:3 cover from in-game splash/title art or screenshot."""
+def _find_class_root(src: Path):
+    """Find directory holding classes + MANIFEST.MF for loose-class zips."""
+    manifests = list(src.rglob("META-INF/MANIFEST.MF"))
+    if manifests:
+        return manifests[0].parents[1]
+    # look for .jad
+    jads = list(src.rglob("*.jad"))
+    if jads:
+        return jads[0].parent
+    # directory containing .class files closest to root
+    cand = sorted(src.rglob("*.class"), key=lambda p: len(p.parts))
+    if cand:
+        # climb up to the package root: parent of first component directory
+        p = cand[0]
+        return p.parent
+    return None
+
+
+def _midlet_from_jad(jad_bytes):
+    props = manifest_props(jad_bytes)
+    return props
+
+
+def _guess_midlet_class(root: Path):
+    """Fallback: find a class file that references MIDlet and startApp."""
+    try:
+        for p in sorted(root.rglob("*.class")):
+            b = p.read_bytes()
+            if b"javax/microedition/midlet/MIDlet" in b and (b"startApp" in b or b"destroyApp" in b):
+                # derive binary class name from path relative to root
+                rel = p.relative_to(root).with_suffix("")
+                return ".".join(rel.parts)
+    except Exception:
+        pass
+    return None
+
+
+def prepare_game(url, slug, args):
+    """Download + extract + inspect. Returns dict with jsrc, manifest path, props, etc."""
+    page, _ = fetch(url)
+    page_html = page.decode("utf-8", "ignore")
+    title_m = re.search(r'class="game-intro__title[^"]*"[^>]*>\s*([^<]+)', page_html)
+    if not title_m:
+        title_m = re.search(r"<h1[^>]*>\s*([^<]+)", page_html)
+    raw_name = title_m.group(1).strip() if title_m else slug
+    name = args.name or re.sub(r"\s+", " ", htmllib.unescape(raw_name)).strip()
+
+    # light metadata for the catalog (genre / description / year)
+    gm = re.search(r'class="c-breadcrumb__item"[^>]*>([^<]+)</a>\s*</li>\s*(?:<!--.*?-->\s*)*</ol>', page_html)
+    genre = None
+    for m in re.finditer(r'href="/browse/genre/[^"]*/"[^>]*>([^<]+)</a>', page_html):
+        genre = htmllib.unescape(m.group(1)).strip()
+        if genre and genre.lower() not in ("genres", "genre"):
+            break
+    meta_desc = ""
+    dm = re.search(r'<meta name="description" content="([^"]+)"', page_html)
+    if dm:
+        meta_desc = htmllib.unescape(dm.group(1)).strip()
+    year = None
+    ym = re.search(r'(\d{4}), the year .*? was released', meta_desc)
+    if ym:
+        year = ym.group(1)
+    pub = None
+    pm = re.search(r'Published by ([^.,]+)', meta_desc)
+    if pm:
+        pub = pm.group(1).strip()
+
+    cands = j2me_downloads(page_html)
+    dl = pick_download(cands)
+    if not dl:
+        raise RuntimeError("no J2ME download found")
+
+    data, _ = fetch(dl[1], url)
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    zpath = CACHE_DIR / f"{slug}.download.zip"
+    zpath.write_bytes(data)
+    work = Path(tempfile.mkdtemp(prefix=f"retrojav-{slug}-", dir=str(CACHE_DIR)))
+    extracted = work / "zip"
+    extracted.mkdir()
+    try:
+        _extract_zip(data, extracted)
+    except zipfile.BadZipFile:
+        # sometimes the download is a raw JAR/class file
+        (extracted / "game.jar").write_bytes(data)
+
+    jar = _find_jar(extracted)
+    manifest_path = None
+    if jar:
+        jsrc = work / "jar"
+        jsrc.mkdir()
+        with zipfile.ZipFile(jar) as z:
+            for info in z.infolist():
+                target = (jsrc / info.filename).resolve()
+                if not str(target).startswith(str(jsrc.resolve())):
+                    continue
+                if info.is_dir():
+                    target.mkdir(parents=True, exist_ok=True)
+                else:
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(z.read(info))
+        manifest_path = jsrc / "META-INF" / "MANIFEST.MF"
+        props = manifest_props(manifest_path.read_bytes()) if manifest_path.exists() else {}
+    else:
+        root = _find_class_root(extracted)
+        if root is None:
+            raise RuntimeError("no JAR or class files found in zip")
+        jsrc = root
+        # ensure a manifest exists for build.sh / Cfg
+        manifests = list(jsrc.rglob("META-INF/MANIFEST.MF"))
+        jads = list(jsrc.rglob("*.jad"))
+        props = {}
+        if manifests:
+            manifest_path = manifests[0]
+            props = manifest_props(manifest_path.read_bytes())
+        elif jads:
+            props = _midlet_from_jad(jads[0].read_bytes())
+            manifest_path = work / "MANIFEST.MF"
+            manifest_path.write_text(
+                "Manifest-Version: 1.0\n"
+                f"MIDlet-Name: {props.get('MIDlet-Name', name)}\n"
+                f"MIDlet-1: {props.get('MIDlet-1', '')}\n",
+                encoding="utf-8")
+            # build.sh reads MANIFEST env; jsrc doesn't need the file inside
+        else:
+            mid = _guess_midlet_class(jsrc)
+            if not mid:
+                raise RuntimeError("no manifest/JAD and no MIDlet class found")
+            props = {"MIDlet-Name": name, "MIDlet-1": f"{name}, , {mid}"}
+            manifest_path = work / "MANIFEST.MF"
+            manifest_path.write_text(
+                "Manifest-Version: 1.0\n"
+                f"MIDlet-Name: {name}\n"
+                f"MIDlet-1: {name}, , {mid}\n",
+                encoding="utf-8")
+
+    props = clean_manifest(props, name)
+    hint_w, hint_h, _ = screen_hint_from_props(props)
+    if args.w and args.h:
+        w, h = args.w, args.h
+    else:
+        w, h = hint_w, hint_h
+    midlet = (props.get("MIDlet-1", "").split(",") + ["", "", ""])[2].strip()
+    if not midlet:
+        midlet = _guess_midlet_class(jsrc) or "GameMIDlet"
+
+    # screenshot fallback for cover
+    shot = None
+    m = re.search(r'href="(/media/screenshots/[^"]+\.(?:png|jpg|gif))"', page_html)
+    if m:
+        try:
+            shot, _ = fetch("https://www.myabandonware.com" + m.group(1))
+        except Exception:
+            pass
+
+    return {
+        "url": url, "slug": slug, "name": name, "downloads": cands, "dl": dl,
+        "zip_path": zpath, "work": work, "jsrc": jsrc, "jar": jar,
+        "manifest": manifest_path, "props": props, "midlet": midlet,
+        "w": w, "h": h, "screen_known": bool(args.w and args.h),
+        "screenshot": shot,
+        "meta_genre": genre,
+        "meta_desc": meta_desc,
+        "meta_year": year,
+        "meta_publisher": pub,
+    }
+
+
+def images_from_game(pack):
+    """Return [(name, bytes)] for image resources inside jar or class-dir."""
+    out = []
+    try:
+        if pack["jar"]:
+            with zipfile.ZipFile(pack["jar"]) as z:
+                for n in z.namelist():
+                    if n.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".bmp")):
+                        out.append((n, z.read(n)))
+        else:
+            root = Path(pack["jsrc"])
+            for p in root.rglob("*"):
+                if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".gif", ".bmp"):
+                    out.append((str(p.relative_to(root)), p.read_bytes()))
+    except Exception:
+        pass
+    return out
+
+
+def make_cover(pack, out_path):
+    """Generate a 360x480 cover from game splash/title art or MyAbandonware screenshot."""
     from PIL import Image, ImageDraw, ImageFont
 
     def img_from_bytes(data):
@@ -141,45 +383,37 @@ def make_cover(jar, screenshot_bytes, out_path, name, w, h):
         except Exception:
             return None
 
+    name = pack["name"]
+    w, h = pack["w"], pack["h"]
+    imgs = images_from_game(pack)
     splash = None
-    try:
-        with zipfile.ZipFile(jar) as z:
-            imgs = [(n, z.read(n)) for n in z.namelist()
-                    if n.lower().endswith((".png", ".jpg", ".gif"))]
-        # prefer explicit splash/title/cover art
-        named = [(n, d) for n, d in imgs
-                 if re.search(r"splash|title|logo|cover|menu|intro", n, re.I)]
-        for n, d in sorted(named, key=lambda x: -len(x[1])):
+    named = [(n, d) for n, d in imgs
+             if re.search(r"splash|title|logo|cover|menu|intro", n, re.I)]
+    for n, d in sorted(named, key=lambda x: -len(x[1])):
+        im = img_from_bytes(d)
+        if im and im.width >= 120 and im.height >= 100:
+            splash = im
+            break
+    if splash is None:
+        for n, d in sorted(imgs, key=lambda x: -len(x[1])):
             im = img_from_bytes(d)
-            if im and im.width >= 120 and im.height >= 100:
+            if im and im.width >= 160 and im.height >= 120:
                 splash = im
                 break
-        # else: largest image with plausible aspect / size
-        if splash is None:
-            for n, d in sorted(imgs, key=lambda x: -len(x[1])):
-                im = img_from_bytes(d)
-                if im and im.width >= 160 and im.height >= 120:
-                    splash = im
-                    break
-    except Exception:
-        pass
-    if splash is None and screenshot_bytes:
-        splash = img_from_bytes(screenshot_bytes)
+    if splash is None and pack.get("screenshot"):
+        splash = img_from_bytes(pack["screenshot"])
 
-    # target: 3:4 portrait for portrait games, 4:3 landscape for landscape
-    cw, ch = (360, 480) if h >= w else (480, 360)
-    canvas = Image.new("RGB", (cw, ch), (14, 22, 52))
+    cw, ch = 360, 480
+    canvas = Image.new("RGB", (cw, ch), (16, 26, 64))
     if splash:
-        # cover-fit art into upper ~75% of the cover
-        avail_h = int(ch * 0.76)
+        avail_h = int(ch * 0.74)
         scale = max(cw / splash.width, avail_h / splash.height)
         sw, sh = int(splash.width * scale), int(splash.height * scale)
         big = splash.resize((sw, sh), Image.LANCZOS)
         left, top = (cw - sw) // 2, (avail_h - sh) // 2
         canvas.paste(big.convert("RGB"), (max(0, left), max(0, top)))
-    # bottom title band
     d = ImageDraw.Draw(canvas)
-    band_y = int(ch * 0.76)
+    band_y = int(ch * 0.74)
     d.rectangle((0, band_y, cw, ch), fill=(16, 26, 66))
     d.rectangle((0, band_y, cw, band_y + 4), fill=(34, 211, 255))
     try:
@@ -187,7 +421,6 @@ def make_cover(jar, screenshot_bytes, out_path, name, w, h):
         small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
     except Exception:
         font = small = ImageFont.load_default()
-    # wrap title
     words, lines, cur = name.split(), [], ""
     for word in words:
         test = (cur + " " + word).strip()
@@ -204,8 +437,117 @@ def make_cover(jar, screenshot_bytes, out_path, name, w, h):
         d.text((14, ty), line, font=font, fill=(255, 255, 255))
         ty += 28
     d.text((14, ch - 26), f"retrojav  ·  J2ME  {w}×{h}", font=small, fill=(130, 220, 255))
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(out_path)
     return out_path
+
+
+def build_game(pack, out_html=None, tool_dir=TOOL, timeout=300):
+    """Run build.sh and return stdout+stderr text (raises on failure/timeout)."""
+    out_html = Path(out_html) if out_html else ROOT / "games" / (pack["slug"] + ".html")
+    env = os.environ.copy()
+    env.update({
+        "GAME_SRC": str(pack["jsrc"]),
+        "OUT_HTML": str(out_html),
+        "GAME_NAME": pack["name"],
+        "GAME_TITLE": pack["name"],
+        "SCREEN_W": str(pack["w"]),
+        "SCREEN_H": str(pack["h"]),
+        "MANIFEST": str(pack["manifest"]),
+        "MIDLET_CLASS": pack["midlet"],
+    })
+    import signal
+    proc = subprocess.Popen([str(Path(tool_dir) / "build.sh")], env=env,
+                            cwd=str(tool_dir), stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True,
+                            start_new_session=True)
+    try:
+        out, _ = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except Exception:
+            pass
+        proc.communicate()
+        raise RuntimeError(f"build.sh timed out after {timeout}s")
+    log = out or ""
+    if proc.returncode != 0:
+        raise RuntimeError(f"build.sh failed (rc={proc.returncode})\n" + log[-3000:])
+    return log
+
+
+def _aspect(w, h):
+    import math
+    g = math.gcd(w, h) or 1
+    return f"{w // g} / {h // g}"
+
+
+def _icon(name):
+    words = [w for w in re.split(r"[^A-Za-z0-9]+", name) if w]
+    if not words:
+        return "JV"
+    if len(words) == 1:
+        w = words[0]
+        return (w[:2] if len(w) >= 2 else w + "J").upper()
+    return (words[0][0] + words[1][0]).upper()
+
+
+def catalog_entry(pack, desc=None, genre=None, controls=None, icon=None):
+    if desc is None:
+        bits = []
+        if pack.get("meta_year"):
+            bits.append(pack["meta_year"])
+        if pack.get("meta_publisher"):
+            bits.append("by " + pack["meta_publisher"])
+        desc = " ".join(bits).strip() or "Classic J2ME mobile game"
+        if len(desc) > 64:
+            desc = desc[:61].rstrip() + "..."
+    if genre is None:
+        g = pack.get("meta_genre") or "Arcade"
+        genre = re.split(r"\s*/\s*", g)[0].strip() or "Arcade"
+    if len(genre) > 16:
+        genre = "Action"
+    if controls is None:
+        controls = "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+    entry = {
+        "name": pack["name"],
+        "url": f"games/{pack['slug']}.html",
+        "desc": desc,
+        "genre": genre,
+        "res": f"{pack['w']}×{pack['h']}",
+        "aspect": _aspect(pack["w"], pack["h"]),
+        "cover": f"covers/{pack['slug']}.png",
+        "icon": icon or _icon(pack["name"]),
+        "controls": controls,
+    }
+    return entry
+
+
+def catalog_entry_js(entry):
+    js = (
+        "  {\n"
+        f'    name: {json.dumps(entry["name"], ensure_ascii=False)}, url: SITE + {json.dumps(entry["url"])},\n'
+        f'    desc: {json.dumps(entry["desc"], ensure_ascii=False)}, genre: {json.dumps(entry["genre"], ensure_ascii=False)},\n'
+        f'    res: {json.dumps(entry["res"], ensure_ascii=False)}, aspect: {json.dumps(entry["aspect"])},\n'
+        f'    cover: {json.dumps(entry["cover"])}, icon: {json.dumps(entry["icon"])},\n'
+        f'    controls: {json.dumps(entry["controls"], ensure_ascii=False)}\n'
+        "  }"
+    )
+    return js
+
+
+def append_to_catalog(entry):
+    slug = entry.get("slug") or entry["url"].rsplit("/", 1)[-1].rsplit(".", 1)[0]
+    app = ROOT / "assets/app.js"
+    s = app.read_text(encoding="utf-8")
+    if f'games/{slug}.html' in s:
+        return False
+    idx = s.rindex("];", 0, s.index("/* ---------- helpers"))
+    js = catalog_entry_js(entry)
+    s = s[:idx].rstrip().rstrip(",") + ",\n" + js + "\n" + s[idx:]
+    app.write_text(s, encoding="utf-8")
+    return True
 
 
 def main():
@@ -213,122 +555,35 @@ def main():
     ap.add_argument("url", help="MyAbandonware game page URL")
     ap.add_argument("--slug", required=True, help="File slug (games/<slug>.html)")
     ap.add_argument("--name", help="Display name (default: page title)")
-    ap.add_argument("--genre", default="Arcade")
-    ap.add_argument("--desc", default="Classic J2ME game")
+    ap.add_argument("--genre", default=None)
+    ap.add_argument("--desc", default=None)
+    ap.add_argument("--controls", default=None)
     ap.add_argument("--w", type=int, default=0)
     ap.add_argument("--h", type=int, default=0)
     ap.add_argument("--add-to-catalog", action="store_true")
+    ap.add_argument("--no-build", action="store_true")
     args = ap.parse_args()
 
-    # 1. page
-    page, _ = fetch(args.url)
-    page_html = page.decode("utf-8", "ignore")
-    title_m = re.search(r'class="game-intro__title[^"]*"[^>]*>\s*([^<]+)', page_html)
-    if not title_m:
-        title_m = re.search(r"<h1[^>]*>\s*([^<]+)", page_html)
-    name = args.name or (title_m.group(1).strip() if title_m else args.slug)
-    cands = j2me_downloads(page_html)
-    dl = pick_download(cands)
-    if not dl:
-        print("[error] no J2ME download found on", args.url, file=sys.stderr)
-        sys.exit(1)
-    print(f"[port] {name}: {len(cands)} J2ME file(s), using {dl[0]} {dl[1]}")
-
-    # 2. download + extract
-    data, hdrs = fetch(dl[1], args.url)
-    work = Path(tempfile.mkdtemp(prefix="retrojav-", dir="/tmp/opencode"))
-    zpath = work / "game.zip"
-    zpath.write_bytes(data)
-    gsrc = work / "src"
-    gsrc.mkdir()
-    with zipfile.ZipFile(zpath) as z:
-        for info in z.infolist():
-            target = (gsrc / info.filename).resolve()
-            if not str(target).startswith(str(gsrc.resolve())):
-                continue
-            if info.is_dir():
-                target.mkdir(parents=True, exist_ok=True)
-            else:
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(z.read(info))
-    jar = pick_jar(gsrc)
-    if not jar:
-        print("[error] no JAR found in zip", file=sys.stderr)
-        sys.exit(1)
-    jsrc = work / "jar"
-    jsrc.mkdir()
-    with zipfile.ZipFile(jar) as z:
-        for info in z.infolist():
-            target = (jsrc / info.filename).resolve()
-            if not str(target).startswith(str(jsrc.resolve())):
-                continue
-            if info.is_dir():
-                target.mkdir(parents=True, exist_ok=True)
-            else:
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(z.read(info))
-    props = manifest_props((jsrc / "META-INF/MANIFEST.MF").read_bytes()) if (jsrc / "META-INF/MANIFEST.MF").exists() else {}
-    w, h = (args.w, args.h) if args.w and args.h else parse_screen(props)
-    midlet = (props.get("MIDlet-1", "").split(",") + ["", "", ""])[2].strip()
-    print(f"[port] jar={jar.name} midlet={midlet or '?'} screen={w}x{h} props={len(props)}")
-
-    # 3. screenshot (fallback cover art)
-    shot = None
-    m = re.search(r'href="(/media/screenshots/[^"]+\.(?:png|jpg|gif))"', page_html)
-    if m:
-        try:
-            shot, _ = fetch("https://www.myabandonware.com" + m.group(1))
-        except Exception:
-            pass
-
-    # 4. build HTML via toolkit
+    pack = prepare_game(args.url, args.slug, args)
+    print(f"[port] {pack['name']}: {len(pack['downloads'])} J2ME file(s), using {pack['dl'][1]}")
+    print(f"[port] midlet={pack['midlet']} screen={pack['w']}x{pack['h']} props={len(pack['props'])}")
+    if args.no_build:
+        # keep work dir for inspection
+        print("[port] work dir:", pack["work"])
+        print(json.dumps(catalog_entry(pack, desc=args.desc, genre=args.genre, controls=args.controls), ensure_ascii=False))
+        return
     out_html = ROOT / "games" / (args.slug + ".html")
-    env = os.environ.copy()
-    env.update({
-        "GAME_SRC": str(jsrc),
-        "OUT_HTML": str(out_html),
-        "GAME_NAME": name,
-        "GAME_TITLE": name,
-        "SCREEN_W": str(w),
-        "SCREEN_H": str(h),
-        "MANIFEST": str(jsrc / "META-INF/MANIFEST.MF"),
-    })
-    subprocess.run([str(TOOL / "build.sh")], env=env, check=True, cwd=str(TOOL))
-
-    # 5. cover
-    cover = ROOT / "covers" / (args.slug + ".png")
-    make_cover(jar, shot, cover, name, w, h)
-    print(f"[port] cover -> {cover}")
-
-    # 6. catalog entry
-    aspect = "3 / 4" if h >= w else "4 / 3"
-    entry = {
-        "name": name,
-        "url": f"games/{args.slug}.html",
-        "desc": args.desc,
-        "genre": args.genre,
-        "res": f"{w}×{h}",
-        "aspect": aspect,
-        "cover": f"covers/{args.slug}.png",
-        "icon": "".join(p[0] for p in name.split()[:2]).upper()[:2],
-    }
-    js = (
-        "  {\n"
-        f'    name: {json.dumps(entry["name"])}, url: {json.dumps(entry["url"])},\n'
-        f'    desc: {json.dumps(entry["desc"])}, genre: {json.dumps(entry["genre"])},\n'
-        f'    res: {json.dumps(entry["res"], ensure_ascii=False)}, aspect: {json.dumps(entry["aspect"])},\n'
-        f'    cover: {json.dumps(entry["cover"])}, icon: {json.dumps(entry["icon"])}\n'
-        "  }"
-    )
-    print("[port] catalog entry:\n" + js)
+    log = build_game(pack, out_html)
+    print("\n".join(log.strip().splitlines()[-6:]))
+    make_cover(pack, ROOT / "covers" / (args.slug + ".png"))
+    print(f"[port] cover -> covers/{args.slug}.png")
+    entry = catalog_entry(pack, desc=args.desc, genre=args.genre, controls=args.controls)
+    entry["slug"] = args.slug
     if args.add_to_catalog:
-        app = ROOT / "assets/app.js"
-        s = app.read_text(encoding="utf-8")
-        idx = s.rindex("];", 0, s.index("/* ---------- helpers"))
-        s = s[:idx].rstrip().rstrip(",") + ",\n" + js + "\n" + s[idx:]
-        app.write_text(s, encoding="utf-8")
-        print("[port] appended to assets/app.js")
-    shutil.rmtree(work, ignore_errors=True)
+        append_to_catalog(entry)
+        print("[port] added to assets/app.js")
+    print("[port] catalog entry:\n" + catalog_entry_js(entry))
+    shutil.rmtree(pack["work"], ignore_errors=True)
 
 
 if __name__ == "__main__":

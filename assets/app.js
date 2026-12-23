@@ -33,8 +33,14 @@ const GAMES = [
     aspect: "3 / 4",
     cover: "covers/armadillo-gold-rush-cover.png",
     icon: "AG",
-    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter to jump"
-
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter to jump",
+  {
+    name: "Pac-Mania", url: SITE + "games/pac-mania.html",
+    desc: "Maze-chomping arcade classic", genre: "Arcade",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/pac-mania.png", icon: "PM",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  }
 ];
 
 /* ---------- helpers ---------- */

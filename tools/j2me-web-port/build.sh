@@ -91,7 +91,7 @@ if os.path.exists(manifest_path):
 props.setdefault('MIDlet-Name', game_name)
 props.setdefault('MIDlet-1', f"{game_name}, /icon.png, Main")
 os.makedirs(os.path.dirname(out_path), exist_ok=True)
-def esc(s): return s.replace('\\','\\\\').replace('"','\\"')
+def esc(s): return s.replace('\\','\\\\').replace('"','\\"').replace('\n','\\n').replace('\r','\\r')
 with open(out_path,'w') as f:
     f.write('package collider.web;\nimport java.util.HashMap;import java.util.Map;\npublic final class Cfg{private static final Map<String,String> MANIFEST=new HashMap<>();static{\n')
     for k,v in props.items():
@@ -180,8 +180,13 @@ public final class Main {
 }
 JAVA
 
+echo "[build] 2b/5 generating API stubs for missing vendor/MIDP classes..."
+rm -rf build/generated-stubs
+mkdir -p build/generated-stubs
+python3 gen_stubs.py build/gameclasses build/generated-stubs --shim-src shim/src || true
+
 echo "[build] 3/5 compiling MIDP shim (ECJ)..."
-find shim/src -name '*.java' ! -path '*/collider/web/Cfg.java' ! -path '*/Main.java' > build/shim-sources.txt
+find shim/src build/generated-stubs -name '*.java' ! -path '*/collider/web/Cfg.java' ! -path '*/Main.java' > build/shim-sources.txt
 echo "$HERE/build/generated/collider/web/Cfg.java" >> build/shim-sources.txt
 echo "$HERE/build/generated/Main.java" >> build/shim-sources.txt
 CP="$HERE/build/gameclasses:$JSO"
