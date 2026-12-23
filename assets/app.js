@@ -562,6 +562,116 @@ const GAMES = [
     publisher: "Sony Pictures Mobile",
     source: "https://www.myabandonware.com/game/god-of-war-betrayal-w7e",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Cowboys & Aliens", url: SITE + "games/cowboys-and-aliens.html",
+    desc: "Action game by Gameloft S.A.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/cowboys-and-aliens.png", icon: "CA",
+    year: "2011",
+    developer: "Gameloft Software Chengdu",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/cowboys-aliens-we0",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Fast & Furious 6", url: SITE + "games/fast-and-furious-6.html",
+    desc: "Racing game by Gameloft S.E.", genre: "Racing",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/fast-and-furious-6.png", icon: "FF",
+    year: "2013",
+    developer: "Gameloft Software Beijing Ltd.",
+    publisher: "Gameloft S.E.",
+    source: "https://www.myabandonware.com/game/fast-furious-6-w91",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Edge", url: SITE + "games/edge.html",
+    desc: "Action game by Connect2Media Ltd.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/edge.png", icon: "ED",
+    year: "2009",
+    developer: "Mobigame S.A.R.L.",
+    publisher: "Connect2Media Ltd.",
+    source: "https://www.myabandonware.com/game/edge-wa2",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Prince of Persia: The Sands of Time", url: SITE + "games/prince-of-persia-the-sands-of-time.html",
+    desc: "Action game by Gameloft S.A.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/prince-of-persia-the-sands-of-time.png", icon: "PO",
+    year: "2003",
+    developer: "Gameloft Software Beijing Ltd.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/prince-of-persia-the-sands-of-time-w27",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "BurgerTime", url: SITE + "games/burgertime.html",
+    desc: "Action game by Mattel Electronics", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/burgertime.png", icon: "BU",
+    year: "1983",
+    developer: "Data East Corporation",
+    publisher: "Mattel Electronics",
+    source: "https://www.myabandonware.com/game/burgertime-f",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Burnout", url: SITE + "games/burnout.html",
+    desc: "Racing game by Electronic Arts, Inc.", genre: "Racing",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/burnout.png", icon: "BU",
+    year: "2007",
+    developer: "Rovio Mobile Oy",
+    publisher: "Electronic Arts, Inc.",
+    source: "https://www.myabandonware.com/game/burnout-wf4",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Dakar Rally 2010", url: SITE + "games/dakar-rally-2010.html",
+    desc: "Racing game by Electronic Arts, Inc.", genre: "Racing",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/dakar-rally-2010.png", icon: "DR",
+    year: "2010",
+    developer: "ShouJi Mobile Entertainment",
+    publisher: "Electronic Arts, Inc.",
+    source: "https://www.myabandonware.com/game/dakar-rally-2010-wd0",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Diamond Twister", url: SITE + "games/diamond-twister.html",
+    desc: "Puzzle game by Gameloft S.A.", genre: "Puzzle",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/diamond-twister.png", icon: "DT",
+    year: "2008",
+    developer: "Gameloft Iberica S.A.U.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/diamond-twister-wcl",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Dragon Eyes Episode 1: The Fellowship", url: SITE + "games/dragon-eyes-episode-1-the-fellowship.html",
+    desc: "Action game by Sejoong Namo, Inc.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/dragon-eyes-episode-1-the-fellowship.png", icon: "DE",
+    year: "2006",
+    developer: "Sejoong Namo, Inc.",
+    publisher: "Sejoong Namo, Inc.",
+    source: "https://www.myabandonware.com/game/dragon-eyes-episode-1-the-fellowship-wbq",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Driver: San Francisco", url: SITE + "games/driver-san-francisco.html",
+    desc: "Racing game by Gameloft S.A.", genre: "Racing",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/driver-san-francisco.png", icon: "DS",
+    year: "2011",
+    developer: "Gameloft Software Shanghai Ltd.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/driver-san-francisco-wbx",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   }
 ];
 
