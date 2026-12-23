@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jhoniwana.github.io/retrojav/sitemap.xml

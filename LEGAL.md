@@ -29,6 +29,12 @@ All original games, game code, graphics, music, characters, logos, trademarks an
 
 The ports and website are provided **“as is”**, for personal, historical, educational and software-preservation use, without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, or non-infringement. Compatibility with a specific browser or device is not guaranteed.
 
+## Licenses
+
+- **Original retrojav code, tooling, documentation and site design** in this repository are released under the **MIT License** (see [`LICENSE`](LICENSE)). You are free to reuse, modify and share that original work under the MIT terms.
+- **Third-party game binaries, embedded game resources, artwork, music, characters and trademarks are NOT covered by the MIT License.** They remain the property of their respective rights holders and are included only for the non-commercial preservation and browser-play purposes described in this notice.
+- Nothing in the MIT License grants any rights to third-party game content, and nothing in this notice grants a commercial license to any game asset.
+
 ## Removal and takedown requests
 
 If you are a rights holder (or an authorized representative) and want a game, cover, catalog entry or other content removed, please open an issue on GitHub:

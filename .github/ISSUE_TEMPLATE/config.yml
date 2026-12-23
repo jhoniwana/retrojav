@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Live site
+    url: https://jhoniwana.github.io/retrojav/
+    about: Play the catalog in your browser.
+  - name: Legal notice and removal policy
+    url: https://github.com/jhoniwana/retrojav/blob/main/LEGAL.md
+    about: Free, public, non-commercial preservation policy and takedown process.

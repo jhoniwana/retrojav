@@ -1,0 +1,51 @@
+name: Broken game report
+description: Report a port that crashes, shows a blank screen or has rendering/input problems.
+labels: ["bug"]
+body:
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      placeholder: "e.g. God of War: Betrayal"
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Page URL or slug
+      placeholder: "games/god-of-war-betrayal.html"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where did it happen?
+      options:
+        - Android Chrome
+        - Desktop Chrome / Chromium
+        - Firefox
+        - Safari / iOS
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you expected, what happened instead, and how to reproduce it (keys/taps).
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors (optional)
+      description: Paste any console errors from DevTools / chrome://inspect.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I opened the game page directly (or tried standalone) and tested in another browser if possible.
+        - label: I checked that this is not a rights/removal request (use the removal template for that).
+          required: true

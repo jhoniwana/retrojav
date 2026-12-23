@@ -212,3 +212,7 @@ See [`PERFORMANCE.md`](PERFORMANCE.md) for design details, measurements and Andr
 - Vendor stubs intentionally do nothing; a game that depends on a stubbed API for gameplay may boot but behave incorrectly.
 - Audio synthesis, timing and key repeat are approximations of phone hardware.
 - Single-file HTML ports embed original game resources for browser preservation; game rights remain with their respective owners.
+
+## License and legal
+
+Original toolkit code and documentation are released under the MIT License (`../../LICENSE`). Third-party J2ME games, embedded resources, artwork and trademarks are **not** covered by that license and remain the property of their respective owners; see `../../LEGAL.md` for the free, non-commercial preservation policy, source attributions and removal process.

@@ -1053,7 +1053,7 @@ window.addEventListener("keyup", (e) => forwardGameKey(e, "keyup"));
   const idx = GAMES.indexOf(featured);
   const heroPlay = $("hero-play");
   heroPlay.href = "#game-" + (idx + 1);
-  heroPlay.textContent = "Play " + featured.name;
+  heroPlay.textContent = featured.name.length <= 22 ? "Play " + featured.name : "Play featured";
   heroPlay.title = "Play " + featured.name;
   const mini = $("mini-cover");
   if (mini) {

@@ -1,0 +1,41 @@
+name: Rights holder removal request
+description: Request removal of a game, port, cover or catalog entry as a rights holder or authorized representative.
+labels: ["legal", "removal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please provide enough information to identify the content and your authority to request removal. See `LEGAL.md`. Valid requests are handled promptly.
+  - type: input
+    id: name
+    attributes:
+      label: Your name / organization
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Contact email or preferred contact
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game / content to remove
+      placeholder: "Game name + games/<slug>.html or covers/<slug>.png"
+    validations:
+      required: true
+  - type: textarea
+    id: authority
+    attributes:
+      label: Rights and authorization
+      description: Explain your relationship to the work or attach/describe authorization to act for the rights holder.
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: Requested action
+      description: Remove catalog entry, game HTML, cover art, or all of the above.
+    validations:
+      required: true

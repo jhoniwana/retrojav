@@ -1,0 +1,14 @@
+{
+  "name": "retrojav — J2ME phone games in your browser",
+  "short_name": "retrojav",
+  "description": "Free, public, non-commercial browser ports of classic J2ME phone games.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#cdc4ff",
+  "theme_color": "#93d2ff",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
