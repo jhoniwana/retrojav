@@ -40,6 +40,32 @@ Nota: si la ventana de Chrome queda oculta/detrás de otra en el escritorio, Chr
 - **God of War: Betrayal**: tras corregir el clip MIDP se ven Kratos y enemigos en gameplay (240×320, 320 colores, 18565 px no negros, 0 fallos), con la cámara/traslación activa.
 - **Transformaciones 4 y 7** corregidas y verificadas con patrón 3×3 asimétrico: las 8 coinciden con las fórmulas MIDP.
 
+## Prueba de 15 min en Android (criterios acordados)
+`--headed` en el PC (y el modo headless) **no sustituyen a Android**: cambian GPU, memoria, gestión térmica y rendimiento sostenido.
+
+1. Abrir el `games/<juego>.html` directamente en Chrome Android (no hace falta el catálogo) y pegar en la consola de `chrome://inspect`:
+
+```js
+C4DJ.perfEnable(true);
+setInterval(() => {
+  console.log(JSON.stringify({
+    ...C4DJ.perfStats(),
+    ...C4DJ.bufferInfo(),
+    misses: window.__surfMisses || 0,
+    heap: performance.memory?.usedJSHeapSize
+  }));
+  C4DJ.perfEnable(true);
+}, 60000);
+```
+
+2. **Jugar de verdad**: permanecer en la misma escena de juego; anotar captura (o miniatura/hash del canvas) por intervalo para demostrar que sigue en partida. El `perf_probe.py` de escritorio solo pulsa derecha y Enter periódicamente, así que en 15 min puede terminar en un menú; no vale como prueba de "sigue en partida". Comparar intervalos de la misma escena (la subida 72→1762 primitivas/s de Collider 4D coincide con una carga de escena).
+3. Criterios de aceptación:
+   - p95 de `tick+blit` estable por debajo de **20 ms**;
+   - heap sube y baja (cargas/GC) pero **no crece sin parar**;
+   - `misses` se mantiene en **0**;
+   - al minuto 15 se siente igual que al minuto 1.
+4. Si las métricas están estables pero se nota peor: grabar 10 s en el panel **Performance**, dejar enfriar el teléfono y repetir en frío para descartar throttling térmico antes de culpar al código.
+
 ## Otros puntos a revisar si aparece lag
 - `Graphics.drawString` usa `ctx.fillText` (fuente del navegador); un atlas bitmap o cache de strings daría píxeles más nítidos y evitaría coste de texto.
 - `Image.createImage(w,h)` crea un canvas por superficie; Collider 4D crea ~500 al arrancar/cambiar de escena. Si el perfil de 15 min en Android muestra pausas repetidas, considerar pool/atlas, pero no se observó crecimiento continuo en los intervalos estables.
