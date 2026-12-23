@@ -24,6 +24,13 @@ CHROME = "/opt/google/chrome/chrome"
 
 def capture(browser, html_path: Path, slug: str):
     url = "file://" + quote(str(html_path.resolve())) + "?booted=1"
+    own = None
+    if browser is None:
+        p = sync_playwright().start()
+        own = (p, p.chromium.launch(executable_path=CHROME,
+                                    args=["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
+                                          "--autoplay-policy=no-user-gesture-required"]))
+        browser = own[1]
     page = browser.new_page(viewport={"width": 700, "height": 760})
     errors = []
     logs = []
@@ -32,11 +39,13 @@ def capture(browser, html_path: Path, slug: str):
     rec = {"slug": slug, "ok": False, "errors": errors}
     try:
         page.goto(url, wait_until="load", timeout=25000)
-        page.wait_for_timeout(2200)
-        page.keyboard.press("Enter")
-        page.wait_for_timeout(1200)
-        page.keyboard.press("Enter")
-        page.wait_for_timeout(800)
+        page.wait_for_timeout(3000)
+        for _ in range(3):
+            try:
+                page.keyboard.press("Enter")
+                page.wait_for_timeout(1300)
+            except Exception:
+                break
         state = page.evaluate("""() => {
           const c = document.getElementById('screen');
           if (!c) return {canvas:false};
@@ -80,6 +89,12 @@ def capture(browser, html_path: Path, slug: str):
         page.close()
     except Exception:
         pass
+    if own is not None:
+        try:
+            own[1].close()
+            own[0].stop()
+        except Exception:
+            pass
     return rec
 
 
@@ -121,27 +136,51 @@ def contact_sheets(recs):
 
 
 def main():
+    import subprocess, signal
     OUT.mkdir(parents=True, exist_ok=True)
     args = sys.argv[1:]
+    if args and args[0] == "--one":
+        f = Path(args[1])
+        rec = capture(None, f, f.stem)
+        Path(args[2]).write_text(json.dumps(rec), encoding="utf-8")
+        return
     if args:
         files = [Path(a) for a in args]
     else:
         files = sorted((ROOT / "games").glob("*.html"))
-    recs = []
     t0 = time.time()
-    with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=CHROME,
-                                    args=["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
-                                          "--autoplay-policy=no-user-gesture-required"])
-        for f in files:
-            slug = f.stem
-            t = time.time()
-            rec = capture(browser, f, slug)
+
+    def run_one(f):
+        slug = f.stem
+        tmp = OUT / f".{slug}.result.json"
+        tmp.unlink(missing_ok=True)
+        t = time.time()
+        proc = subprocess.Popen([sys.executable, __file__, "--one", str(f), str(tmp)],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                start_new_session=True)
+        try:
+            proc.wait(timeout=27)
+            rec = json.loads(tmp.read_text()) if tmp.exists() else {"slug": slug, "bad": True, "errors": ["no result"]}
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            except Exception:
+                pass
+            proc.wait()
+            rec = {"slug": slug, "bad": True, "ok": False, "errors": ["TIMEOUT (game froze or blocked)"]}
+        return rec, time.time() - t
+
+    import concurrent.futures
+    recs = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+        futs = [ex.submit(run_one, f) for f in files]
+        for fut in futs:
+            rec, dt = fut.result()
             recs.append(rec)
+            slug = rec.get("slug", "?")
             print(f"{'BAD ' if rec.get('bad') else 'OK  '} {slug:42s} {rec.get('w','?')}x{rec.get('h','?')} "
                   f"colors={rec.get('colors','?')} nonblack={rec.get('nonblackPct','?')}% "
-                  f"({time.time()-t:.1f}s) {rec['errors'][:1]}", flush=True)
-        browser.close()
+                  f"({dt:.1f}s) {rec.get('errors', [])[:1]}", flush=True)
     (OUT / "review_report.json").write_text(json.dumps(recs, indent=1), encoding="utf-8")
     sheets = contact_sheets(recs)
     print(f"done {len(recs)} games in {time.time()-t0:.1f}s; sheets: {', '.join(sheets)}")

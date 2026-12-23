@@ -140,6 +140,10 @@ public final class Display {
         return 256;
     }
 
+    public int numAlphaLevels() {
+        return 256;
+    }
+
     /** Vibración del teléfono (si el navegador la soporta). */
     public boolean vibrate(int duration) {
         try {

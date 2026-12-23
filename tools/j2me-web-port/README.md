@@ -26,6 +26,8 @@ It is based on the Collider 4D web port approach (TeaVM + a MIDP shim + a JS glu
 - `gen_stubs.py` — generates Java stubs for missing vendor APIs from class bytecode references.
 - `refresh_shell.py` — re-skins already-built game HTMLs with the latest shell without recompiling TeaVM.
 - `smoke_test.py` — headless Chromium check that a built game boots and renders.
+- `review_games.py` — visual audit of all built games (canvas screenshots, pixel stats, contact sheets + JSON report).
+- `rebuild_existing.py` — rebuilds all catalog games from cached source ZIPs with the current shim/boot.js, smoke-testing and replacing each HTML atomically.
 - `shell.template.html` — game HTML shell (Pastel Arcade theme, canvas, overlays, mobile keypad).
 - `glue/boot.js` — JS runtime bridge (`C4DJ`: canvas primitives, RMS, WAV, input/render loop).
 - `glue/midisynth.js` — real-time MIDI synthesizer used by the audio shim.
@@ -98,6 +100,14 @@ The batch runner only adds covers/catalog entries for games that pass
 ```
 
 3D games that need M3G / Mascot Capsule are skipped.
+
+## Rebuild existing games with a new shim / runtime
+
+```bash
+python3 tools/j2me-web-port/rebuild_existing.py --workers 3
+```
+
+It uses the cached downloads in `/home/jhon/.cache/retrojav-port/*.download.zip`.
 
 ## Refresh the shell of existing games
 

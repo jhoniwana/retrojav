@@ -321,10 +321,13 @@ def prepare_game(url, slug, args):
     if not dl:
         raise RuntimeError("no J2ME download found")
 
-    data, _ = fetch(dl[1], url)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     zpath = CACHE_DIR / f"{slug}.download.zip"
-    zpath.write_bytes(data)
+    if os.environ.get("RETROJAV_REUSE_CACHE") == "1" and zpath.exists():
+        data = zpath.read_bytes()
+    else:
+        data, _ = fetch(dl[1], url)
+        zpath.write_bytes(data)
     work = Path(tempfile.mkdtemp(prefix=f"retrojav-{slug}-", dir=str(CACHE_DIR)))
     extracted = work / "zip"
     extracted.mkdir()

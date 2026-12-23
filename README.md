@@ -6,7 +6,7 @@ A static web catalog for playing retro Java (J2ME) phone games in the browser.
 
 ## What's inside
 
-- `index.html` — the site shell (catalog + player).
+- `index.html` — the site shell (hero with a random featured game, catalog grouped by category, player).
 - `assets/app.js` — the `GAMES` catalog (grouped by category, with credits/source links) and player logic.
 - `assets/styles.css` — Pastel Arcade theme (CSS variables in `:root`).
 - `games/` — self-contained HTML game ports.

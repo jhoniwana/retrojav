@@ -114,6 +114,15 @@ public class Graphics {
         clr = (red << 16) | (green << 8) | blue;
     }
 
+    public void setGrayScale(int value) {
+        int v = Math.max(0, Math.min(255, value));
+        clr = (v << 16) | (v << 8) | v;
+    }
+
+    public int getGrayScale() {
+        return clr & 0xFF;
+    }
+
     public int getColor() {
         return clr;
     }
@@ -287,20 +296,26 @@ public class Graphics {
                            int transform, int x_dest, int y_dest, int anchor) {
         if (src == null) throw new NullPointerException();
         if (width <= 0 || height <= 0) throw new IllegalArgumentException();
-        Image region = Image.createImage(src, x_src, y_src, width, height, transform);
+        if (transform < 0 || transform > 7) throw new IllegalArgumentException();
+        if (x_src < 0 || y_src < 0 || x_src + width > src.getWidth()
+                || y_src + height > src.getHeight()) {
+            throw new IllegalArgumentException();
+        }
+        boolean swap = (transform == 4 || transform == 5 || transform == 6 || transform == 7);
+        int w = swap ? height : width;
+        int h = swap ? width : height;
         int hAnchor = anchor & (LEFT | RIGHT | HCENTER);
         int vAnchor = anchor & (TOP | BOTTOM | VCENTER);
         if (hAnchor == 0) hAnchor = LEFT;
         if (vAnchor == 0) vAnchor = TOP;
         int px = transX + x_dest;
         int py = transY + y_dest;
-        int w = region.getWidth();
-        int h = region.getHeight();
         if (hAnchor == RIGHT) px -= w;
         else if (hAnchor == HCENTER) px -= w / 2;
         if (vAnchor == BOTTOM) py -= h;
         else if (vAnchor == VCENTER) py -= h / 2;
-        Canvas2D.drawImage(surf, ax(), ay(), clipW, clipH, region.surf(), px, py);
+        Canvas2D.drawRegion(surf, ax(), ay(), clipW, clipH, src.surf(),
+                x_src, y_src, width, height, transform, px, py);
     }
 
     public void drawRGB(int[] rgbData, int offset, int scanlength, int x, int y,

@@ -36,9 +36,9 @@ public class Image {
         if (x + width > source.w || y + height > source.h || x < 0 || y < 0)
             throw new IllegalArgumentException();
         if (transform < 0 || transform > 7) throw new IllegalArgumentException();
-        int rot = transform & 3;
-        int nw = (rot == 1 || rot == 3) ? height : width;
-        int nh = (rot == 1 || rot == 3) ? width : height;
+        boolean swap = (transform == 4 || transform == 5 || transform == 6 || transform == 7);
+        int nw = swap ? height : width;
+        int nh = swap ? width : height;
         Image img = new Image(false);
         img.w = nw;
         img.h = nh;
@@ -52,13 +52,13 @@ public class Image {
                     int sy;
                     switch (transform) {
                         case 0:  sx = x + dx;               sy = y + dy; break;
-                        case 1:  sx = x + dy;               sy = y + height - 1 - dx; break;
-                        case 2:  sx = x + width - 1 - dx;  sy = y + height - 1 - dy; break;
-                        case 3:  sx = x + width - 1 - dy;  sy = y + dx; break;
-                        case 4:  sx = x + width - 1 - dx;  sy = y + dy; break;
-                        case 5:  sx = x + width - 1 - dy;  sy = y + height - 1 - dx; break;
-                        case 6:  sx = x + dx;           sy = y + height - 1 - dy; break;
-                        default: sx = x + dy;           sy = y + dx; break;
+                        case 1:  sx = x + dx;               sy = y + height - 1 - dy; break;
+                        case 2:  sx = x + width - 1 - dx;  sy = y + dy; break;
+                        case 3:  sx = x + width - 1 - dx;  sy = y + height - 1 - dy; break;
+                        case 4:  sx = x + width - 1 - dy;  sy = y + height - 1 - dx; break;
+                        case 5:  sx = x + dy;               sy = y + height - 1 - dx; break;
+                        case 6:  sx = x + width - 1 - dy;  sy = y + dx; break;
+                        default: sx = x + dy;               sy = y + dx; break;
                     }
                     dst[dy * nw + dx] = src[sy * source.w + sx];
                 }

@@ -86,6 +86,13 @@ public final class Canvas2D {
             script = "C4DJ.drawImage(id|0,cx|0,cy|0,cw|0,ch|0,srcId|0,dx|0,dy|0);")
     public static native void drawImage(int id, int cx, int cy, int cw, int ch, int srcId, int dx, int dy);
 
+    /** drawRegion directo (sin crear un Image temporal por sprite). */
+    @JSBody(params = {"id", "cx", "cy", "cw", "ch", "srcId", "sx", "sy", "sw", "sh",
+                      "transform", "dx", "dy"},
+            script = "C4DJ.drawRegion(id|0,cx|0,cy|0,cw|0,ch|0,srcId|0,sx|0,sy|0,sw|0,sh|0,transform|0,dx|0,dy|0);")
+    public static native void drawRegion(int id, int cx, int cy, int cw, int ch, int srcId,
+                                         int sx, int sy, int sw, int sh, int transform, int dx, int dy);
+
     @JSBody(params = {"id", "cx", "cy", "cw", "ch", "argb", "offset", "scanlength",
                       "x", "y", "w", "h", "processAlpha"},
             script = "C4DJ.drawRGB(id|0,cx|0,cy|0,cw|0,ch|0,argb,offset|0,scanlength|0,"

@@ -11,7 +11,8 @@
     var nextSurf = 1;
     var screenSurfId = 0;
     var measureCtx = null;
-    var tmpCanvasEl = null;
+    var tmpCanvasEl = null, tmpCtx = null, tmpImg = null;
+    var rgbBufCanvas = null, rgbBufCtx = null, rgbBuf = null;
     var bridge = { tick: null, key: null, keyrep: null, ch: null, pointer: null, visible: null };
     var rmsMem = {};
 
@@ -37,6 +38,25 @@
             ctx.clip();
         }
         return ctx;
+    }
+
+    // MIDP transform mapping (0 none, 1 mirror_rot180, 2 mirror, 3 rot180,
+    // 4 mirror_rot270, 5 rot90, 6 rot270, 7 mirror_rot90)
+    function regionDims(w, h, transform) {
+        return (transform === 4 || transform === 5 || transform === 6 || transform === 7)
+            ? [h, w] : [w, h];
+    }
+    function applyRegionTransform(ctx, transform) {
+        switch (transform) {
+            case 1: ctx.scale(-1, 1); ctx.rotate(Math.PI); break;
+            case 2: ctx.scale(-1, 1); break;
+            case 3: ctx.rotate(Math.PI); break;
+            case 4: ctx.scale(-1, 1); ctx.rotate(Math.PI * 1.5); break;
+            case 5: ctx.rotate(Math.PI * 0.5); break;
+            case 6: ctx.rotate(Math.PI * 1.5); break;
+            case 7: ctx.scale(-1, 1); ctx.rotate(Math.PI * 0.5); break;
+            default: break;
+        }
     }
 
     var C4DJ = window.C4DJ = {
@@ -81,19 +101,17 @@
         surfaceFromRegion: function (srcId, x, y, w, h, transform) {
             var src = surfaces[srcId];
             if (!src) return 0;
-            var rot = transform & 3;
-            var mir = (transform & 4) !== 0;
-            var nw = (rot === 1 || rot === 3) ? h : w;
-            var nh = (rot === 1 || rot === 3) ? w : h;
+            var dims = regionDims(w, h, transform);
+            var nw = dims[0], nh = dims[1];
             var c = document.createElement('canvas');
             c.width = nw;
             c.height = nh;
             var ctx = c.getContext('2d');
             ctx.imageSmoothingEnabled = false;
             ctx.translate(nw / 2, nh / 2);
-            if (mir) ctx.scale(-1, 1);
-            ctx.rotate(rot * Math.PI / 2);
+            applyRegionTransform(ctx, transform);
             ctx.drawImage(src, x, y, w, h, -w / 2, -h / 2, w, h);
+            c.__c4dVer = 1;
             var id = nextSurf++;
             surfaces[id] = c;
             return id;
@@ -151,21 +169,32 @@
         drawLine: function (id, cx, cy, cw, ch, rgb, dotted, x1, y1, x2, y2) {
             var ctx = prep(id, cx, cy, cw, ch);
             if (!ctx) return;
-            ctx.strokeStyle = colorCss(rgb);
-            ctx.lineWidth = 1;
-            if (dotted) {
-                ctx.setLineDash([1, 2]);
-            }
-            ctx.beginPath();
-            if (x1 === x2 || y1 === y2) {
-                ctx.moveTo(x1 + 0.5, y1 + 0.5);
-                ctx.lineTo(x2 + 0.5, y2 + 0.5);
+            if (!dotted && (x1 === x2 || y1 === y2)) {
+                // Pixel-exact MIDP lines: zero-length draws one pixel, single-pixel
+                // strokes via fillRect (also used by bitmap fonts).
+                ctx.fillStyle = colorCss(rgb);
+                if (x1 === x2) {
+                    var y0 = Math.min(y1, y2);
+                    ctx.fillRect(x1, y0, 1, Math.abs(y2 - y1) + 1);
+                } else {
+                    var x0 = Math.min(x1, x2);
+                    ctx.fillRect(x0, y1, Math.abs(x2 - x1) + 1, 1);
+                }
             } else {
-                ctx.moveTo(x1 + 0.5, y1 + 0.5);
-                ctx.lineTo(x2 + 0.5, y2 + 0.5);
+                ctx.strokeStyle = colorCss(rgb);
+                ctx.lineWidth = 1;
+                if (dotted) ctx.setLineDash([1, 2]);
+                if (x1 === x2 && y1 === y2) {
+                    ctx.fillStyle = colorCss(rgb);
+                    ctx.fillRect(x1, y1, 1, 1);
+                } else {
+                    ctx.beginPath();
+                    ctx.moveTo(x1 + 0.5, y1 + 0.5);
+                    ctx.lineTo(x2 + 0.5, y2 + 0.5);
+                    ctx.stroke();
+                }
+                if (dotted) ctx.setLineDash([]);
             }
-            ctx.stroke();
-            if (dotted) ctx.setLineDash([]);
             ctx.restore();
         },
 
@@ -271,14 +300,11 @@
             if (!src || sw <= 0 || sh <= 0) return;
             var ctx = prep(id, cx, cy, cw, ch);
             if (!ctx) return;
-            var rot = transform & 3;
-            var mir = (transform & 4) !== 0;
-            var nw = (rot === 1 || rot === 3) ? sh : sw;
-            var nh = (rot === 1 || rot === 3) ? sw : sh;
+            var dims = regionDims(sw, sh, transform);
+            var nw = dims[0], nh = dims[1];
             ctx.save();
             ctx.translate(dx + nw / 2, dy + nh / 2);
-            if (mir) ctx.scale(-1, 1);
-            ctx.rotate(rot * Math.PI / 2);
+            applyRegionTransform(ctx, transform);
             ctx.imageSmoothingEnabled = false;
             ctx.drawImage(src, sx, sy, sw, sh, -sw / 2, -sh / 2, sw, sh);
             ctx.restore();
@@ -292,7 +318,6 @@
             var surf = surfaces[id];
             if (!surf) return;
             var ctx = surf.getContext('2d');
-            // recorte manual (putImageData ignora el clip del contexto)
             var clipL = Math.max(0, cx - x);
             var clipT = Math.max(0, cy - y);
             var clipR = Math.min(w, cx + cw - x);
@@ -303,8 +328,14 @@
             var dw = clipR - clipL;
             var dh = clipB - clipT;
             if (!processAlpha) {
-                var img = ctx.createImageData(dw, dh);
-                var d = img.data;
+                if (!rgbBuf || rgbBuf.width !== dw || rgbBuf.height !== dh) {
+                    if (!rgbBufCanvas) rgbBufCanvas = document.createElement('canvas');
+                    rgbBufCanvas.width = dw;
+                    rgbBufCanvas.height = dh;
+                    rgbBufCtx = rgbBufCanvas.getContext('2d');
+                    rgbBuf = rgbBufCtx.createImageData(dw, dh);
+                }
+                var d = rgbBuf.data;
                 var p = 0;
                 for (var row = 0; row < dh; row++) {
                     var srcRow = offset + (clipT + row) * scanlength + clipL;
@@ -316,15 +347,16 @@
                         d[p++] = 255;
                     }
                 }
-                ctx.putImageData(img, dx, dy);
+                ctx.putImageData(rgbBuf, dx, dy);
             } else {
-                // con alfa: componer vía canvas temporal (source-over)
                 if (!tmpCanvasEl) tmpCanvasEl = document.createElement('canvas');
-                tmpCanvasEl.width = dw;
-                tmpCanvasEl.height = dh;
-                var tctx = tmpCanvasEl.getContext('2d');
-                var img2 = tctx.createImageData(dw, dh);
-                var d2 = img2.data;
+                if (tmpCanvasEl.width !== dw || tmpCanvasEl.height !== dh) {
+                    tmpCanvasEl.width = dw;
+                    tmpCanvasEl.height = dh;
+                    tmpCtx = tmpCanvasEl.getContext('2d');
+                    tmpImg = tmpCtx.createImageData(dw, dh);
+                }
+                var d2 = tmpImg.data;
                 var p2 = 0;
                 for (var row2 = 0; row2 < dh; row2++) {
                     var srcRow2 = offset + (clipT + row2) * scanlength + clipL;
@@ -336,7 +368,7 @@
                         d2[p2++] = (px2 >>> 24) & 255;
                     }
                 }
-                tctx.putImageData(img2, 0, 0);
+                tmpCtx.putImageData(tmpImg, 0, 0);
                 ctx.save();
                 ctx.beginPath();
                 ctx.rect(cx, cy, cw, ch);
@@ -344,6 +376,7 @@
                 ctx.drawImage(tmpCanvasEl, dx, dy);
                 ctx.restore();
             }
+            this._touch(id);
         },
 
         copyArea: function (id, sx, sy, w, h, dx, dy) {
@@ -353,6 +386,7 @@
             ctx.save();
             ctx.drawImage(surf, sx, sy, w, h, dx, dy, w, h);
             ctx.restore();
+            this._touch(id);
         },
 
         // ---- métricas de fuente ----
@@ -648,6 +682,18 @@
         });
         window.addEventListener('keyup', function (e) {
             if (started) onKey(e, false);
+        });
+        // Keyboard forwarded by the parent catalog page (postMessage fallback
+        // for file:// or cross-origin embed contexts).
+        window.addEventListener('message', function (ev) {
+            var d = ev.data;
+            if (!d || d.type !== 'retrojav-key' || typeof d.key !== 'string') return;
+            var type = d.event === 'keyup' ? 'keyup' : 'keydown';
+            try {
+                window.dispatchEvent(new KeyboardEvent(type, {
+                    key: d.key, code: d.code || '', repeat: !!d.repeat, bubbles: true, cancelable: true
+                }));
+            } catch (e) { /* ignore */ }
         });
         $('start-overlay').addEventListener('click', function () {
             if (!started) startGame();

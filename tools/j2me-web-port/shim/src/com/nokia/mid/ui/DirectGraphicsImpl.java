@@ -18,29 +18,31 @@ final class DirectGraphicsImpl implements DirectGraphics {
         int rot = manipulation & 0x1FF;
         boolean flipH = (manipulation & FLIP_HORIZONTAL) != 0;
         boolean flipV = (manipulation & FLIP_VERTICAL) != 0;
-        int base;
-        if (rot == ROTATE_90) base = 5;       // TRANS_ROT90
-        else if (rot == ROTATE_180) base = 6; // TRANS_ROT180
-        else if (rot == ROTATE_270) base = 7; // TRANS_ROT270
-        else base = 0;
-        if (!flipH && !flipV) return base;
-        // MIDP mirror transforms (approximation matching the sprite/tile model)
-        boolean mirror = flipH ^ flipV;
-        if (mirror) {
-            switch (base) {
-                case 0: return 2;   // TRANS_MIRROR
-                case 5: return 1;   // TRANS_MIRROR_ROT90
-                case 6: return 4;   // TRANS_MIRROR_ROT180
-                case 7: return 3;   // TRANS_MIRROR_ROT270
-            }
-        } else {
-            // both flips == 180 rotation
-            switch (base) {
-                case 0: return 6;
-                case 6: return 0;
-            }
+        // MIDP transforms: 0 none, 2 mirror, 5 rot90, 3 rot180, 6 rot270,
+        // 7 mirror_rot90, 1 mirror_rot180, 4 mirror_rot270
+        if (!flipH && !flipV) {
+            if (rot == ROTATE_90) return 5;
+            if (rot == ROTATE_180) return 3;
+            if (rot == ROTATE_270) return 6;
+            return 0;
         }
-        return base;
+        if (flipH && !flipV) {
+            if (rot == ROTATE_90) return 7;
+            if (rot == ROTATE_180) return 1;
+            if (rot == ROTATE_270) return 4;
+            return 2;
+        }
+        if (flipV && !flipH) {
+            if (rot == ROTATE_90) return 4;
+            if (rot == ROTATE_180) return 2;
+            if (rot == ROTATE_270) return 7;
+            return 1;
+        }
+        // both flips == 180 rotation before the additional rotation
+        if (rot == ROTATE_90) return 6;
+        if (rot == ROTATE_180) return 0;
+        if (rot == ROTATE_270) return 5;
+        return 3;
     }
 
     private static int addAlpha(int argbColor) {
@@ -188,6 +190,18 @@ final class DirectGraphicsImpl implements DirectGraphics {
     private void drawRgb(int[] rgb, int w, int h, int x, int y, int manipulation) {
         Image img = Image.createRGBImage(rgb, w, h, true);
         drawImage(img, x, y, Graphics.LEFT | Graphics.TOP, manipulation);
+    }
+
+    public void getPixels(short[] pixels, int offset, int scanlength,
+                          int x, int y, int width, int height, int format) {
+        if (pixels == null) return;
+        for (int i = 0; i < pixels.length; i++) pixels[i] = 0;
+    }
+
+    public void getPixels(int[] pixels, int offset, int scanlength,
+                          int x, int y, int width, int height, int format) {
+        if (pixels == null) return;
+        for (int i = 0; i < pixels.length; i++) pixels[i] = 0;
     }
 
     public void fillPolygon(int[] xPoints, int xOffset, int[] yPoints, int yOffset,

@@ -13,7 +13,7 @@
 const SITE = ""; // empty = relative paths (works on GitHub Pages and locally)
 
 const GAMES = [
-  /* ---- games (field order: name, url, desc, genre, res, aspect, cover, icon, credits/source, controls) ---- */
+  /* ---- games (name, url, desc, genre, res, aspect, cover, icon, credits/source, controls) ---- */
   {
     name: "Collider 4D",
     url: SITE + "games/collider-4d.html",
@@ -23,6 +23,8 @@ const GAMES = [
     aspect: "4 / 3",
     cover: "covers/collider-4d-cover.png",
     icon: "4D",
+    developer: "HeroCraft",
+    publisher: "HeroCraft",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter to fire"
   },
   {
@@ -34,6 +36,10 @@ const GAMES = [
     aspect: "3 / 4",
     cover: "covers/armadillo-gold-rush-cover.png",
     icon: "AG",
+    year: "2009",
+    developer: "AppAbove Games LLC",
+    publisher: "AppAbove Games LLC",
+    source: "https://www.myabandonware.com/game/armadillo-gold-rush-w1q",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter to jump"
   },
   {
@@ -124,21 +130,6 @@ const GAMES = [
     developer: "Atari Games Corporation",
     publisher: "Mindscape, Inc.",
     source: "https://www.myabandonware.com/game/gauntlet-g6",
-    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
-  },
-  {
-    name: "Ghouls 'N Ghosts",
-    url: SITE + "games/ghouls-n-ghosts.html",
-    desc: "Action game by SEGA Enterprises Ltd.",
-    genre: "Action",
-    res: "240×320",
-    aspect: "3 / 4",
-    cover: "covers/ghouls-n-ghosts.png",
-    icon: "GN",
-    year: "1989",
-    developer: "Capcom Co., Ltd.",
-    publisher: "SEGA Enterprises Ltd.",
-    source: "https://www.myabandonware.com/game/ghouls-n-ghosts-64h",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
@@ -350,21 +341,6 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Prince of Persia: The Forgotten Sands",
-    url: SITE + "games/prince-of-persia-the-forgotten-sands.html",
-    desc: "Action game by Gameloft S.A.",
-    genre: "Action",
-    res: "240×320",
-    aspect: "3 / 4",
-    cover: "covers/prince-of-persia-the-forgotten-sands.png",
-    icon: "PO",
-    year: "2010",
-    developer: "Gameloft Software Beijing Ltd.",
-    publisher: "Gameloft S.A.",
-    source: "https://www.myabandonware.com/game/prince-of-persia-the-forgotten-sands-w26",
-    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
-  },
-  {
     name: "Zombie Infection 2",
     url: SITE + "games/zombie-infection-2.html",
     desc: "Action game by Gameloft S.A.",
@@ -380,10 +356,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "After Burner II", url: SITE + "games/after-burner-ii.html",
-    desc: "Action game by SEGA Enterprises Ltd.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/after-burner-ii.png", icon: "AB",
+    name: "After Burner II",
+    url: SITE + "games/after-burner-ii.html",
+    desc: "Action game by SEGA Enterprises Ltd.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/after-burner-ii.png",
+    icon: "AB",
     year: "1989",
     developer: "SEGA Enterprises Ltd.",
     publisher: "SEGA Enterprises Ltd.",
@@ -391,32 +371,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Cowboys & Aliens", url: SITE + "games/cowboys-and-aliens.html",
-    desc: "Action game by Gameloft S.A.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/cowboys-and-aliens.png", icon: "CA",
-    year: "2011",
-    developer: "Gameloft Software Chengdu",
-    publisher: "Gameloft S.A.",
-    source: "https://www.myabandonware.com/game/cowboys-aliens-we0",
-    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
-  },
-  {
-    name: "Fast & Furious 6", url: SITE + "games/fast-and-furious-6.html",
-    desc: "Racing game by Gameloft S.E.", genre: "Racing",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/fast-and-furious-6.png", icon: "FF",
-    year: "2013",
-    developer: "Gameloft Software Beijing Ltd.",
-    publisher: "Gameloft S.E.",
-    source: "https://www.myabandonware.com/game/fast-furious-6-w91",
-    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
-  },
-  {
-    name: "Johnny Crash Stuntman Does Texas", url: SITE + "games/johnny-crash-stuntman-does-texas.html",
-    desc: "Action game by Digital Chocolate, Inc.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/johnny-crash-stuntman-does-texas.png", icon: "JC",
+    name: "Johnny Crash Stuntman Does Texas",
+    url: SITE + "games/johnny-crash-stuntman-does-texas.html",
+    desc: "Action game by Digital Chocolate, Inc.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/johnny-crash-stuntman-does-texas.png",
+    icon: "JC",
     year: "2005",
     developer: "Digital Chocolate Oy",
     publisher: "Digital Chocolate, Inc.",
@@ -424,10 +386,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Mega Man 3", url: SITE + "games/mega-man-3.html",
-    desc: "Action game by Nintendo Co., Ltd.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/mega-man-3.png", icon: "MM",
+    name: "Mega Man 3",
+    url: SITE + "games/mega-man-3.html",
+    desc: "Action game by Nintendo Co., Ltd.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/mega-man-3.png",
+    icon: "MM",
     year: "1991",
     developer: "Capcom Co., Ltd.",
     publisher: "Nintendo Co., Ltd.",
@@ -435,10 +401,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Might and Magic II", url: SITE + "games/might-and-magic-ii.html",
-    desc: "Role-Playing (RPG) game by Gameloft S.A.", genre: "RPG",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/might-and-magic-ii.png", icon: "MA",
+    name: "Might and Magic II",
+    url: SITE + "games/might-and-magic-ii.html",
+    desc: "Role-Playing (RPG) game by Gameloft S.A.",
+    genre: "RPG",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/might-and-magic-ii.png",
+    icon: "MA",
     year: "2007",
     developer: "Gameloft Software Beijing Ltd.",
     publisher: "Gameloft S.A.",
@@ -446,21 +416,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Prince of Persia: The Sands of Time", url: SITE + "games/prince-of-persia-the-sands-of-time.html",
-    desc: "Action game by Gameloft S.A.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/prince-of-persia-the-sands-of-time.png", icon: "PO",
-    year: "2003",
-    developer: "Gameloft Software Beijing Ltd.",
-    publisher: "Gameloft S.A.",
-    source: "https://www.myabandonware.com/game/prince-of-persia-the-sands-of-time-w27",
-    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
-  },
-  {
-    name: "Spider-Man: Ultimate Power", url: SITE + "games/spider-man-ultimate-power.html",
-    desc: "Action game by Gameloft S.E.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/spider-man-ultimate-power.png", icon: "SM",
+    name: "Spider-Man: Ultimate Power",
+    url: SITE + "games/spider-man-ultimate-power.html",
+    desc: "Action game by Gameloft S.E.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/spider-man-ultimate-power.png",
+    icon: "SM",
     year: "2014",
     developer: "Gameloft Software Chengdu",
     publisher: "Gameloft S.E.",
@@ -468,10 +431,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Uno", url: SITE + "games/uno.html",
-    desc: "Strategy game by Gameloft S.A.", genre: "Strategy",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/uno.png", icon: "UN",
+    name: "Uno",
+    url: SITE + "games/uno.html",
+    desc: "Strategy game by Gameloft S.A.",
+    genre: "Strategy",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/uno.png",
+    icon: "UN",
     year: "2008",
     developer: "Gameloft Software Beijing Ltd.",
     publisher: "Gameloft S.A.",
@@ -479,20 +446,28 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "After Dark: Under the Moon Light", url: SITE + "games/after-dark-under-the-moon-light.html",
-    desc: "Role-Playing (RPG) J2ME game", genre: "RPG",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/after-dark-under-the-moon-light.png", icon: "AD",
+    name: "After Dark: Under the Moon Light",
+    url: SITE + "games/after-dark-under-the-moon-light.html",
+    desc: "Role-Playing (RPG) J2ME game",
+    genre: "RPG",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/after-dark-under-the-moon-light.png",
+    icon: "AD",
     year: "2004",
     developer: "Game Square Interactive Co., Ltd.",
     source: "https://www.myabandonware.com/game/after-dark-under-the-moon-light-wh7",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "American Popstar: Road to Celebrity", url: SITE + "games/american-popstar-road-to-celebrity.html",
-    desc: "Action game by Gameloft S.A.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/american-popstar-road-to-celebrity.png", icon: "AP",
+    name: "American Popstar: Road to Celebrity",
+    url: SITE + "games/american-popstar-road-to-celebrity.html",
+    desc: "Action game by Gameloft S.A.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/american-popstar-road-to-celebrity.png",
+    icon: "AP",
     year: "2007",
     developer: "Gameloft Inc.",
     publisher: "Gameloft S.A.",
@@ -500,10 +475,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Arch Angel", url: SITE + "games/arch-angel.html",
-    desc: "Action game by Wait4u Co., Ltd.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/arch-angel.png", icon: "AA",
+    name: "Arch Angel",
+    url: SITE + "games/arch-angel.html",
+    desc: "Action game by Wait4u Co., Ltd.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/arch-angel.png",
+    icon: "AA",
     year: "2004",
     developer: "WithMobile",
     publisher: "Wait4u Co., Ltd.",
@@ -511,10 +490,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Asphalt 4: Elite Racing", url: SITE + "games/asphalt-4-elite-racing.html",
-    desc: "Racing game by Gameloft S.A.", genre: "Racing",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/asphalt-4-elite-racing.png", icon: "A4",
+    name: "Asphalt 4: Elite Racing",
+    url: SITE + "games/asphalt-4-elite-racing.html",
+    desc: "Racing game by Gameloft S.A.",
+    genre: "Racing",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/asphalt-4-elite-racing.png",
+    icon: "A4",
     year: "2008",
     developer: "Gameloft Software Shanghai Ltd.",
     publisher: "Gameloft S.A.",
@@ -522,10 +505,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Beowulf: The Mobile Game", url: SITE + "games/beowulf-the-mobile-game.html",
-    desc: "Action game by Gameloft S.A.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/beowulf-the-mobile-game.png", icon: "BT",
+    name: "Beowulf: The Mobile Game",
+    url: SITE + "games/beowulf-the-mobile-game.html",
+    desc: "Action game by Gameloft S.A.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/beowulf-the-mobile-game.png",
+    icon: "BT",
     year: "2007",
     developer: "Gameloft Software Beijing Ltd.",
     publisher: "Gameloft S.A.",
@@ -533,10 +520,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Big Kahuna Reef", url: SITE + "games/big-kahuna-reef.html",
-    desc: "Puzzle game by Reflexive Entertainment Inc.", genre: "Puzzle",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/big-kahuna-reef.png", icon: "BK",
+    name: "Big Kahuna Reef",
+    url: SITE + "games/big-kahuna-reef.html",
+    desc: "Puzzle game by Reflexive Entertainment Inc.",
+    genre: "Puzzle",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/big-kahuna-reef.png",
+    icon: "BK",
     year: "2004",
     developer: "Reflexive Entertainment Inc.",
     publisher: "Reflexive Entertainment Inc.",
@@ -544,20 +535,28 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Bobby Bearing", url: SITE + "games/bobby-bearing.html",
-    desc: "Action game by The Edge", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/bobby-bearing.png", icon: "BB",
+    name: "Bobby Bearing",
+    url: SITE + "games/bobby-bearing.html",
+    desc: "Action game by The Edge",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/bobby-bearing.png",
+    icon: "BB",
     year: "1986",
     publisher: "The Edge",
     source: "https://www.myabandonware.com/game/bobby-bearing-4lf",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "God of War: Betrayal", url: SITE + "games/god-of-war-betrayal.html",
-    desc: "Action game by Sony Pictures Mobile", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/god-of-war-betrayal.png", icon: "GO",
+    name: "God of War: Betrayal",
+    url: SITE + "games/god-of-war-betrayal.html",
+    desc: "Action game by Sony Pictures Mobile",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/god-of-war-betrayal.png",
+    icon: "GO",
     year: "2007",
     developer: "Javaground",
     publisher: "Sony Pictures Mobile",
@@ -767,6 +766,9 @@ function startGame() {
     const frame = $("game-frame");
     frame.hidden = false;
     frame.src = launchUrl(currentGame, true);
+    frame.addEventListener("load", () => {
+      try { frame.focus(); } catch (e) { /* ignore */ }
+    }, { once: true });
   }, 300);
 }
 
@@ -823,6 +825,35 @@ $("btn-fullscreen").addEventListener("click", () => {
 });
 
 window.addEventListener("hashchange", route);
+
+/* Forward keyboard input from the catalog page to the game iframe when it
+   does not have focus (e.g. right after tapping play or fullscreen). */
+function forwardGameKey(e, type) {
+  const frame = $("game-frame");
+  if (!frame || frame.hidden || !frame.contentWindow) return;
+  if ($("player-view").hidden) return;
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+  if (document.activeElement === frame) return;
+  try {
+    frame.contentWindow.dispatchEvent(new KeyboardEvent(type, {
+      key: e.key, code: e.code, bubbles: true, cancelable: true, repeat: e.repeat,
+      ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey, shiftKey: e.shiftKey
+    }));
+  } catch (err) {
+    // file:// or cross-origin iframe: fall back to postMessage
+    try {
+      frame.contentWindow.postMessage({
+        type: "retrojav-key", event: type, key: e.key, code: e.code, repeat: e.repeat
+      }, "*");
+    } catch (err2) { /* ignore */ }
+  }
+  if (type === "keydown" && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) {
+    e.preventDefault();
+  }
+}
+window.addEventListener("keydown", (e) => forwardGameKey(e, "keydown"));
+window.addEventListener("keyup", (e) => forwardGameKey(e, "keyup"));
 
 /* hero featured game: random on each visit (don't repeat the last one) */
 (function initHero() {

@@ -7,6 +7,8 @@ import java.util.ArrayList;
  */
 public class List extends Screen implements Choice {
 
+    public static final Command SELECT_COMMAND = new Command("Select", Command.SCREEN, 0);
+
     private final int type;
     private final java.util.List<String> strings = new ArrayList<>();
     private final java.util.List<Image> images = new ArrayList<>();
