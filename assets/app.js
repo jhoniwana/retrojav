@@ -167,6 +167,34 @@ const GAMES = [
     res: "240×320", aspect: "3 / 4",
     cover: "covers/final-fantasy.png", icon: "FF",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Little Big City", url: SITE + "games/little-big-city.html",
+    desc: "Classic J2ME mobile game", genre: "Simulation",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/little-big-city.png", icon: "LB",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Nowhere", url: SITE + "games/nowhere.html",
+    desc: "Classic J2ME mobile game", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/nowhere.png", icon: "NO",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Prince of Persia: The Forgotten Sands", url: SITE + "games/prince-of-persia-the-forgotten-sands.html",
+    desc: "2010 by Gameloft S", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/prince-of-persia-the-forgotten-sands.png", icon: "PO",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Zombie Infection 2", url: SITE + "games/zombie-infection-2.html",
+    desc: "Classic J2ME mobile game", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/zombie-infection-2.png", icon: "ZI",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   }
 ];
 
