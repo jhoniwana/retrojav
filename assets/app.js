@@ -97,6 +97,76 @@ const GAMES = [
     res: "240×320", aspect: "3 / 4",
     cover: "covers/r-type.png", icon: "RT",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Immortals", url: SITE + "games/immortals.html",
+    desc: "Classic J2ME mobile game", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/immortals.png", icon: "IM",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Lemonade Tycoon", url: SITE + "games/lemonade-tycoon.html",
+    desc: "Classic J2ME mobile game", genre: "Simulation",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/lemonade-tycoon.png", icon: "LT",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Predators", url: SITE + "games/predators.html",
+    desc: "Classic J2ME mobile game", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/predators.png", icon: "PR",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Assassin's Creed: Brotherhood", url: SITE + "games/assassin-s-creed-brotherhood.html",
+    desc: "Classic J2ME mobile game", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/assassin-s-creed-brotherhood.png", icon: "AS",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Darkest Fear", url: SITE + "games/darkest-fear.html",
+    desc: "Classic J2ME mobile game", genre: "Adventure",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/darkest-fear.png", icon: "DF",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Lode Runner", url: SITE + "games/lode-runner.html",
+    desc: "Classic J2ME mobile game", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/lode-runner.png", icon: "LR",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Midnight Pool", url: SITE + "games/midnight-pool.html",
+    desc: "Classic J2ME mobile game", genre: "Sports",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/midnight-pool.png", icon: "MP",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Speed Buggy", url: SITE + "games/speed-buggy.html",
+    desc: "Classic J2ME mobile game", genre: "Racing",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/speed-buggy.png", icon: "SB",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Bubble Bobble", url: SITE + "games/bubble-bobble.html",
+    desc: "Classic J2ME mobile game", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/bubble-bobble.png", icon: "BB",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Final Fantasy", url: SITE + "games/final-fantasy.html",
+    desc: "Classic J2ME mobile game", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/final-fantasy.png", icon: "FF",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   }
 ];
 
