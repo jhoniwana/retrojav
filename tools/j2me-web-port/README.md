@@ -39,6 +39,7 @@ The resulting file is standalone: opening `games/<slug>.html` directly works off
 | `port-myabandonware.py` | Port one game from a MyAbandonware page: download/cache, extract, inspect metadata, build, cover, optional catalog entry. |
 | `batch_port.py` | Scrape top-rated MyAbandonware pages, port in parallel workers, smoke-test, add covers/catalog entries, commit/push in batches. |
 | `rebuild_existing.py` | Rebuild every cached catalog game with the current shim/shell/boot.js, atomically replacing HTMLs only after smoke tests. Works offline from cached ZIPs. |
+| `refresh_covers.py` | Regenerate 360×480 catalog covers from MyAbandonware screenshots/game art (with ZIP cache reuse) or offline from cached ZIP resources; keeps backups in the cache dir. |
 | `refresh_shell.py` | Refresh the HTML shell + embedded `boot.js` of existing ports without recompiling TeaVM. |
 | `gen_stubs.py` | Generate no-op Java stubs for missing vendor APIs referenced by game bytecode. |
 | `patcher/src/` | ASM bytecode patchers (`PatchGame.java`, `FixHands.java`). |
@@ -132,6 +133,15 @@ python3 tools/j2me-web-port/rebuild_existing.py --only uno,god-of-war-betrayal -
 - It loads the catalog from `assets/app.js`, extracts each game from `<cache>/<slug>.download.zip` (`offline=True`), builds in worker copies, runs `smoke_test.py`, and only then atomically replaces `games/<slug>.html`. A failed build restores the previous file. Covers/catalog entries are left untouched.
 - Logs go to `<cache>/rebuild_logs/<slug>.log`; rolling backups to `<cache>/rebuild_backup/`.
 - `collider-4d` and `armadillo-gold-rush` are local-source ports (their original archives are not on MyAbandonware) and are skipped by the batch rebuild; rebuild them locally with the same `build_game()` / `build.sh` flow when needed.
+
+Regenerate catalog covers from cached source packs (online mode reuses the page for MyAbandonware screenshots; `--offline` uses only cached resources):
+
+```bash
+python3 tools/j2me-web-port/refresh_covers.py --workers 2
+python3 tools/j2me-web-port/refresh_covers.py --only spider-man-ultimate-power,lode-runner
+```
+
+`make_cover` renders a 360×480 PNG with a blurred backdrop + contained full art (no cropping of the source screenshot/logo) and a dark title band whose font auto-fits the full game name in up to two/three lines. Games with no usable screenshot/art get a clean pastel monogram cover instead of a blank image. Existing covers are backed up under `<cache>/cover_backup/`.
 
 Refresh shell/theme/font and embedded `boot.js` without recompiling TeaVM:
 

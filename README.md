@@ -117,6 +117,9 @@ python3 tools/j2me-web-port/rebuild_existing.py --workers 3
 # Refresh shell/theme/boot.js without recompiling TeaVM
 python3 tools/j2me-web-port/refresh_shell.py games/*.html
 
+# Regenerate 360x480 catalog covers (no-crop art + auto-fitted name band)
+python3 tools/j2me-web-port/refresh_covers.py --workers 2
+
 # QA tools
 python3 tools/j2me-web-port/smoke_test.py games/god-of-war-betrayal.html
 python3 tools/j2me-web-port/review_games.py games/uno.html games/collider-4d.html

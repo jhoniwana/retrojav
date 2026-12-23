@@ -18,6 +18,12 @@ if (start < 0 || end < 0) {
 const SITE = '';
 const GAMES = eval(src.slice(start, end + 3) + '\nGAMES;');
 
+function pngSize(file) {
+  const b = fs.readFileSync(file);
+  if (b.length < 24 || b.toString('ascii', 1, 4) !== 'PNG') return null;
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+}
+
 const errors = [];
 const seenUrls = new Set();
 const seenNames = new Set();
@@ -38,8 +44,14 @@ GAMES.forEach((g, i) => {
     if (seenNames.has(g.name)) errors.push(`${label}: duplicate name`);
     seenNames.add(g.name);
   }
-  if (g.cover && !fs.existsSync(path.join(root, g.cover))) {
-    errors.push(`${label}: missing cover ${g.cover}`);
+  if (g.cover) {
+    const coverPath = path.join(root, g.cover);
+    if (!fs.existsSync(coverPath)) errors.push(`${label}: missing cover ${g.cover}`);
+    else {
+      const size = pngSize(coverPath);
+      if (!size) errors.push(`${label}: cover is not a PNG: ${g.cover}`);
+      else if (size.w * 4 !== size.h * 3) errors.push(`${label}: cover should be 3:4 (got ${size.w}x${size.h}): ${g.cover}`);
+    }
   }
   if (g.aspect && !['3 / 4', '4 / 3'].includes(g.aspect)) {
     errors.push(`${label}: aspect should be "3 / 4" or "4 / 3"`);

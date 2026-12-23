@@ -39,7 +39,7 @@ python3 tools/j2me-web-port/port-myabandonware.py \
 
 ### Option B: Add an already-built port manually
 
-1. Put the self-contained HTML at `games/<slug>.html` and cover at `covers/<slug>.png` (recommended `360×480` portrait; landscape ports use a landscape cover when possible).
+1. Put the self-contained HTML at `games/<slug>.html` and a **PNG cover with a 3:4 aspect ratio** at `covers/<slug>.png` (the standard is `360×480`; `node tools/validate_site.js` enforces 3:4). `tools/j2me-web-port/refresh_covers.py` can regenerate automated covers with no-crop art and auto-fitted names; `make_cover` falls back to a clean pastel monogram card when no usable screenshot/art exists.
 2. Add one entry to `GAMES` in `assets/app.js`:
 
 ```js

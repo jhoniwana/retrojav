@@ -478,9 +478,125 @@ def images_from_game(pack):
     return out
 
 
+COVER_PALETTES = (
+    ((34, 195, 255), (10, 107, 189)),
+    ((255, 106, 213), (194, 24, 159)),
+    ((157, 255, 87), (63, 122, 0)),
+    ((255, 210, 61), (255, 138, 0)),
+    ((147, 210, 255), (90, 76, 207)),
+    ((189, 196, 255), (76, 58, 160)),
+    ((255, 214, 236), (180, 70, 150)),
+    ((126, 240, 255), (0, 114, 189)),
+)
+
+
+def _cover_font(size):
+    from PIL import ImageFont
+    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                 "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"):
+        try:
+            return ImageFont.truetype(path, size)
+        except Exception:
+            pass
+    return ImageFont.load_default()
+
+
+def _cover_font_small(size):
+    from PIL import ImageFont
+    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                 "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"):
+        try:
+            return ImageFont.truetype(path, size)
+        except Exception:
+            pass
+    return ImageFont.load_default()
+
+
+def _fit_cover_title(draw, text, maxw, cw):
+    """Pick the largest font size that keeps the full title in <=2-3 lines."""
+    for size in range(23, 12, -1):
+        font = _cover_font(size)
+        words, lines, cur = text.split(), [], ""
+        for word in words:
+            test = (cur + " " + word).strip()
+            if draw.textlength(test, font=font) > maxw and cur:
+                lines.append(cur)
+                cur = word
+            else:
+                cur = test
+        if cur:
+            lines.append(cur)
+        max_lines = 2 if size >= 18 else 3
+        if len(lines) <= max_lines and all(draw.textlength(l, font=font) <= maxw for l in lines):
+            return font, lines
+    # safety fallback for an exceptionally long unbroken word
+    font = _cover_font(12)
+    return font, [text]
+
+
+def _cover_art_candidate(name, im):
+    """Score a game resource as cover artwork; return 0 to reject."""
+    n = name.replace("\\", "/").lower()
+    base = n.rsplit("/", 1)[-1]
+    if im.width < 160 or im.height < 100:
+        return 0
+    ar = im.width / float(im.height)
+    if ar < 0.35 or ar > 3.0:
+        return 0
+    score = 0.0
+    if re.search(r"(?:^|[/_.-])(title|splash|cover|intro|start|box|front)(?:[/_.-]|$)", base):
+        score += 10
+    elif re.search(r"(?:^|[/_.-])(menu|logo)(?:[/_.-]|$)", base):
+        score += 2
+    if re.search(r"(?:^|[/_.-])(icon|tile|tiles|sprite|sprites|sheet|font|flag|button|btn|cursor|pointer|hud|mini|small)(?:[/_.-]|$)", base):
+        score -= 12
+    if re.search(r"(?:^|[/_.-])(background|bg)(?:[/_.-]|$)", base):
+        score -= 0.5
+    area = im.width * im.height / (240.0 * 320.0)
+    score += min(4.0, area * 2.0)
+    return score
+
+
+def _fallback_cover_base(name, icon):
+    """Clean pastel brand cover when a game has no usable screenshot/art."""
+    import hashlib
+    from PIL import Image, ImageDraw
+    w, h = 360, 480
+    digest = hashlib.md5(name.encode("utf-8")).digest()
+    (c1, c2) = COVER_PALETTES[digest[0] % len(COVER_PALETTES)]
+    img = Image.new("RGB", (w, h), c2)
+    d = ImageDraw.Draw(img, "RGBA")
+    # vertical gradient with soft corner light
+    for y in range(h):
+        t = y / float(h - 1)
+        col = tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3))
+        d.line([(0, y), (w, y)], fill=col)
+    d.ellipse((-60, -80, 230, 210), fill=(255, 255, 255, 42))
+    d.ellipse((220, 240, 430, 450), fill=(255, 255, 255, 26))
+    for yy in range(16, 330, 28):
+        for xx in range(14, w, 28):
+            d.ellipse((xx, yy, xx + 3, yy + 3), fill=(255, 255, 255, 50))
+    # monogram tile
+    tile = 150
+    tx, ty = (w - tile) // 2, 92
+    d.rounded_rectangle((tx - 8, ty - 8, tx + tile + 8, ty + tile + 8), radius=36, fill=(255, 255, 255, 210))
+    d.rounded_rectangle((tx, ty, tx + tile, ty + tile), radius=30, fill=(12, 20, 54, 255))
+    mono = (icon or "J2")[:2].upper()
+    f = _cover_font(66)
+    tw = d.textlength(mono, font=f)
+    d.text((tx + (tile - tw) / 2, ty + 38), mono, font=f, fill=(255, 255, 255, 255))
+    d.text((18, 24), "retrojav  ·  J2ME", font=_cover_font_small(15), fill=(255, 255, 255, 235))
+    return img
+
+
 def make_cover(pack, out_path):
-    """Generate a 360x480 cover from game splash/title art or MyAbandonware screenshot."""
-    from PIL import Image, ImageDraw, ImageFont
+    """Generate a 360x480 cover without cropping the source art.
+
+    Layout: blurred background + full contained art/screenshot in the top area,
+    dark navy title band with auto-fitted full game name. Games without usable
+    art get a clean pastel monogram cover instead of a blank image.
+    """
+    from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
     def img_from_bytes(data):
         try:
@@ -488,65 +604,88 @@ def make_cover(pack, out_path):
         except Exception:
             return None
 
+    def contain(im, max_w, max_h):
+        scale = min(max_w / float(im.width), max_h / float(im.height))
+        nw, nh = max(1, int(round(im.width * scale))), max(1, int(round(im.height * scale)))
+        resample = Image.NEAREST if max(im.width, im.height) <= 320 else Image.LANCZOS
+        return im.resize((nw, nh), resample)
+
+    def cover_crop(im, tw, th):
+        scale = max(tw / float(im.width), th / float(im.height))
+        nw, nh = max(1, int(round(im.width * scale))), max(1, int(round(im.height * scale)))
+        big = im.resize((nw, nh), Image.LANCZOS)
+        left, top = (nw - tw) // 2, (nh - th) // 2
+        return big.crop((left, top, left + tw, top + th))
+
     name = pack["name"]
     w, h = pack["w"], pack["h"]
-    imgs = images_from_game(pack)
-    splash = None
-    named = [(n, d) for n, d in imgs
-             if re.search(r"splash|title|logo|cover|menu|intro", n, re.I)]
-    for n, d in sorted(named, key=lambda x: -len(x[1])):
-        im = img_from_bytes(d)
-        if im and im.width >= 120 and im.height >= 100:
-            splash = im
-            break
-    if splash is None:
-        for n, d in sorted(imgs, key=lambda x: -len(x[1])):
-            im = img_from_bytes(d)
-            if im and im.width >= 160 and im.height >= 120:
-                splash = im
-                break
-    if splash is None and pack.get("screenshot"):
-        splash = img_from_bytes(pack["screenshot"])
-
     cw, ch = 360, 480
-    canvas = Image.new("RGB", (cw, ch), (16, 26, 64))
-    if splash:
-        avail_h = int(ch * 0.74)
-        scale = max(cw / splash.width, avail_h / splash.height)
-        sw, sh = int(splash.width * scale), int(splash.height * scale)
-        big = splash.resize((sw, sh), Image.LANCZOS)
-        left, top = (cw - sw) // 2, (avail_h - sh) // 2
-        canvas.paste(big.convert("RGB"), (max(0, left), max(0, top)))
+    band_y = int(ch * 0.72)
+    art_h = band_y
+
+    images = []
+    for n, data in images_from_game(pack):
+        im = img_from_bytes(data)
+        if im is not None:
+            images.append((n, data, im))
+
+    # 1) MyAbandonware's gameplay/title screenshot (best representative art);
+    # 2) strong title/splash/menu resource; 3) reasonable other resource;
+    # 4) clean brand fallback instead of a blank or random sprite-sheet cover.
+    scored = sorted(((_cover_art_candidate(n, im), n, data, im) for n, data, im in images),
+                    key=lambda x: (-x[0], -len(x[2])))
+    art = None
+    if pack.get("screenshot"):
+        shot = img_from_bytes(pack["screenshot"])
+        if shot is not None and shot.width >= 100 and shot.height >= 80:
+            art = shot
+    if art is None and scored and scored[0][0] >= 6.0:
+        art = scored[0][3]
+    if art is None and scored and scored[0][0] > 0:
+        art = scored[0][3]
+
+    if art is None:
+        canvas = _fallback_cover_base(name, _icon(name))
+    else:
+        bg = ImageEnhance.Brightness(cover_crop(art.convert("RGB"), cw, art_h)).enhance(0.55)
+        bg = bg.filter(ImageFilter.GaussianBlur(16))
+        canvas = Image.new("RGB", (cw, ch), (13, 22, 58))
+        canvas.paste(bg.convert("RGB"), (0, 0))
+        fg = contain(art, cw - 12, art_h - 10)
+        # soft drop shadow behind contained art
+        shadow = Image.new("RGBA", (cw, art_h), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(shadow)
+        px, py = (cw - fg.width) // 2, (art_h - fg.height) // 2
+        sd.rounded_rectangle((px + 4, py + 7, px + fg.width + 4, py + fg.height + 7),
+                             radius=10, fill=(0, 0, 0, 115))
+        shadow = shadow.filter(ImageFilter.GaussianBlur(9))
+        overlay = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+        overlay.paste(shadow, (0, 0))
+        canvas = Image.alpha_composite(canvas.convert("RGBA"), overlay).convert("RGB")
+        mask = fg.getchannel("A") if fg.mode == "RGBA" else None
+        canvas.paste(fg.convert("RGB"), (px, py), mask)
+
+    # title band
     d = ImageDraw.Draw(canvas)
-    band_y = int(ch * 0.74)
-    d.rectangle((0, band_y, cw, ch), fill=(16, 26, 66))
+    d.rectangle((0, band_y, cw, ch), fill=(13, 22, 58))
     d.rectangle((0, band_y, cw, band_y + 4), fill=(34, 211, 255))
-    try:
-        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 22)
-        small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
-    except Exception:
-        font = small = ImageFont.load_default()
-    words, lines, cur = name.split(), [], ""
-    for word in words:
-        test = (cur + " " + word).strip()
-        if d.textlength(test, font=font) > cw - 28 and cur:
-            lines.append(cur)
-            cur = word
-        else:
-            cur = test
-    if cur:
-        lines.append(cur)
-    lines = lines[:2]
-    ty = band_y + 14
+    # subtle bottom gradient in the band
+    for i in range(42):
+        a = int(255 * (i / 42.0))
+        y = ch - 42 + i
+        d.line([(0, y), (cw, y)], fill=(9, 15, 42))
+    title_font, lines = _fit_cover_title(d, name, cw - 28, cw)
+    ty = band_y + 15
     for line in lines:
-        d.text((14, ty), line, font=font, fill=(255, 255, 255))
-        ty += 28
-    d.text((14, ch - 26), f"retrojav  ·  J2ME  {w}×{h}", font=small, fill=(130, 220, 255))
+        d.text((14, ty), line, font=title_font, fill=(255, 255, 255))
+        ty += int(title_font.size * 1.28) if hasattr(title_font, "size") else 26
+    d.text((14, ch - 25), f"retrojav  ·  J2ME  {w}×{h}",
+           font=_cover_font_small(14), fill=(130, 220, 255))
+
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    canvas.save(out_path)
+    canvas.save(out_path, optimize=True)
     return out_path
-
 
 def build_game(pack, out_html=None, tool_dir=TOOL, timeout=300):
     """Run build.sh and return stdout+stderr text (raises on failure/timeout)."""
