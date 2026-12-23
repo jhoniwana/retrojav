@@ -7,6 +7,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import org.teavm.jso.JSBody;
+import org.teavm.jso.JSObject;
 
 /**
  * Image MIDP: inmutable (PNG decodificado en Java, pixels ARGB + superficie
@@ -16,6 +17,7 @@ public class Image {
 
     private int[] pixels;       // ARGB para inmutables; null para mutables
     private int surf;           // id de superficie canvas (JS)
+    private JSObject canvasRef; // mantiene vivo el canvas mientras viva la Image
     private int w, h;
     private final boolean mutable;
 
@@ -27,6 +29,7 @@ public class Image {
         img.w = width;
         img.h = height;
         img.surf = Canvas2D.createSurface(width, height);
+        img.holdSurface();
         return img;
     }
 
@@ -65,9 +68,11 @@ public class Image {
             }
             img.pixels = dst;
             img.surf = Canvas2D.surfaceFromPixels(nw, nh, dst);
+            img.holdSurface();
         } else {
             // fuente mutable: transformar en el lado canvas
             img.surf = regionSurf(source.surf, x, y, width, height, transform);
+            img.holdSurface();
         }
         return img;
     }
@@ -104,6 +109,7 @@ public class Image {
         img.h = px.length / w;
         img.pixels = px;
         img.surf = Canvas2D.surfaceFromPixels(img.w, img.h, px);
+        img.holdSurface();
         return img;
     }
 
@@ -128,11 +134,16 @@ public class Image {
         img.h = height;
         img.pixels = copy;
         img.surf = Canvas2D.surfaceFromPixels(width, height, copy);
+        img.holdSurface();
         return img;
     }
 
     private Image(boolean mutable) {
         this.mutable = mutable;
+    }
+
+    private void holdSurface() {
+        canvasRef = Canvas2D.surfaceHandle(surf);
     }
 
     // ---- API pública ----
@@ -183,10 +194,12 @@ public class Image {
 
     void recreate(int nw, int nh) {
         // sólo interno (GameCanvas al cambiar tamaño/modo)
+        if (surf > 0) Canvas2D.disposeSurface(surf);
         w = nw;
         h = nh;
         pixels = null;
         surf = Canvas2D.createSurface(nw, nh);
+        holdSurface();
     }
 
     @JSBody(params = {"srcSurf", "x", "y", "w", "h", "transform"},

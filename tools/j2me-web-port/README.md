@@ -28,6 +28,8 @@ It is based on the Collider 4D web port approach (TeaVM + a MIDP shim + a JS glu
 - `smoke_test.py` — headless Chromium check that a built game boots and renders.
 - `review_games.py` — visual audit of all built games (canvas screenshots, pixel stats, contact sheets + JSON report).
 - `rebuild_existing.py` — rebuilds all catalog games from cached source ZIPs with the current shim/boot.js, smoke-testing and replacing each HTML atomically.
+- `perf_probe.py` — measures save/restore depth, canvas creations, JS heap, rAF cadence and long tasks for a game HTML.
+- `PERFORMANCE.md` — performance notes and diagnostics for reviewing with an expert.
 - `shell.template.html` — game HTML shell (Pastel Arcade theme, canvas, overlays, mobile keypad).
 - `glue/boot.js` — JS runtime bridge (`C4DJ`: canvas primitives, RMS, WAV, input/render loop).
 - `glue/midisynth.js` — real-time MIDI synthesizer used by the audio shim.

@@ -7,32 +7,47 @@
     'use strict';
 
     // ================= C4DJ =================
-    var surfaces = {};
+    var surfaceRefs = {};
+    var screenSurfStrong = null;
     var nextSurf = 1;
+    var hasWeakRef = (typeof WeakRef !== 'undefined');
+    function storeSurface(id, c) {
+        surfaceRefs[id] = hasWeakRef ? new WeakRef(c) : c;
+    }
+    function getSurf(id) {
+        var e = surfaceRefs[id];
+        if (!e) return null;
+        if (hasWeakRef) return e.deref ? (e.deref() || null) : e;
+        return e;
+    }
     var screenSurfId = 0;
     var measureCtx = null;
     var tmpCanvasEl = null, tmpCtx = null, tmpImg = null;
     var rgbBufCanvas = null, rgbBufCtx = null, rgbBuf = null;
     var bridge = { tick: null, key: null, keyrep: null, ch: null, pointer: null, visible: null };
     var rmsMem = {};
+    var perfOn = false, perfTicks = [];
 
     function colorCss(rgb) {
         return 'rgb(' + ((rgb >> 16) & 255) + ',' + ((rgb >> 8) & 255) + ',' + (rgb & 255) + ')';
     }
 
     function ctxOf(id) {
-        var s = surfaces[id];
+        var s = getSurf(id);
         return s ? s.getContext('2d') : null;
     }
 
     /** Prepara el contexto con clip; devuelve ctx (ya en save()).
-     *  Cada primitiva termina con restore(). */
+     *  Cada primitiva termina con restore(). Evita clip() si cubre todo
+     *  el lienzo (el caso habitual). */
     function prep(id, cx, cy, cw, ch) {
-        var ctx = ctxOf(id);
+        var c = getSurf(id);
+        if (!c) return null;
+        var ctx = c.getContext('2d');
         if (!ctx) return null;
-        var c = surfaces[id]; if (c) c.__c4dVer = (c.__c4dVer|0) + 1;
+        c.__c4dVer = (c.__c4dVer|0) + 1;
         ctx.save();
-        if (cw > 0 && ch > 0) {
+        if (cw > 0 && ch > 0 && !(cx <= 0 && cy <= 0 && cx + cw >= c.width && cy + ch >= c.height)) {
             ctx.beginPath();
             ctx.rect(cx, cy, cw, ch);
             ctx.clip();
@@ -62,19 +77,33 @@
     var C4DJ = window.C4DJ = {
 
         // ---- superficies ----
-        _touch: function (id) { var c = surfaces[id]; if (c) c.__c4dVer = (c.__c4dVer|0) + 1; },
+        _touch: function (id) { var c = getSurf(id); if (c) c.__c4dVer = (c.__c4dVer|0) + 1; },
         createSurface: function (w, h) {
             var c = document.createElement('canvas');
             c.width = w;
             c.height = h;
             c.__c4dVer = 0;
             var id = nextSurf++;
-            surfaces[id] = c;
+            storeSurface(id, c);
+            if (hasWeakRef && (nextSurf & 63) === 0) {
+                for (var k in surfaceRefs) {
+                    var e = surfaceRefs[k];
+                    if (e && e.deref && !e.deref()) delete surfaceRefs[k];
+                }
+            }
             return id;
         },
 
         freeSurface: function (id) {
-            delete surfaces[id];
+            var c = getSurf(id);
+            if (c) { c.width = 0; c.height = 0; }
+            delete surfaceRefs[id];
+        },
+
+        disposeSurface: function (id) {
+            var c = getSurf(id);
+            if (c) { c.width = 0; c.height = 0; }
+            delete surfaceRefs[id];
         },
 
         surfaceFromPixels: function (w, h, argb) {
@@ -94,12 +123,12 @@
             ctx.putImageData(img, 0, 0);
             c.__c4dVer = 1;
             var id = nextSurf++;
-            surfaces[id] = c;
+            storeSurface(id, c);
             return id;
         },
 
         surfaceFromRegion: function (srcId, x, y, w, h, transform) {
-            var src = surfaces[srcId];
+            var src = getSurf(srcId);
             if (!src) return 0;
             var dims = regionDims(w, h, transform);
             var nw = dims[0], nh = dims[1];
@@ -113,16 +142,31 @@
             ctx.drawImage(src, x, y, w, h, -w / 2, -h / 2, w, h);
             c.__c4dVer = 1;
             var id = nextSurf++;
-            surfaces[id] = c;
+            storeSurface(id, c);
             return id;
         },
 
         markScreen: function (id) {
             screenSurfId = id;
+            screenSurfStrong = getSurf(id);
         },
 
         getSurface: function (id) {
-            return surfaces[id];
+            return getSurf(id);
+        },
+
+        perfEnable: function (on) {
+            perfOn = !!on;
+            if (perfOn) perfTicks = [];
+        },
+
+        perfStats: function () {
+            var a = perfTicks.slice().sort(function (x, y) { return x - y; });
+            function q(p) {
+                if (!a.length) return 0;
+                return Math.round(a[Math.min(a.length - 1, Math.floor(a.length * p / 100))] * 100) / 100;
+            }
+            return { samples: a.length, p50: q(50), p95: q(95), p99: q(99), max: q(100) };
         },
 
         // ---- primitivas (stateless) ----
@@ -286,7 +330,7 @@
         },
 
         drawImage: function (id, cx, cy, cw, ch, srcId, dx, dy) {
-            var src = surfaces[srcId];
+            var src = getSurf(srcId);
             if (!src) return;
             var ctx = prep(id, cx, cy, cw, ch);
             if (!ctx) return;
@@ -296,7 +340,7 @@
 
         /** drawRegion sin asignar un canvas nuevo por sprite (ruta crítica J2ME). */
         drawRegion: function (id, cx, cy, cw, ch, srcId, sx, sy, sw, sh, transform, dx, dy) {
-            var src = surfaces[srcId];
+            var src = getSurf(srcId);
             if (!src || sw <= 0 || sh <= 0) return;
             var ctx = prep(id, cx, cy, cw, ch);
             if (!ctx) return;
@@ -315,7 +359,7 @@
         /** Blit de un int[] ARGB (ruta crítica del motor 3D). */
         drawRGB: function (id, cx, cy, cw, ch, argb, offset, scanlength, x, y, w, h, processAlpha) {
             if (w <= 0 || h <= 0) return;
-            var surf = surfaces[id];
+            var surf = getSurf(id);
             if (!surf) return;
             var ctx = surf.getContext('2d');
             var clipL = Math.max(0, cx - x);
@@ -380,7 +424,7 @@
         },
 
         copyArea: function (id, sx, sy, w, h, dx, dy) {
-            var surf = surfaces[id];
+            var surf = getSurf(id);
             if (!surf) return;
             var ctx = surf.getContext('2d');
             ctx.save();
@@ -652,7 +696,7 @@
         }
         displayCanvas.width = W;
         displayCanvas.height = H;
-        displayCtx = displayCanvas.getContext('2d');
+        displayCtx = displayCanvas.getContext('2d', { alpha: false });
         displayCtx.imageSmoothingEnabled = false;
 
         // Optional cover art passed by the catalog page: ?cover=covers/foo.png
@@ -805,21 +849,32 @@
     }
 
     function activeGameSurface() {
-        if (bridge.canvasId && surfaces[bridge.canvasId]) return surfaces[bridge.canvasId];
-        if (screenSurfId !== null && surfaces[screenSurfId]) return surfaces[screenSurfId];
+        if (bridge.canvasId) {
+            var bc = getSurf(bridge.canvasId);
+            if (bc) return bc;
+        }
+        if (screenSurfStrong) return screenSurfStrong;
+        if (screenSurfId !== null) {
+            var sc = getSurf(screenSurfId);
+            if (sc) return sc;
+        }
         return null;
     }
 
     var lastPresent = 0;
     function loop(ts) {
         try {
-            if (!window.__c4dExited) {
-                // Mobile/touch: cap to ~30 FPS (CPU/battery). Desktop: render on rAF
-                // but avoid an extra full-canvas blit when the game surface didn't change.
-                var touch = (navigator.maxTouchPoints > 0);
-                // J2ME games target ~20-30 FPS; capping reduces CPU/GPU load (notably fullscreen).
-                var minDt = touch ? 33 : 33;
-                if (!ts || (ts - lastPresent) >= minDt) {
+            if (!window.__c4dExited && !document.hidden) {
+                // ~30 FPS target with drift-correcting accumulator (avoids the
+                // double-rAF 20 FPS jitter of a naive `now - last >= 33` cap).
+                var minDt = 33;
+                if (!ts) ts = performance.now();
+                if (!lastPresent) lastPresent = ts;
+                var elapsed = ts - lastPresent;
+                if (elapsed >= minDt) {
+                    if (elapsed > minDt * 4) lastPresent = ts;
+                    else lastPresent += minDt * Math.floor(elapsed / minDt);
+                    var pt0 = perfOn ? performance.now() : 0;
                     if (bridge.tick) bridge.tick();
                     var scr = activeGameSurface();
                     if (scr && displayCtx) {
@@ -830,7 +885,10 @@
                             lastPresentScr = scr;
                         }
                     }
-                    lastPresent = ts || 0;
+                    if (perfOn) {
+                        perfTicks.push(performance.now() - pt0);
+                        if (perfTicks.length > 3000) perfTicks.shift();
+                    }
                 }
             }
         } catch (e) {

@@ -20,6 +20,13 @@ public final class Canvas2D {
     @JSBody(params = "id", script = "C4DJ.freeSurface(id|0);")
     public static native void freeSurface(int id);
 
+    @JSBody(params = "id", script = "C4DJ.disposeSurface(id|0);")
+    public static native void disposeSurface(int id);
+
+    /** Referencia JS fuerte al canvas (se guarda en un campo Java para que el GC lo conserve). */
+    @JSBody(params = {"id"}, script = "return C4DJ.getSurface(id|0);")
+    public static native org.teavm.jso.JSObject surfaceHandle(int id);
+
     /** Superficie nueva inicializada con pixels ARGB (imágenes inmutables). */
     @JSBody(params = {"w", "h", "argb"}, script = "return C4DJ.surfaceFromPixels(w|0, h|0, argb);")
     public static native int surfaceFromPixels(int w, int h, int[] argb);

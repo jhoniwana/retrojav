@@ -251,21 +251,6 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Midnight Pool",
-    url: SITE + "games/midnight-pool.html",
-    desc: "Sports game by Gameloft S.A.",
-    genre: "Sports",
-    res: "240×320",
-    aspect: "3 / 4",
-    cover: "covers/midnight-pool.png",
-    icon: "MP",
-    year: "2005",
-    developer: "Gameloft Divertissements Inc.",
-    publisher: "Gameloft S.A.",
-    source: "https://www.myabandonware.com/game/midnight-pool-w4k",
-    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
-  },
-  {
     name: "Speed Buggy",
     url: SITE + "games/speed-buggy.html",
     desc: "Racing game by Elite Systems Ltd.",
@@ -564,32 +549,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Cowboys & Aliens", url: SITE + "games/cowboys-and-aliens.html",
-    desc: "Action game by Gameloft S.A.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/cowboys-and-aliens.png", icon: "CA",
-    year: "2011",
-    developer: "Gameloft Software Chengdu",
-    publisher: "Gameloft S.A.",
-    source: "https://www.myabandonware.com/game/cowboys-aliens-we0",
-    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
-  },
-  {
-    name: "Fast & Furious 6", url: SITE + "games/fast-and-furious-6.html",
-    desc: "Racing game by Gameloft S.E.", genre: "Racing",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/fast-and-furious-6.png", icon: "FF",
-    year: "2013",
-    developer: "Gameloft Software Beijing Ltd.",
-    publisher: "Gameloft S.E.",
-    source: "https://www.myabandonware.com/game/fast-furious-6-w91",
-    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
-  },
-  {
-    name: "Edge", url: SITE + "games/edge.html",
-    desc: "Action game by Connect2Media Ltd.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/edge.png", icon: "ED",
+    name: "Edge",
+    url: SITE + "games/edge.html",
+    desc: "Action game by Connect2Media Ltd.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/edge.png",
+    icon: "ED",
     year: "2009",
     developer: "Mobigame S.A.R.L.",
     publisher: "Connect2Media Ltd.",
@@ -597,21 +564,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Prince of Persia: The Sands of Time", url: SITE + "games/prince-of-persia-the-sands-of-time.html",
-    desc: "Action game by Gameloft S.A.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/prince-of-persia-the-sands-of-time.png", icon: "PO",
-    year: "2003",
-    developer: "Gameloft Software Beijing Ltd.",
-    publisher: "Gameloft S.A.",
-    source: "https://www.myabandonware.com/game/prince-of-persia-the-sands-of-time-w27",
-    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
-  },
-  {
-    name: "BurgerTime", url: SITE + "games/burgertime.html",
-    desc: "Action game by Mattel Electronics", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/burgertime.png", icon: "BU",
+    name: "BurgerTime",
+    url: SITE + "games/burgertime.html",
+    desc: "Action game by Mattel Electronics",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/burgertime.png",
+    icon: "BU",
     year: "1983",
     developer: "Data East Corporation",
     publisher: "Mattel Electronics",
@@ -619,10 +579,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Burnout", url: SITE + "games/burnout.html",
-    desc: "Racing game by Electronic Arts, Inc.", genre: "Racing",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/burnout.png", icon: "BU",
+    name: "Burnout",
+    url: SITE + "games/burnout.html",
+    desc: "Racing game by Electronic Arts, Inc.",
+    genre: "Racing",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/burnout.png",
+    icon: "BU",
     year: "2007",
     developer: "Rovio Mobile Oy",
     publisher: "Electronic Arts, Inc.",
@@ -630,10 +594,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Dakar Rally 2010", url: SITE + "games/dakar-rally-2010.html",
-    desc: "Racing game by Electronic Arts, Inc.", genre: "Racing",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/dakar-rally-2010.png", icon: "DR",
+    name: "Dakar Rally 2010",
+    url: SITE + "games/dakar-rally-2010.html",
+    desc: "Racing game by Electronic Arts, Inc.",
+    genre: "Racing",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/dakar-rally-2010.png",
+    icon: "DR",
     year: "2010",
     developer: "ShouJi Mobile Entertainment",
     publisher: "Electronic Arts, Inc.",
@@ -641,10 +609,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Diamond Twister", url: SITE + "games/diamond-twister.html",
-    desc: "Puzzle game by Gameloft S.A.", genre: "Puzzle",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/diamond-twister.png", icon: "DT",
+    name: "Diamond Twister",
+    url: SITE + "games/diamond-twister.html",
+    desc: "Puzzle game by Gameloft S.A.",
+    genre: "Puzzle",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/diamond-twister.png",
+    icon: "DT",
     year: "2008",
     developer: "Gameloft Iberica S.A.U.",
     publisher: "Gameloft S.A.",
@@ -652,10 +624,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Dragon Eyes Episode 1: The Fellowship", url: SITE + "games/dragon-eyes-episode-1-the-fellowship.html",
-    desc: "Action game by Sejoong Namo, Inc.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/dragon-eyes-episode-1-the-fellowship.png", icon: "DE",
+    name: "Dragon Eyes Episode 1: The Fellowship",
+    url: SITE + "games/dragon-eyes-episode-1-the-fellowship.html",
+    desc: "Action game by Sejoong Namo, Inc.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/dragon-eyes-episode-1-the-fellowship.png",
+    icon: "DE",
     year: "2006",
     developer: "Sejoong Namo, Inc.",
     publisher: "Sejoong Namo, Inc.",
@@ -663,10 +639,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Driver: San Francisco", url: SITE + "games/driver-san-francisco.html",
-    desc: "Racing game by Gameloft S.A.", genre: "Racing",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/driver-san-francisco.png", icon: "DS",
+    name: "Driver: San Francisco",
+    url: SITE + "games/driver-san-francisco.html",
+    desc: "Racing game by Gameloft S.A.",
+    genre: "Racing",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/driver-san-francisco.png",
+    icon: "DS",
     year: "2011",
     developer: "Gameloft Software Shanghai Ltd.",
     publisher: "Gameloft S.A.",
@@ -674,10 +654,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Ferrari GT: Evolution", url: SITE + "games/ferrari-gt-evolution.html",
-    desc: "Racing game by Gameloft S.A.", genre: "Racing",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/ferrari-gt-evolution.png", icon: "FG",
+    name: "Ferrari GT: Evolution",
+    url: SITE + "games/ferrari-gt-evolution.html",
+    desc: "Racing game by Gameloft S.A.",
+    genre: "Racing",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/ferrari-gt-evolution.png",
+    icon: "FG",
     year: "2008",
     developer: "Gameloft S.A.",
     publisher: "Gameloft S.A.",
@@ -685,10 +669,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "FIFA 09", url: SITE + "games/fifa-09.html",
-    desc: "Sports game by Electronic Arts, Inc.", genre: "Sports",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/fifa-09.png", icon: "F0",
+    name: "FIFA 09",
+    url: SITE + "games/fifa-09.html",
+    desc: "Sports game by Electronic Arts, Inc.",
+    genre: "Sports",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/fifa-09.png",
+    icon: "F0",
     year: "2008",
     developer: "Distinctive Developments Ltd.",
     publisher: "Electronic Arts, Inc.",
@@ -696,10 +684,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Harry Potter and the Half-Blood Prince", url: SITE + "games/harry-potter-and-the-half-blood-prince.html",
-    desc: "Action game by Electronic Arts, Inc.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/harry-potter-and-the-half-blood-prince.png", icon: "HP",
+    name: "Harry Potter and the Half-Blood Prince",
+    url: SITE + "games/harry-potter-and-the-half-blood-prince.html",
+    desc: "Action game by Electronic Arts, Inc.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/harry-potter-and-the-half-blood-prince.png",
+    icon: "HP",
     year: "2009",
     developer: "Electronic Arts Romania SRL",
     publisher: "Electronic Arts, Inc.",
@@ -707,10 +699,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Hexic", url: SITE + "games/hexic.html",
-    desc: "Puzzle game by Microsoft Corporation", genre: "Puzzle",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/hexic.png", icon: "HE",
+    name: "Hexic",
+    url: SITE + "games/hexic.html",
+    desc: "Puzzle game by Microsoft Corporation",
+    genre: "Puzzle",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/hexic.png",
+    icon: "HE",
     year: "2003",
     developer: "Carbonated Games",
     publisher: "Microsoft Corporation",
@@ -718,10 +714,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "LEGO Star Wars II", url: SITE + "games/lego-star-wars-ii.html",
-    desc: "Action game by Tt Games Publishing Ltd.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/lego-star-wars-ii.png", icon: "LS",
+    name: "LEGO Star Wars II",
+    url: SITE + "games/lego-star-wars-ii.html",
+    desc: "Action game by Tt Games Publishing Ltd.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/lego-star-wars-ii.png",
+    icon: "LS",
     year: "2007",
     developer: "Universomo, Ltd.",
     publisher: "Tt Games Publishing Ltd.",
@@ -729,10 +729,14 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Lost: The Game", url: SITE + "games/lost-the-game.html",
-    desc: "Action game by Gameloft S.A.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/lost-the-game.png", icon: "LT",
+    name: "Lost: The Game",
+    url: SITE + "games/lost-the-game.html",
+    desc: "Action game by Gameloft S.A.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/lost-the-game.png",
+    icon: "LT",
     year: "2007",
     developer: "Gameloft Srl",
     publisher: "Gameloft S.A.",
@@ -740,36 +744,18 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Miami Nights 2: The City is Yours", url: SITE + "games/miami-nights-2-the-city-is-yours.html",
-    desc: "Simulation game by Gameloft S.A.", genre: "Simulation",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/miami-nights-2-the-city-is-yours.png", icon: "MN",
-    year: "2009",
-    developer: "Gameloft Iberica S.A.U.",
-    publisher: "Gameloft S.A.",
-    source: "https://www.myabandonware.com/game/miami-nights-2-the-city-is-yours-w4b",
-    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
-  },
-  {
-    name: "N.O.V.A.: Near Orbit Vanguard Alliance", url: SITE + "games/n-o-v-a-near-orbit-vanguard-alliance.html",
-    desc: "Action game by Gameloft S.A.", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/n-o-v-a-near-orbit-vanguard-alliance.png", icon: "NO",
+    name: "N.O.V.A.: Near Orbit Vanguard Alliance",
+    url: SITE + "games/n-o-v-a-near-orbit-vanguard-alliance.html",
+    desc: "Action game by Gameloft S.A.",
+    genre: "Action",
+    res: "320×240",
+    aspect: "4 / 3",
+    cover: "covers/n-o-v-a-near-orbit-vanguard-alliance.png",
+    icon: "NO",
     year: "2011",
     developer: "Gameloft Software Beijing Ltd.",
     publisher: "Gameloft S.A.",
     source: "https://www.myabandonware.com/game/n-o-v-a-near-orbit-vanguard-alliance-w3o",
-    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
-  },
-  {
-    name: "Ну, погоди!: На пляже", url: SITE + "games/game.html",
-    desc: "Action game by Nomoc World Publishing", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/game.png", icon: "JV",
-    year: "2013",
-    developer: "Qplaze Mobile Development",
-    publisher: "Nomoc World Publishing",
-    source: "https://www.myabandonware.com/game/nu-pogodi-na-plyazhe-wak",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   }
 ];
@@ -891,6 +877,7 @@ function standaloneUrl(game) { return launchUrl(game, false); }
 
 function showPlayer(game) {
   currentGame = game;
+  document.body.classList.add("playing");
   $("player-view").hidden = false;
   $("player-title").textContent = game.name;
   $("player-meta").textContent = (game.res ? game.res + " · " : "") + game.genre;
@@ -956,6 +943,7 @@ function showPlayer(game) {
 }
 
 function hidePlayer() {
+  document.body.classList.remove("playing");
   $("player-view").hidden = true;
   $("game-frame").src = "about:blank";
   $("game-frame").hidden = true;

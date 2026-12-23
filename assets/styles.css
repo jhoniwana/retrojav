@@ -759,6 +759,11 @@ a { color: var(--cyan-ink); }
   background: #000;
 }
 .screen:fullscreen .game-frame { border-radius: 0; }
+/* pause decorative portal animations while a game is open */
+body.playing .hero-scene,
+body.playing .hero-scene * { animation-play-state: paused !important; }
+
+
 
 /* ---------- 13. Responsive ---------- */
 @media (max-width: 900px) {
