@@ -378,6 +378,115 @@ const GAMES = [
     publisher: "Gameloft S.A.",
     source: "https://www.myabandonware.com/game/zombie-infection-2-vef",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "After Burner II", url: SITE + "games/after-burner-ii.html",
+    desc: "Action game by SEGA Enterprises Ltd.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/after-burner-ii.png", icon: "AB",
+    year: "1989",
+    developer: "SEGA Enterprises Ltd.",
+    publisher: "SEGA Enterprises Ltd.",
+    source: "https://www.myabandonware.com/game/after-burner-ii-tf",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Cowboys & Aliens", url: SITE + "games/cowboys-and-aliens.html",
+    desc: "Action game by Gameloft S.A.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/cowboys-and-aliens.png", icon: "CA",
+    year: "2011",
+    developer: "Gameloft Software Chengdu",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/cowboys-aliens-we0",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Fast & Furious 6", url: SITE + "games/fast-and-furious-6.html",
+    desc: "Racing game by Gameloft S.E.", genre: "Racing",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/fast-and-furious-6.png", icon: "FF",
+    year: "2013",
+    developer: "Gameloft Software Beijing Ltd.",
+    publisher: "Gameloft S.E.",
+    source: "https://www.myabandonware.com/game/fast-furious-6-w91",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Johnny Crash Stuntman Does Texas", url: SITE + "games/johnny-crash-stuntman-does-texas.html",
+    desc: "Action game by Digital Chocolate, Inc.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/johnny-crash-stuntman-does-texas.png", icon: "JC",
+    year: "2005",
+    developer: "Digital Chocolate Oy",
+    publisher: "Digital Chocolate, Inc.",
+    source: "https://www.myabandonware.com/game/johnny-crash-stuntman-does-texas-w6i",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Mega Man 3", url: SITE + "games/mega-man-3.html",
+    desc: "Action game by Nintendo Co., Ltd.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/mega-man-3.png", icon: "MM",
+    year: "1991",
+    developer: "Capcom Co., Ltd.",
+    publisher: "Nintendo Co., Ltd.",
+    source: "https://www.myabandonware.com/game/mega-man-3-9mq",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Might and Magic II", url: SITE + "games/might-and-magic-ii.html",
+    desc: "Role-Playing (RPG) game by Gameloft S.A.", genre: "RPG",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/might-and-magic-ii.png", icon: "MA",
+    year: "2007",
+    developer: "Gameloft Software Beijing Ltd.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/might-and-magic-ii-w4m",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Prince of Persia: The Sands of Time", url: SITE + "games/prince-of-persia-the-sands-of-time.html",
+    desc: "Action game by Gameloft S.A.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/prince-of-persia-the-sands-of-time.png", icon: "PO",
+    year: "2003",
+    developer: "Gameloft Software Beijing Ltd.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/prince-of-persia-the-sands-of-time-w27",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Spider-Man: Ultimate Power", url: SITE + "games/spider-man-ultimate-power.html",
+    desc: "Action game by Gameloft S.E.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/spider-man-ultimate-power.png", icon: "SM",
+    year: "2014",
+    developer: "Gameloft Software Chengdu",
+    publisher: "Gameloft S.E.",
+    source: "https://www.myabandonware.com/game/spider-man-ultimate-power-vv6",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Uno", url: SITE + "games/uno.html",
+    desc: "Strategy game by Gameloft S.A.", genre: "Strategy",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/uno.png", icon: "UN",
+    year: "2008",
+    developer: "Gameloft Software Beijing Ltd.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/uno-veo",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "After Dark: Under the Moon Light", url: SITE + "games/after-dark-under-the-moon-light.html",
+    desc: "Role-Playing (RPG) J2ME game", genre: "RPG",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/after-dark-under-the-moon-light.png", icon: "AD",
+    year: "2004",
+    developer: "Game Square Interactive Co., Ltd.",
+    source: "https://www.myabandonware.com/game/after-dark-under-the-moon-light-wh7",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   }
 ];
 
