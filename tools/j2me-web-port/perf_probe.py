@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Headless Chrome performance probe for a built game HTML.
 
-Usage: python3 tools/j2me-web-port/perf_probe.py games/uno.html [--seconds 15]
-Reports save/restore depth, canvas creations, JS heap, rAF cadence percentiles
-and long tasks over the run (evidence for performance reviews).
+Usage: python3 tools/j2me-web-port/perf_probe.py games/uno.html [--seconds 15] [--headed]
+Reports save/restore depth, canvas creations, JS heap (precise memory on),
+primitives/sec, rAF cadence percentiles and long tasks over the run.
+For a real GPU test use --headed --seconds 900 (15 min).
 """
 import argparse, json, time
 from pathlib import Path
@@ -41,13 +42,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("html")
     ap.add_argument("--seconds", type=int, default=15)
+    ap.add_argument("--headed", action="store_true", help="real window + GPU (no --disable-gpu) for long runs")
     args = ap.parse_args()
     path = Path(args.html).resolve()
     url = "file://" + quote(str(path)) + "?booted=1"
     with sync_playwright() as p:
+        args_list = ["--no-sandbox", "--enable-precise-memory-info",
+                     "--autoplay-policy=no-user-gesture-required"]
+        if not args.headed:
+            args_list += ["--disable-gpu", "--disable-dev-shm-usage"]
         b = p.chromium.launch(executable_path="/opt/google/chrome/chrome",
-                              args=["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
-                                    "--autoplay-policy=no-user-gesture-required"])
+                              headless=not args.headed, args=args_list)
         pg = b.new_page(viewport={"width": 360, "height": 520})
         pg.add_init_script(INIT)
         pg.goto(url, wait_until="load", timeout=25000)

@@ -58,10 +58,10 @@ public class Image {
                         case 1:  sx = x + dx;               sy = y + height - 1 - dy; break;
                         case 2:  sx = x + width - 1 - dx;  sy = y + dy; break;
                         case 3:  sx = x + width - 1 - dx;  sy = y + height - 1 - dy; break;
-                        case 4:  sx = x + width - 1 - dy;  sy = y + height - 1 - dx; break;
+                        case 4:  sx = x + dy;               sy = y + dx; break;
                         case 5:  sx = x + dy;               sy = y + height - 1 - dx; break;
                         case 6:  sx = x + width - 1 - dy;  sy = y + dx; break;
-                        default: sx = x + dy;               sy = y + dx; break;
+                        default: sx = x + width - 1 - dy;  sy = y + height - 1 - dx; break;
                     }
                     dst[dy * nw + dx] = src[sy * source.w + sx];
                 }
@@ -185,6 +185,8 @@ public class Image {
     // ---- interno ----
 
     int surf() {
+        // Lee canvasRef para que el optimizador no elimine la referencia fuerte.
+        if (canvasRef == null) holdSurface();
         return surf;
     }
 

@@ -20,6 +20,14 @@
         if (hasWeakRef) return e.deref ? (e.deref() || null) : e;
         return e;
     }
+    function pruneSurfaces(force) {
+        if (!hasWeakRef) return;
+        if (!force && (nextSurf & 63) !== 0) return;
+        for (var k in surfaceRefs) {
+            var e = surfaceRefs[k];
+            if (e && e.deref && !e.deref()) delete surfaceRefs[k];
+        }
+    }
     var screenSurfId = 0;
     var measureCtx = null;
     var tmpCanvasEl = null, tmpCtx = null, tmpImg = null;
@@ -27,6 +35,28 @@
     var bridge = { tick: null, key: null, keyrep: null, ch: null, pointer: null, visible: null };
     var rmsMem = {};
     var perfOn = false, perfTicks = [];
+    var perfPrims = 0, perfPrimMs = 0, perfStart = 0, perfWrapped = false;
+    var PERF_METHODS = ['fillRect','drawRect','drawLine','drawRoundRect','fillRoundRect',
+        'drawArc','fillArc','fillTriangle','drawString','drawImage','drawRegion','drawRGB','copyArea'];
+    function installPerfWrappers() {
+        if (perfWrapped) return;
+        perfWrapped = true;
+        for (var i = 0; i < PERF_METHODS.length; i++) {
+            var name = PERF_METHODS[i];
+            var orig = C4DJ[name];
+            if (typeof orig !== 'function') continue;
+            C4DJ[name] = (function (orig) {
+                return function () {
+                    var t = performance.now();
+                    try { return orig.apply(this, arguments); }
+                    finally {
+                        perfPrims++;
+                        perfPrimMs += performance.now() - t;
+                    }
+                };
+            })(orig);
+        }
+    }
 
     function colorCss(rgb) {
         return 'rgb(' + ((rgb >> 16) & 255) + ',' + ((rgb >> 8) & 255) + ',' + (rgb & 255) + ')';
@@ -66,10 +96,10 @@
             case 1: ctx.scale(-1, 1); ctx.rotate(Math.PI); break;
             case 2: ctx.scale(-1, 1); break;
             case 3: ctx.rotate(Math.PI); break;
-            case 4: ctx.scale(-1, 1); ctx.rotate(Math.PI * 1.5); break;
+            case 4: ctx.scale(-1, 1); ctx.rotate(Math.PI * 0.5); break;
             case 5: ctx.rotate(Math.PI * 0.5); break;
             case 6: ctx.rotate(Math.PI * 1.5); break;
-            case 7: ctx.scale(-1, 1); ctx.rotate(Math.PI * 0.5); break;
+            case 7: ctx.scale(-1, 1); ctx.rotate(Math.PI * 1.5); break;
             default: break;
         }
     }
@@ -85,12 +115,7 @@
             c.__c4dVer = 0;
             var id = nextSurf++;
             storeSurface(id, c);
-            if (hasWeakRef && (nextSurf & 63) === 0) {
-                for (var k in surfaceRefs) {
-                    var e = surfaceRefs[k];
-                    if (e && e.deref && !e.deref()) delete surfaceRefs[k];
-                }
-            }
+            pruneSurfaces(false);
             return id;
         },
 
@@ -124,6 +149,7 @@
             c.__c4dVer = 1;
             var id = nextSurf++;
             storeSurface(id, c);
+            pruneSurfaces(false);
             return id;
         },
 
@@ -143,6 +169,7 @@
             c.__c4dVer = 1;
             var id = nextSurf++;
             storeSurface(id, c);
+            pruneSurfaces(false);
             return id;
         },
 
@@ -157,7 +184,13 @@
 
         perfEnable: function (on) {
             perfOn = !!on;
-            if (perfOn) perfTicks = [];
+            if (perfOn) {
+                perfTicks = [];
+                perfPrims = 0;
+                perfPrimMs = 0;
+                perfStart = performance.now();
+                installPerfWrappers();
+            }
         },
 
         perfStats: function () {
@@ -166,7 +199,14 @@
                 if (!a.length) return 0;
                 return Math.round(a[Math.min(a.length - 1, Math.floor(a.length * p / 100))] * 100) / 100;
             }
-            return { samples: a.length, p50: q(50), p95: q(95), p99: q(99), max: q(100) };
+            var secs = Math.max(0.001, (performance.now() - perfStart) / 1000);
+            return {
+                samples: a.length, p50: q(50), p95: q(95), p99: q(99), max: q(100),
+                primitives: perfPrims,
+                primitivesPerSec: Math.round(perfPrims / secs),
+                primitiveMsTotal: Math.round(perfPrimMs * 100) / 100,
+                primitiveMsAvg: perfPrims ? Math.round(perfPrimMs / perfPrims * 1000) / 1000 : 0
+            };
         },
 
         // ---- primitivas (stateless) ----
@@ -356,7 +396,7 @@
             this._touch(id);
         },
 
-        /** Blit de un int[] ARGB (ruta crítica del motor 3D). */
+        /** Blit de un int[] ARGB con buffers crecientes (sin reasignar por tamaño). */
         drawRGB: function (id, cx, cy, cw, ch, argb, offset, scanlength, x, y, w, h, processAlpha) {
             if (w <= 0 || h <= 0) return;
             var surf = getSurf(id);
@@ -372,52 +412,60 @@
             var dw = clipR - clipL;
             var dh = clipB - clipT;
             if (!processAlpha) {
-                if (!rgbBuf || rgbBuf.width !== dw || rgbBuf.height !== dh) {
+                if (!rgbBuf || rgbBuf.width < dw || rgbBuf.height < dh) {
+                    var nw = Math.max(dw, rgbBuf ? rgbBuf.width * 2 : dw);
+                    var nh = Math.max(dh, rgbBuf ? rgbBuf.height * 2 : dh);
                     if (!rgbBufCanvas) rgbBufCanvas = document.createElement('canvas');
-                    rgbBufCanvas.width = dw;
-                    rgbBufCanvas.height = dh;
+                    rgbBufCanvas.width = nw;
+                    rgbBufCanvas.height = nh;
                     rgbBufCtx = rgbBufCanvas.getContext('2d');
-                    rgbBuf = rgbBufCtx.createImageData(dw, dh);
+                    rgbBuf = rgbBufCtx.createImageData(nw, nh);
                 }
                 var d = rgbBuf.data;
-                var p = 0;
+                var stride = rgbBuf.width * 4;
                 for (var row = 0; row < dh; row++) {
                     var srcRow = offset + (clipT + row) * scanlength + clipL;
+                    var base = row * stride;
                     for (var col = 0; col < dw; col++) {
                         var px = argb[srcRow + col] | 0;
-                        d[p++] = (px >>> 16) & 255;
-                        d[p++] = (px >>> 8) & 255;
-                        d[p++] = px & 255;
-                        d[p++] = 255;
+                        var q = base + col * 4;
+                        d[q] = (px >>> 16) & 255;
+                        d[q + 1] = (px >>> 8) & 255;
+                        d[q + 2] = px & 255;
+                        d[q + 3] = 255;
                     }
                 }
-                ctx.putImageData(rgbBuf, dx, dy);
+                ctx.putImageData(rgbBuf, dx, dy, 0, 0, dw, dh);
             } else {
-                if (!tmpCanvasEl) tmpCanvasEl = document.createElement('canvas');
-                if (tmpCanvasEl.width !== dw || tmpCanvasEl.height !== dh) {
-                    tmpCanvasEl.width = dw;
-                    tmpCanvasEl.height = dh;
+                if (!tmpImg || tmpImg.width < dw || tmpImg.height < dh) {
+                    var nw2 = Math.max(dw, tmpImg ? tmpImg.width * 2 : dw);
+                    var nh2 = Math.max(dh, tmpImg ? tmpImg.height * 2 : dh);
+                    if (!tmpCanvasEl) tmpCanvasEl = document.createElement('canvas');
+                    tmpCanvasEl.width = nw2;
+                    tmpCanvasEl.height = nh2;
                     tmpCtx = tmpCanvasEl.getContext('2d');
-                    tmpImg = tmpCtx.createImageData(dw, dh);
+                    tmpImg = tmpCtx.createImageData(nw2, nh2);
                 }
                 var d2 = tmpImg.data;
-                var p2 = 0;
+                var stride2 = tmpImg.width * 4;
                 for (var row2 = 0; row2 < dh; row2++) {
                     var srcRow2 = offset + (clipT + row2) * scanlength + clipL;
+                    var base2 = row2 * stride2;
                     for (var col2 = 0; col2 < dw; col2++) {
                         var px2 = argb[srcRow2 + col2] | 0;
-                        d2[p2++] = (px2 >>> 16) & 255;
-                        d2[p2++] = (px2 >>> 8) & 255;
-                        d2[p2++] = px2 & 255;
-                        d2[p2++] = (px2 >>> 24) & 255;
+                        var q2 = base2 + col2 * 4;
+                        d2[q2] = (px2 >>> 16) & 255;
+                        d2[q2 + 1] = (px2 >>> 8) & 255;
+                        d2[q2 + 2] = px2 & 255;
+                        d2[q2 + 3] = (px2 >>> 24) & 255;
                     }
                 }
-                tmpCtx.putImageData(tmpImg, 0, 0);
+                tmpCtx.putImageData(tmpImg, 0, 0, 0, 0, dw, dh);
                 ctx.save();
                 ctx.beginPath();
                 ctx.rect(cx, cy, cw, ch);
                 ctx.clip();
-                ctx.drawImage(tmpCanvasEl, dx, dy);
+                ctx.drawImage(tmpCanvasEl, 0, 0, dw, dh, dx, dy, dw, dh);
                 ctx.restore();
             }
             this._touch(id);
