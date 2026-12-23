@@ -645,6 +645,8 @@ a { color: var(--cyan-ink); }
   color: var(--ink); margin-bottom: 5px; padding-top: 4px;
 }
 .tip-card p { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.tip-card p a { color: var(--cyan-ink); font-weight: bold; }
+.tip-card p a:hover { text-decoration: underline; }
 
 /* ---------- 11. Footer ---------- */
 .site-footer {

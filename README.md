@@ -26,6 +26,7 @@ assets/
 games/<slug>.html           self-contained game ports
 covers/<slug>.png           catalog and boot-screen cover art
 favicon*                    site icons
+LEGAL.md                    legal notice, abandonware sources, removal policy
 tools/j2me-web-port/        J2ME -> single-HTML toolkit, QA tools and docs
   README.md                 complete toolkit and build guide
   PERFORMANCE.md            runtime architecture, profiling and Android validation
@@ -121,6 +122,15 @@ No build step is needed for the static site. Edit `assets/app.js` / `assets/styl
 
 The live site is served by GitHub Pages from the `main` branch root (`.nojekyll` is included). Commit changes to `assets/`, `covers/` and `games/` and push `main`; GitHub Pages may cache old files for a few minutes. The catalog uses relative paths (`SITE = ""`), so it works both locally and under the `jhoniwana.github.io/retrojav/` subpath.
 
-## Credits and rights
+## Free, non-commercial and legal notice
 
-J2ME games, artwork and trademarks belong to their respective rights holders. The catalog links to the original game pages on MyAbandonware for reference and preservation; ports are provided for browser play and are not intended as redistributions of the original packages. If you are a rights holder and want a port or cover removed, please open an issue in this repository.
+retrojav is a **free, public, non-commercial preservation project**:
+
+- No ads, subscriptions, paywalls, affiliate links or paid access; no revenue is generated from the site or the games.
+- Everything hosted here is publicly visible and freely accessible, without accounts or private distribution.
+- Game binaries/resources come from **publicly available abandonware pages on MyAbandonware**, and each catalog entry links to its source page (the player also shows the source).
+- “Abandonware” does not mean public domain or a transfer of copyright: all original games, characters, artwork, music and trademarks remain the property of their respective owners. retrojav claims no ownership and is not affiliated with or endorsed by MyAbandonware or any rights holder.
+- Ports are rebuilt for browser compatibility, accessibility and historical preservation and are provided as-is without warranty.
+- Rights holders can request removal via the GitHub issue tracker; valid requests are honored promptly.
+
+See [`LEGAL.md`](LEGAL.md) for the full legal notice, privacy/local-storage notes and takedown policy.

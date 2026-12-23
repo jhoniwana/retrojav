@@ -537,7 +537,7 @@
         <b>Keyboard:</b> arrows / WASD &middot; Enter / Space &middot; Z / X / Backspace &middot; 1-0.<br>
         <span style="opacity:.85">You can also drag on the game screen.</span>
       </div>
-      <div class="foot">self-contained HTML5 port</div>
+      <div class="foot">free, non-commercial preservation port &middot; original game rights belong to their owners</div>
     </div>
   </div>
 
@@ -1395,10 +1395,11 @@ var C4DSynth = (function () {
 if (typeof window !== 'undefined') window.C4DSynth = C4DSynth;
 if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
 </script>
-<script>/* ============================================================
- * Collider 4D — glue del runtime web (puente Java/TeaVM <-> página)
- * C4DJ: superficies canvas, primitivas, RMS (localStorage), WAV,
- * callbacks y presentación a 60 Hz.
+<script>
+/* ============================================================
+ * retrojav — glue del runtime web de ports J2ME (puente Java/TeaVM <-> página)
+ * C4DJ: superficies canvas, primitivas, RMS (localStorage), audio, callbacks,
+ * presentación ~30/60 Hz y gamepad táctil.
  * ============================================================ */
 (function () {
     'use strict';
