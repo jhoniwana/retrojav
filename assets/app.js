@@ -90,6 +90,13 @@ const GAMES = [
     res: "240×320", aspect: "3 / 4",
     cover: "covers/paperboy.png", icon: "PA",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "R-Type", url: SITE + "games/r-type.html",
+    desc: "Classic J2ME mobile game", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/r-type.png", icon: "RT",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   }
 ];
 
