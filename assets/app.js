@@ -549,21 +549,6 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Edge",
-    url: SITE + "games/edge.html",
-    desc: "Action game by Connect2Media Ltd.",
-    genre: "Action",
-    res: "240×320",
-    aspect: "3 / 4",
-    cover: "covers/edge.png",
-    icon: "ED",
-    year: "2009",
-    developer: "Mobigame S.A.R.L.",
-    publisher: "Connect2Media Ltd.",
-    source: "https://www.myabandonware.com/game/edge-wa2",
-    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
-  },
-  {
     name: "BurgerTime",
     url: SITE + "games/burgertime.html",
     desc: "Action game by Mattel Electronics",
