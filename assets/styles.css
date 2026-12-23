@@ -377,6 +377,19 @@ a { color: var(--cyan-ink); }
 .star-strip p { font-size: 12px; line-height: 1.5; color: #3c4a7d; margin: 0; }
 .star-strip p strong { color: var(--ink); }
 
+/* personal note on the about panel */
+.story-box {
+  max-width: 720px;
+  margin: 0 auto 22px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--magenta);
+  background: linear-gradient(90deg, rgba(255, 226, 246, 0.55), rgba(226, 246, 255, 0.35));
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.story-box .eyebrow { margin-bottom: 8px; }
+.story-text { font-size: 14px; line-height: 1.65; color: var(--ink-soft); }
+.story-sign { margin-top: 6px; font-size: 12px; font-weight: bold; color: var(--ink); }
+
 /* ---------- 7. Panels (unibody device look) ---------- */
 .panel {
   position: relative;

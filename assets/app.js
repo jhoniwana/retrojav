@@ -17,7 +17,7 @@ const GAMES = [
   {
     name: "Collider 4D",
     url: SITE + "games/collider-4d.html",
-    desc: "3D corridor shooter, J2ME style",
+    desc: "A fast corridor shooter in a pseudo-3D J2ME world",
     genre: "Shooter",
     res: "320×240",
     aspect: "4 / 3",
@@ -30,7 +30,7 @@ const GAMES = [
   {
     name: "Armadillo Gold Rush",
     url: SITE + "games/armadillo-gold-rush.html",
-    desc: "Puzzle platformer, J2ME",
+    desc: "Roll through the mines, grab the gold and dodge trouble",
     genre: "Puzzle",
     res: "240×320",
     aspect: "3 / 4",
@@ -45,7 +45,7 @@ const GAMES = [
   {
     name: "Pac-Mania",
     url: SITE + "games/pac-mania.html",
-    desc: "Maze-chomping arcade classic",
+    desc: "Pac-Man with jumping and isometric mazes",
     genre: "Arcade",
     res: "240×320",
     aspect: "3 / 4",
@@ -60,7 +60,7 @@ const GAMES = [
   {
     name: "Lemmings",
     url: SITE + "games/lemmings.html",
-    desc: "Puzzle game by Psygnosis Limited",
+    desc: "Guide the lemmings home before they wander into danger",
     genre: "Puzzle",
     res: "240×320",
     aspect: "3 / 4",
@@ -75,7 +75,7 @@ const GAMES = [
   {
     name: "Feeding Frenzy",
     url: SITE + "games/feeding-frenzy.html",
-    desc: "Arcade game by GameHouse, Inc.",
+    desc: "Eat smaller fish, grow up and stay away from bigger teeth",
     genre: "Arcade",
     res: "240×320",
     aspect: "3 / 4",
@@ -90,7 +90,7 @@ const GAMES = [
   {
     name: "Metal Gear",
     url: SITE + "games/metal-gear.html",
-    desc: "Action game by Konami Industry Co. Ltd.",
+    desc: "Solid Snake sneaks through a jungle base in this mobile Metal Gear",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -105,7 +105,7 @@ const GAMES = [
   {
     name: "Wonder Zoo",
     url: SITE + "games/wonder-zoo.html",
-    desc: "Simulation game by Gameloft S.A.",
+    desc: "Rescue animals and build your own zoo",
     genre: "Simulation",
     res: "240×320",
     aspect: "3 / 4",
@@ -120,7 +120,7 @@ const GAMES = [
   {
     name: "Gauntlet",
     url: SITE + "games/gauntlet.html",
-    desc: "Action game by Mindscape, Inc.",
+    desc: "Hack-and-slash dungeon crawling with classic heroes",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -135,7 +135,7 @@ const GAMES = [
   {
     name: "PaperBoy",
     url: SITE + "games/paperboy.html",
-    desc: "Arcade game by Mindscape, Inc.",
+    desc: "Deliver papers down the street without crashing",
     genre: "Arcade",
     res: "240×320",
     aspect: "3 / 4",
@@ -150,7 +150,7 @@ const GAMES = [
   {
     name: "R-Type",
     url: SITE + "games/r-type.html",
-    desc: "Shooter game by Electric Dreams Software",
+    desc: "Classic side-scrolling shooter: dodge, charge and blast",
     genre: "Shooter",
     res: "240×320",
     aspect: "3 / 4",
@@ -165,7 +165,7 @@ const GAMES = [
   {
     name: "Immortals",
     url: SITE + "games/immortals.html",
-    desc: "Action game by Gameloft S.A.",
+    desc: "Arena fighting with a roster of mythological heroes",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -180,7 +180,7 @@ const GAMES = [
   {
     name: "Lemonade Tycoon",
     url: SITE + "games/lemonade-tycoon.html",
-    desc: "Simulation game by Brøderbund Software, Inc.",
+    desc: "Run a lemonade stand, tweak prices and grow the business",
     genre: "Simulation",
     res: "240×320",
     aspect: "3 / 4",
@@ -195,7 +195,7 @@ const GAMES = [
   {
     name: "Predators",
     url: SITE + "games/predators.html",
-    desc: "Action game by Gameloft S.A.",
+    desc: "Sci-fi action shooter set in the Predators universe",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -210,7 +210,7 @@ const GAMES = [
   {
     name: "Assassin's Creed: Brotherhood",
     url: SITE + "games/assassin-s-creed-brotherhood.html",
-    desc: "Action game by Gameloft S.A.",
+    desc: "Ezio's mobile spin-off: climb, sneak and fight across Rome",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -224,7 +224,7 @@ const GAMES = [
   {
     name: "Darkest Fear",
     url: SITE + "games/darkest-fear.html",
-    desc: "Adventure game by MFORMA Group Inc.",
+    desc: "Spooky puzzle adventure with a survival-horror mood",
     genre: "Adventure",
     res: "240×320",
     aspect: "3 / 4",
@@ -239,7 +239,7 @@ const GAMES = [
   {
     name: "Lode Runner",
     url: SITE + "games/lode-runner.html",
-    desc: "Puzzle game by Brøderbund Software, Inc.",
+    desc: "Dig holes, dodge guards and grab the gold",
     genre: "Puzzle",
     res: "240×320",
     aspect: "3 / 4",
@@ -253,7 +253,7 @@ const GAMES = [
   {
     name: "Speed Buggy",
     url: SITE + "games/speed-buggy.html",
-    desc: "Racing game by Elite Systems Ltd.",
+    desc: "Arcade buggy racing with jumps and checkpoints",
     genre: "Racing",
     res: "240×320",
     aspect: "3 / 4",
@@ -268,7 +268,7 @@ const GAMES = [
   {
     name: "Bubble Bobble",
     url: SITE + "games/bubble-bobble.html",
-    desc: "Arcade game by Taito Software Inc.",
+    desc: "Blow bubbles, trap enemies and clear each stage",
     genre: "Arcade",
     res: "240×320",
     aspect: "3 / 4",
@@ -283,7 +283,7 @@ const GAMES = [
   {
     name: "Final Fantasy",
     url: SITE + "games/final-fantasy.html",
-    desc: "RPG game by Micro Cabin Corp.",
+    desc: "Early mobile Final Fantasy with turn-based battles",
     genre: "RPG",
     res: "240×320",
     aspect: "3 / 4",
@@ -298,7 +298,7 @@ const GAMES = [
   {
     name: "Little Big City",
     url: SITE + "games/little-big-city.html",
-    desc: "Simulation game by Gameloft S.A.",
+    desc: "Build and manage a bustling little city",
     genre: "Simulation",
     res: "240×320",
     aspect: "3 / 4",
@@ -313,7 +313,7 @@ const GAMES = [
   {
     name: "Nowhere",
     url: SITE + "games/nowhere.html",
-    desc: "Action game by In-Fusio",
+    desc: "A moody mid-2000s sci-fi action title",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -328,7 +328,7 @@ const GAMES = [
   {
     name: "Zombie Infection 2",
     url: SITE + "games/zombie-infection-2.html",
-    desc: "Action game by Gameloft S.A.",
+    desc: "Fight through hordes of zombies in Gameloft's mobile action",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -343,7 +343,7 @@ const GAMES = [
   {
     name: "After Burner II",
     url: SITE + "games/after-burner-ii.html",
-    desc: "Action game by SEGA Enterprises Ltd.",
+    desc: "High-speed jet combat with the afterburner kicked in",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -358,7 +358,7 @@ const GAMES = [
   {
     name: "Johnny Crash Stuntman Does Texas",
     url: SITE + "games/johnny-crash-stuntman-does-texas.html",
-    desc: "Action game by Digital Chocolate, Inc.",
+    desc: "Stunt driving, big crashes and a lot of Texas",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -373,7 +373,7 @@ const GAMES = [
   {
     name: "Mega Man 3",
     url: SITE + "games/mega-man-3.html",
-    desc: "Action game by Nintendo Co., Ltd.",
+    desc: "Capcom's blue bomber classic adapted for phones",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -388,7 +388,7 @@ const GAMES = [
   {
     name: "Might and Magic II",
     url: SITE + "games/might-and-magic-ii.html",
-    desc: "Role-Playing (RPG) game by Gameloft S.A.",
+    desc: "Fantasy RPG with party building and turn-based fights",
     genre: "RPG",
     res: "240×320",
     aspect: "3 / 4",
@@ -403,7 +403,7 @@ const GAMES = [
   {
     name: "Spider-Man: Ultimate Power",
     url: SITE + "games/spider-man-ultimate-power.html",
-    desc: "Action game by Gameloft S.E.",
+    desc: "Web-swinging action with Spider-Man and his rogues' gallery",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -418,7 +418,7 @@ const GAMES = [
   {
     name: "Uno",
     url: SITE + "games/uno.html",
-    desc: "Strategy game by Gameloft S.A.",
+    desc: "The card game you know, with quick matches and house rules",
     genre: "Strategy",
     res: "240×320",
     aspect: "3 / 4",
@@ -433,7 +433,7 @@ const GAMES = [
   {
     name: "After Dark: Under the Moon Light",
     url: SITE + "games/after-dark-under-the-moon-light.html",
-    desc: "Role-Playing (RPG) J2ME game",
+    desc: "Moody RPG set under the moonlit night",
     genre: "RPG",
     res: "240×320",
     aspect: "3 / 4",
@@ -447,7 +447,7 @@ const GAMES = [
   {
     name: "American Popstar: Road to Celebrity",
     url: SITE + "games/american-popstar-road-to-celebrity.html",
-    desc: "Action game by Gameloft S.A.",
+    desc: "Chase fame and perform your way to celebrity status",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -462,7 +462,7 @@ const GAMES = [
   {
     name: "Arch Angel",
     url: SITE + "games/arch-angel.html",
-    desc: "Action game by Wait4u Co., Ltd.",
+    desc: "Fantasy action with angelic heroes and dark forces",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -477,7 +477,7 @@ const GAMES = [
   {
     name: "Asphalt 4: Elite Racing",
     url: SITE + "games/asphalt-4-elite-racing.html",
-    desc: "Racing game by Gameloft S.A.",
+    desc: "Arcade street racing with fast cars and tight tracks",
     genre: "Racing",
     res: "240×320",
     aspect: "3 / 4",
@@ -492,7 +492,7 @@ const GAMES = [
   {
     name: "Beowulf: The Mobile Game",
     url: SITE + "games/beowulf-the-mobile-game.html",
-    desc: "Action game by Gameloft S.A.",
+    desc: "Action retelling of the Beowulf legend",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -507,7 +507,7 @@ const GAMES = [
   {
     name: "Big Kahuna Reef",
     url: SITE + "games/big-kahuna-reef.html",
-    desc: "Puzzle game by Reflexive Entertainment Inc.",
+    desc: "Match-3 puzzling down on a tropical reef",
     genre: "Puzzle",
     res: "240×320",
     aspect: "3 / 4",
@@ -522,7 +522,7 @@ const GAMES = [
   {
     name: "Bobby Bearing",
     url: SITE + "games/bobby-bearing.html",
-    desc: "Action game by The Edge",
+    desc: "Isometric puzzle adventure starring a brave little ball",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -536,7 +536,7 @@ const GAMES = [
   {
     name: "God of War: Betrayal",
     url: SITE + "games/god-of-war-betrayal.html",
-    desc: "Action game by Sony Pictures Mobile",
+    desc: "Kratos fights through Sparta in this mobile side story",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -551,7 +551,7 @@ const GAMES = [
   {
     name: "BurgerTime",
     url: SITE + "games/burgertime.html",
-    desc: "Action game by Mattel Electronics",
+    desc: "Chef Peter Pepper builds giant burgers while dodging food foes",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -566,7 +566,7 @@ const GAMES = [
   {
     name: "Burnout",
     url: SITE + "games/burnout.html",
-    desc: "Racing game by Electronic Arts, Inc.",
+    desc: "Arcade street racing with crashes and boost",
     genre: "Racing",
     res: "240×320",
     aspect: "3 / 4",
@@ -581,7 +581,7 @@ const GAMES = [
   {
     name: "Dakar Rally 2010",
     url: SITE + "games/dakar-rally-2010.html",
-    desc: "Racing game by Electronic Arts, Inc.",
+    desc: "Off-road rally stages across desert terrain",
     genre: "Racing",
     res: "240×320",
     aspect: "3 / 4",
@@ -596,7 +596,7 @@ const GAMES = [
   {
     name: "Diamond Twister",
     url: SITE + "games/diamond-twister.html",
-    desc: "Puzzle game by Gameloft S.A.",
+    desc: "Puzzle game built around matching diamonds",
     genre: "Puzzle",
     res: "240×320",
     aspect: "3 / 4",
@@ -611,7 +611,7 @@ const GAMES = [
   {
     name: "Dragon Eyes Episode 1: The Fellowship",
     url: SITE + "games/dragon-eyes-episode-1-the-fellowship.html",
-    desc: "Action game by Sejoong Namo, Inc.",
+    desc: "Retro fantasy action with dragons, dungeons and menu battles",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -626,7 +626,7 @@ const GAMES = [
   {
     name: "Driver: San Francisco",
     url: SITE + "games/driver-san-francisco.html",
-    desc: "Racing game by Gameloft S.A.",
+    desc: "High-speed driving and chases in the Driver universe",
     genre: "Racing",
     res: "240×320",
     aspect: "3 / 4",
@@ -641,7 +641,7 @@ const GAMES = [
   {
     name: "Ferrari GT: Evolution",
     url: SITE + "games/ferrari-gt-evolution.html",
-    desc: "Racing game by Gameloft S.A.",
+    desc: "Ferrari racing across tracks with licensed cars",
     genre: "Racing",
     res: "240×320",
     aspect: "3 / 4",
@@ -656,7 +656,7 @@ const GAMES = [
   {
     name: "FIFA 09",
     url: SITE + "games/fifa-09.html",
-    desc: "Sports game by Electronic Arts, Inc.",
+    desc: "Mobile football with FIFA teams and quick matches",
     genre: "Sports",
     res: "240×320",
     aspect: "3 / 4",
@@ -671,7 +671,7 @@ const GAMES = [
   {
     name: "Harry Potter and the Half-Blood Prince",
     url: SITE + "games/harry-potter-and-the-half-blood-prince.html",
-    desc: "Action game by Electronic Arts, Inc.",
+    desc: "Play through the Half-Blood Prince story with spells and duels",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -686,7 +686,7 @@ const GAMES = [
   {
     name: "Hexic",
     url: SITE + "games/hexic.html",
-    desc: "Puzzle game by Microsoft Corporation",
+    desc: "Rotate hexagons to match clusters and clear the board",
     genre: "Puzzle",
     res: "240×320",
     aspect: "3 / 4",
@@ -701,7 +701,7 @@ const GAMES = [
   {
     name: "LEGO Star Wars II",
     url: SITE + "games/lego-star-wars-ii.html",
-    desc: "Action game by Tt Games Publishing Ltd.",
+    desc: "LEGO Star Wars levels with smash-and-build charm",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -716,7 +716,7 @@ const GAMES = [
   {
     name: "Lost: The Game",
     url: SITE + "games/lost-the-game.html",
-    desc: "Action game by Gameloft S.A.",
+    desc: "Puzzle-filled adventure tied to the TV series Lost",
     genre: "Action",
     res: "240×320",
     aspect: "3 / 4",
@@ -731,7 +731,7 @@ const GAMES = [
   {
     name: "N.O.V.A.: Near Orbit Vanguard Alliance",
     url: SITE + "games/n-o-v-a-near-orbit-vanguard-alliance.html",
-    desc: "Action game by Gameloft S.A.",
+    desc: "Sci-fi first-person shooter with zero-g firefights",
     genre: "Action",
     res: "320×240",
     aspect: "4 / 3",

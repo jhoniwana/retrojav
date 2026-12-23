@@ -61,7 +61,7 @@ GAMES.forEach((g, i) => {
   }
 });
 
-for (const f of ['index.html', 'star.html', '404.html', 'LEGAL.md', 'LICENSE', 'site.webmanifest', 'sitemap.xml', 'robots.txt', 'assets/og-image.png', 'docs/screenshots/hero.png']) {
+for (const f of ['index.html', 'star.html', '404.html', 'LEGAL.md', 'LICENSE', 'DEVLOG.md', 'site.webmanifest', 'sitemap.xml', 'robots.txt', 'assets/og-image.png', 'docs/screenshots/hero.png']) {
   if (!fs.existsSync(path.join(root, f))) errors.push(`missing root file ${f}`);
 }
 
