@@ -33,7 +33,7 @@ if [ -z "${GAME_SRC:-}" ] || [ -z "${OUT_HTML:-}" ]; then
 fi
 
 cd "$HERE"
-rm -rf build/gameclasses build/shim-classes build/game-src target teavm-out build/generated
+rm -rf build/gameclasses build/shim-classes build/game-src build/patcher-classes target teavm-out build/generated
 mkdir -p build/gameclasses build/shim-classes target/classes libs build/generated/collider/web
 
 # dependencies
@@ -63,7 +63,10 @@ java -jar "$ECJ" -encoding UTF-8 -source 11 -target 11 -nowarn -cp "$ASM" \
   -d build/patcher-classes \
   patcher/src/collider/patch/PatchGame.java patcher/src/collider/patch/FixHands.java
 # FixHands is harmless for non-Collider games (only acts on matching patterns)
-java -cp build/patcher-classes:"$ASM" collider.patch.FixHands "$HERE/build/game-src" || true
+# FixHands only applies to Collider 4D; skip it for other games
+if [ -f "$HERE/build/game-src/interface/h_title.png" ]; then
+  java -cp build/patcher-classes:"$ASM" collider.patch.FixHands "$HERE/build/game-src" || true
+fi
 java -cp build/patcher-classes:"$ASM" collider.patch.PatchGame "$HERE/build/game-src" "$HERE/build/gameclasses"
 
 echo "[build] 2/5 generating config..."

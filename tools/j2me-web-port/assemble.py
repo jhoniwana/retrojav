@@ -7,6 +7,8 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+FONT = os.path.join(ROOT, "assets", "fonts", "pixelify-sans.woff2")
 GAME_DIR = os.environ.get("GAME_SRC")
 OVERRIDE_DIR = os.environ.get("OVERRIDE_DIR", os.path.join(HERE, "extra"))
 OUT = os.environ.get("OUT_HTML")
@@ -97,6 +99,15 @@ def main():
     with open(os.path.join(HERE, "shell.template.html"), encoding="utf-8") as f:
         html = f.read()
 
+    font_css = ""
+    if os.path.isfile(FONT):
+        with open(FONT, "rb") as f:
+            b64 = base64.b64encode(f.read()).decode("ascii")
+        font_css = ('@font-face{font-family:"Pixelify Sans";font-style:normal;'
+                    'font-weight:400 700;font-display:swap;'
+                    f'src:url("data:font/woff2;base64,{b64}") format("woff2");}}')
+
+    html = html.replace("/*__FONT__*/", font_css)
     html = html.replace("{{GAME_TITLE}}", GAME_TITLE)
     html = html.replace("{{GAME_NAME}}", GAME_NAME)
     html = html.replace("{{SCREEN_W}}", str(SCREEN_W))

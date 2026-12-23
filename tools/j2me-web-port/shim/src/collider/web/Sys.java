@@ -37,6 +37,15 @@ public final class Sys {
         }
     }
 
+    /** Thread.yield() parcheado: cede de verdad al planificador de TeaVM. */
+    public static void yield() {
+        try {
+            Thread.sleep(8);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     /** System.exit(int) parcheado: cierre controlado en el navegador. */
     public static void exit(int code) {
         Canvas2D.log("System.exit(" + code + ") -> cierre controlado");

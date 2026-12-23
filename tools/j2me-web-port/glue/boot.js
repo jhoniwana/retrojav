@@ -29,6 +29,7 @@
     function prep(id, cx, cy, cw, ch) {
         var ctx = ctxOf(id);
         if (!ctx) return null;
+        var c = surfaces[id]; if (c) c.__c4dVer = (c.__c4dVer|0) + 1;
         ctx.save();
         if (cw > 0 && ch > 0) {
             ctx.beginPath();
@@ -41,10 +42,12 @@
     var C4DJ = window.C4DJ = {
 
         // ---- superficies ----
+        _touch: function (id) { var c = surfaces[id]; if (c) c.__c4dVer = (c.__c4dVer|0) + 1; },
         createSurface: function (w, h) {
             var c = document.createElement('canvas');
             c.width = w;
             c.height = h;
+            c.__c4dVer = 0;
             var id = nextSurf++;
             surfaces[id] = c;
             return id;
@@ -69,6 +72,7 @@
                 d[i * 4 + 3] = (p >>> 24) & 255;
             }
             ctx.putImageData(img, 0, 0);
+            c.__c4dVer = 1;
             var id = nextSurf++;
             surfaces[id] = c;
             return id;
@@ -112,6 +116,7 @@
             ctx.fillStyle = colorCss(rgb);
             ctx.fillRect(x, y, w, h);
             ctx.restore();
+            this._touch(id);
         },
 
         drawRect: function (id, cx, cy, cw, ch, rgb, dotted, x, y, w, h) {
@@ -237,6 +242,7 @@
             ctx.closePath();
             ctx.fill();
             ctx.restore();
+            this._touch(id);
         },
 
         drawString: function (id, cx, cy, cw, ch, rgb, fontCss, s, x, y, baseline) {
@@ -257,6 +263,27 @@
             if (!ctx) return;
             ctx.drawImage(src, dx, dy);
             ctx.restore();
+        },
+
+        /** drawRegion sin asignar un canvas nuevo por sprite (ruta crítica J2ME). */
+        drawRegion: function (id, cx, cy, cw, ch, srcId, sx, sy, sw, sh, transform, dx, dy) {
+            var src = surfaces[srcId];
+            if (!src || sw <= 0 || sh <= 0) return;
+            var ctx = prep(id, cx, cy, cw, ch);
+            if (!ctx) return;
+            var rot = transform & 3;
+            var mir = (transform & 4) !== 0;
+            var nw = (rot === 1 || rot === 3) ? sh : sw;
+            var nh = (rot === 1 || rot === 3) ? sw : sh;
+            ctx.save();
+            ctx.translate(dx + nw / 2, dy + nh / 2);
+            if (mir) ctx.scale(-1, 1);
+            ctx.rotate(rot * Math.PI / 2);
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(src, sx, sy, sw, sh, -sw / 2, -sh / 2, sw, sh);
+            ctx.restore();
+            ctx.restore();
+            this._touch(id);
         },
 
         /** Blit de un int[] ARGB (ruta crítica del motor 3D). */
@@ -362,41 +389,63 @@
             return parseFloat(css) * 0.3;
         },
 
-        // ---- RMS (localStorage) ----
+        // ---- RMS (localStorage, namespaced per game) ----
 
+        _rmsPrefix: function () {
+            var g = (window.GAME_NAME || 'game').replace(/[^a-z0-9._-]+/gi, '_');
+            return 'c4d.rms.' + g + '.';
+        },
         rmsSave: function (name, b64) {
+            var p = this._rmsPrefix();
+            rmsMem[p + name] = b64;
             try {
-                localStorage.setItem('c4d.rms.' + name, b64);
+                localStorage.setItem(p + name, b64);
             } catch (e) {
-                rmsMem[name] = b64;
+                /* cuota / modo privado: queda en memoria */
             }
         },
 
         rmsLoad: function (name) {
+            var p = this._rmsPrefix();
             try {
-                var v = localStorage.getItem('c4d.rms.' + name);
+                var v = localStorage.getItem(p + name);
+                if (v !== null) return v;
+                // legacy (pre-namespace) key
+                v = localStorage.getItem('c4d.rms.' + name);
                 if (v !== null) return v;
             } catch (e) { /* sin localStorage */ }
-            return Object.prototype.hasOwnProperty.call(rmsMem, name) ? rmsMem[name] : null;
+            return Object.prototype.hasOwnProperty.call(rmsMem, p + name)
+                ? rmsMem[p + name]
+                : (Object.prototype.hasOwnProperty.call(rmsMem, name) ? rmsMem[name] : null);
         },
 
         rmsDelete: function (name) {
+            var p = this._rmsPrefix();
             try {
+                localStorage.removeItem(p + name);
                 localStorage.removeItem('c4d.rms.' + name);
             } catch (e) { /* ignorar */ }
+            delete rmsMem[p + name];
             delete rmsMem[name];
         },
 
         rmsList: function () {
             var names = [];
+            var p = this._rmsPrefix();
             try {
                 for (var i = 0; i < localStorage.length; i++) {
                     var k = localStorage.key(i);
-                    if (k && k.indexOf('c4d.rms.') === 0) names.push(k.substring(8));
+                    if (k && k.indexOf(p) === 0) names.push(k.substring(p.length));
+                    else if (k && k.indexOf('c4d.rms.') === 0) {
+                        var n = k.substring(8);
+                        if (n.indexOf('.') < 0 && names.indexOf(n) < 0) names.push(n);
+                    }
                 }
             } catch (e) { /* ignorar */ }
             for (var mk in rmsMem) {
-                if (names.indexOf(mk) < 0) names.push(mk);
+                var n2 = mk.indexOf(p) === 0 ? mk.substring(p.length)
+                    : (mk.indexOf('c4d.rms.') === 0 ? mk.substring(8) : null);
+                if (n2 && names.indexOf(n2) < 0) names.push(n2);
             }
             return names.join(';');
         },
@@ -595,6 +644,16 @@
         $('start-overlay').addEventListener('click', function () {
             if (!started) startGame();
         });
+        // Embedded in the catalog player: parent page already showed the cover
+        // and granted the tap gesture, so skip our internal boot overlay.
+        if (new URLSearchParams(location.search).get('booted') === '1') {
+            startGame();
+            var unlock = function () {
+                try { if (typeof C4DSynth !== 'undefined') C4DSynth.init(); } catch (e) {}
+            };
+            window.addEventListener('pointerdown', unlock, { passive: true });
+            window.addEventListener('keydown', unlock, { passive: true });
+        }
         $('exit-overlay').addEventListener('click', function () {
             location.reload();
         });
@@ -680,28 +739,42 @@
         var vw = holder.clientWidth || window.innerWidth;
         var vh = holder.clientHeight || window.innerHeight;
         if (!vw || !vh) { vw = window.innerWidth; vh = window.innerHeight; }
-        // escala entera (nítida) cuando hay espacio de sobra; fraccional
-        // en pantallas pequeñas (móvil) para no desperdiciar espacio
+        // Integer scale when there is room (crisp). Fractional on small screens
+        // to avoid wasting space.
         var s = Math.min(vw / W, vh / H);
         if (s >= 2) s = Math.floor(s);
         if (!isFinite(s) || s <= 0) s = 1;
         s = Math.round(s * 100) / 100;
         displayCanvas.style.width = (W * s) + 'px';
         displayCanvas.style.height = (H * s) + 'px';
+        displayCanvas._cssScale = s;
+    }
+
+    function activeGameSurface() {
+        if (bridge.canvasId && surfaces[bridge.canvasId]) return surfaces[bridge.canvasId];
+        if (screenSurfId !== null && surfaces[screenSurfId]) return surfaces[screenSurfId];
+        return null;
     }
 
     var lastPresent = 0;
-    var lastW = 0, lastH = 0, resizeT = 0;
     function loop(ts) {
         try {
             if (!window.__c4dExited) {
-                // throttle presentation to ~30fps on mobile to save battery/CPU
-                var minDt = (navigator.maxTouchPoints > 0) ? 33 : 16;
+                // Mobile/touch: cap to ~30 FPS (CPU/battery). Desktop: render on rAF
+                // but avoid an extra full-canvas blit when the game surface didn't change.
+                var touch = (navigator.maxTouchPoints > 0);
+                // J2ME games target ~20-30 FPS; capping reduces CPU/GPU load (notably fullscreen).
+                var minDt = touch ? 33 : 33;
                 if (!ts || (ts - lastPresent) >= minDt) {
                     if (bridge.tick) bridge.tick();
-                    var scr = surfaces[screenSurfId];
+                    var scr = activeGameSurface();
                     if (scr && displayCtx) {
-                        displayCtx.drawImage(scr, 0, 0);
+                        var v = (typeof scr.__c4dVer === 'number') ? scr.__c4dVer : -1;
+                        if (v !== lastPresentVer || scr !== lastPresentScr) {
+                            displayCtx.drawImage(scr, 0, 0);
+                            lastPresentVer = v;
+                            lastPresentScr = scr;
+                        }
                     }
                     lastPresent = ts || 0;
                 }
@@ -711,6 +784,9 @@
         }
         requestAnimationFrame(loop);
     }
+
+    var lastPresentVer = -2;
+    var lastPresentScr = null;
 
     function startGame() {
         if (started) return;

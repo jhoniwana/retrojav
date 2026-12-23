@@ -275,6 +275,18 @@ public final class PatchGame {
                                     "(I)V", false);
                             return;
                         }
+                        // J2ME busy-waits ("while (...) Thread.yield();") deadlock under
+                        // TeaVM's virtual clock: turn yield into a 1ms sleep so the
+                        // scheduler advances time and other threads can run.
+                        if (opcode == Opcodes.INVOKESTATIC
+                                && owner2.equals("java/lang/Thread")
+                                && mname.equals("yield")
+                                && descriptor2.equals("()V")) {
+                            patchedCalls++;
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, "collider/web/Sys", "yield",
+                                    "()V", false);
+                            return;
+                        }
                         super.visitMethodInsn(opcode, owner2, mname, descriptor2, isInterface);
                     }
                 };
