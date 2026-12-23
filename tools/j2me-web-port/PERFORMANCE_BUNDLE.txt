@@ -1,8 +1,8 @@
 RETROJAV — BUNDLE DE RENDIMIENTO PARA REVISION CON EXPERTO (v4)
 ==============================================================
 
-Repo: https://github.com/jhoniwana/retrojav
-Commit: 041b3a6
+Repo: https://github.com/jhoniwana/retrojav (rama main)
+Codigo: commit 041b3a6 (49 juegos reconstruidos)
 Puente C4DJ: tools/j2me-web-port/glue/boot.js
 Shim MIDP: tools/j2me-web-port/shim/src/
 Docs: tools/j2me-web-port/PERFORMANCE.md
@@ -40,14 +40,16 @@ MEDICIONES
 ----------
 - Collider 4D headless 30s (intervalos 10s): depth final 0/max 1, surfaceMisses 0, rgb 320x212,
   primitivas 72->567->1762/s (~0.008-0.009 ms/primitiva), tick+blit p95 0.1-0.3ms, rAF p95 16.8ms;
-  picos de canvas/heap = cargas de escena (surfaceFromPixels), no bucle de render.
+  picos de canvas/heap = cargas de escena (surfaceFromPixels), no bucle de render. Comparar
+  intervalos de la misma escena.
 - UNO headless 10s: depth max2/final0; 0 canvas nuevos; surfaceMisses 0; heap +1036KB;
   tick+blit p95 0.1ms; 1862 primitivas (186/s), 3.2ms totales; rAF p95 16.7ms.
 - Might and Magic II headless 10s: depth max1/final0; surfaceMisses 0; tick+blit p95 0.1ms;
   2782 primitivas (277/s), 42.1ms totales; rAF p95 16.8ms; 2 canvas/heap +5989KB por carga de escena.
 - God of War: Betrayal: gameplay con Kratos/enemigos visibles (320 colores, 18565 px no negros), 0 fallos.
 - Test drawRGB aislado: 2 canvas de buffer, 240x200 final, pixel [255,0,0,255], clip enorme seguro.
-- Pendiente: prueba Android/ventana real de 15 min con --headed --seconds 900 --interval 60.
+- Pendiente: prueba manual de 15 min en Android con HTML directo + snippet de consola (ver
+  PERFORMANCE.md). El probe --headed del PC es solo una referencia y no sustituye a Android.
 
 CONTENIDO COMPLETO DE ARCHIVOS
 ==============================
@@ -1999,9 +2001,10 @@ import collider.web.Canvas2D;
 
 /**
  * Graphics MIDP sobre superficies canvas 2D (puente C4DJ). El clip se
- * gestiona en el espacio de coordenadas TRASLADADO (semántica MIDP), la
- * traslación se aplica al dibujar. Operaciones stateless: cada llamada
- * lleva clip/color/fuente.
+ * guarda en coordenadas de dispositivo: translate() no lo mueve; setClip y
+ * clipRect reciben coordenadas relativas al origen actual y getClip* las
+ * devuelven relativas a ese mismo origen. Operaciones stateless: cada
+ * llamada lleva clip/color/fuente al puente Canvas2D.
  */
 public class Graphics {
 
@@ -2525,8 +2528,9 @@ import javax.microedition.lcdui.game.GameCanvas;
 import javax.microedition.midlet.MIDlet;
 
 /**
- * Display MIDP: pantalla única de 320x240 (el "teléfono"). El buffer es una
- * superficie canvas que el glue JS presenta a 60 Hz en la página.
+ * Display MIDP: pantalla única del tamaño configurado (Cfg; normalmente
+ * 240x320 o 320x240). El buffer es una superficie canvas que el glue JS
+ * presenta en la página.
  */
 public final class Display {
 

@@ -4,9 +4,10 @@ import collider.web.Canvas2D;
 
 /**
  * Graphics MIDP sobre superficies canvas 2D (puente C4DJ). El clip se
- * gestiona en el espacio de coordenadas TRASLADADO (semántica MIDP), la
- * traslación se aplica al dibujar. Operaciones stateless: cada llamada
- * lleva clip/color/fuente.
+ * guarda en coordenadas de dispositivo: translate() no lo mueve; setClip y
+ * clipRect reciben coordenadas relativas al origen actual y getClip* las
+ * devuelven relativas a ese mismo origen. Operaciones stateless: cada
+ * llamada lleva clip/color/fuente al puente Canvas2D.
  */
 public class Graphics {
 

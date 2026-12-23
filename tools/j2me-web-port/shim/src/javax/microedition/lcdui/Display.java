@@ -6,8 +6,9 @@ import javax.microedition.lcdui.game.GameCanvas;
 import javax.microedition.midlet.MIDlet;
 
 /**
- * Display MIDP: pantalla única de 320x240 (el "teléfono"). El buffer es una
- * superficie canvas que el glue JS presenta a 60 Hz en la página.
+ * Display MIDP: pantalla única del tamaño configurado (Cfg; normalmente
+ * 240x320 o 320x240). El buffer es una superficie canvas que el glue JS
+ * presenta en la página.
  */
 public final class Display {
 
