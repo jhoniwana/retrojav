@@ -125,8 +125,8 @@ public class TiledLayer extends Layer {
         if (!visible) return;
         int tilesPerRow = Math.max(1, image.getWidth() / tileWidth);
         // only draw cells intersecting the visible clip window (fast path)
-        int clipX = g.getClipX() - g.getTranslateX();
-        int clipY = g.getClipY() - g.getTranslateY();
+        int clipX = g.getClipX();
+        int clipY = g.getClipY();
         int clipW = g.getClipWidth();
         int clipH = g.getClipHeight();
         int c0 = Math.max(0, (clipX - x) / tileWidth - 1);

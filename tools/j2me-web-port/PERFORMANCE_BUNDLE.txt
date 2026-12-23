@@ -1,4 +1,4 @@
-RETROJAV — BUNDLE DE RENDIMIENTO PARA REVISION CON EXPERTO (v2)
+RETROJAV — BUNDLE DE RENDIMIENTO PARA REVISION CON EXPERTO (v3)
 ==============================================================
 
 Repo: https://github.com/jhoniwana/retrojav
@@ -7,26 +7,31 @@ Shim MIDP: tools/j2me-web-port/shim/src/
 Docs: tools/j2me-web-port/PERFORMANCE.md
 Probe: tools/j2me-web-port/perf_probe.py
 
-CAMBIOS DE LA REVISION v2
+CAMBIOS DE LA REVISION v3
 -------------------------
-- Transformaciones MIDP 4 y 7 corregidas en boot.js e Image.java (espejo primero, luego rotacion);
-  verificadas las 8 con patron 3x3 asimetrico.
-- drawRGB con buffers crecientes (ImageData tamano maximo, stride = ancho del buffer):
-  putImageData(img, dx, dy, 0, 0, dw, dh) sin alfa; temporal + drawImage con alfa.
-- canvasRef leido en Image.surf() y verificado con GC forzado (sprites siguen vivos); barrido de
-  WeakRef muertas tambien en surfaceFromPixels y surfaceFromRegion.
-- perf_probe: --enable-precise-memory-info, modo --headed (ventana real/GPU), primitivas por
-  segundo y tiempo de primitivas via C4DJ.perfStats(); pendiente prueba Android 15 min.
+- drawRGB: buffers crecen por dimension separada (max actual, sin duplicar) y clip recortado
+  a surf.width/height; bufferInfo() expone rgb/tmp; test alturas 20..200 -> 240x200, 3 canvas.
+- GC: getSurf() cuenta window.__surfMisses; GC forzado + seguir jugando da 0 en Spider-Man,
+  Wonder Zoo, UNO y God of War. La pantalla se mantiene fuerte en JS; sprites via JSObject.
+- perf_probe: --interval con reinicio de contadores y reporte por intervalo (heap/delta,
+  canvas nuevos, surface misses, primitivas/s + ms, p95 tick+blit, rAF, long tasks, buffers).
+- Clip MIDP corregido: guardado en pixeles de dispositivo; translate() no mueve el clip,
+  setClip/clipRect usan coordenadas actuales y getClip* las devuelve relativas al origen actual.
+  Arregla Kratos/enemigos de God of War que desaparecian al trasladar la camara.
+- Transformaciones MIDP 4 y 7 corregidas en boot.js e Image.java; las 8 verificadas con patron 3x3.
 
 MEDICIONES
 ----------
-- UNO headless 10 s: depth max 2/final 0; canvases 14->14; heap 8697->9715 KB; tick+blit p95 0.1 ms;
-  primitivas 1862 (186/s), 4.4 ms totales.
-- UNO headed 8 s: depth/canvases iguales; 1862 primitivas (186/s), 4.7 ms; rAF p95 16.7 ms.
-- Might and Magic II headless 10 s: depth max1/final0; canvases 5->7; heap delta 0;
-  tick+blit p95 0.1 ms; rAF p95 16.8 ms.
-- GC forzado 3x: Spider-Man 19 colores/8657 px y Wonder Zoo 40/14460 identicos antes/despues.
-- drawRGB 14 llamadas de tamanos variables: solo 2 canvas de buffer; pixel/clip correctos.
+- Collider 4D headless 30s (intervalos 10s): depth final 0/max 1, surfaceMisses 0, rgb 320x212,
+  primitivas 72->567->1762/s (~0.008-0.009 ms/primitiva), tick+blit p95 0.1-0.3ms, rAF p95 16.8ms;
+  picos de canvas/heap = cargas de escena (surfaceFromPixels), no bucle de render.
+- UNO headless 10s: depth max2/final0; 0 canvas nuevos; surfaceMisses 0; heap +1036KB;
+  tick+blit p95 0.1ms; 1862 primitivas (186/s), 3.2ms totales; rAF p95 16.7ms.
+- Might and Magic II headless 10s: depth max1/final0; surfaceMisses 0; tick+blit p95 0.1ms;
+  2782 primitivas (277/s), 42.1ms totales; rAF p95 16.8ms; 2 canvas/heap +5989KB por carga de escena.
+- God of War: Betrayal: gameplay con Kratos/enemigos visibles (320 colores, 18565 px no negros), 0 fallos.
+- Test drawRGB aislado: 2 canvas de buffer, 240x200 final, pixel [255,0,0,255], clip enorme seguro.
+- Pendiente: prueba Android/ventana real de 15 min con --headed --seconds 900 --interval 60.
 
 CONTENIDO COMPLETO DE ARCHIVOS
 ==============================
@@ -41,55 +46,66 @@ CONTENIDO COMPLETO DE ARCHIVOS
 - `glue/boot.js` expone primitivas “stateless” (`fillRect`, `drawRegion`, `drawRGB`, `drawString`, …) y un bucle `requestAnimationFrame` que presenta la superficie de pantalla en `#screen`.
 - El catálogo es un HTML estático con CSS (sin Three.js ni canvas de fondo). El juego va en un `<iframe>` y solo se carga tras el tap.
 
-## Qué se corrigió tras la revisión
+## Qué se corrigió tras las revisiones
 1. **`save()/restore()` y paths**: todas las primitivas balancean `save/restore`; `drawLine` usa `fillRect` para líneas de 1px (arregla fuentes bitmap como UNO) y las operaciones de path hacen `beginPath()`. `prep()` ya no aplica `clip()` cuando el rectángulo cubre todo el lienzo.
-2. **Ciclo de vida de superficies**: `glue/boot.js` guarda `WeakRef`s al canvas en lugar de referencias fuertes; cada `Image` de Java mantiene una referencia `JSObject` al canvas mientras vive (`Canvas2D.surfaceHandle`), de modo que los canvas pueden ser recolectados al morir la imagen Java. La superficie de pantalla se conserva fuerte en JS (`markScreen`). `Image.recreate()` descarta la superficie anterior con `width = height = 0` (`disposeSurface`).
-3. **`drawRegion` sin asignaciones**: `Graphics.drawRegion` llama directo a `C4DJ.drawRegion` (sin crear un `Image`/canvas por sprite); se corrigieron las 8 transformaciones MIDP, incluidas `MIRROR_ROT270` (4) y `MIRROR_ROT90` (7) verificadas con un patrón asimétrico (3×3 tipo “F”).
-   **`drawRGB`** usa buffers crecientes (`ImageData` del tamaño máximo visto, stride = ancho del buffer): sin alfa `putImageData(img, dx, dy, 0, 0, dw, dh)`; con alfa `tmpCtx.putImageData(...)` + `ctx.drawImage(tmp, 0, 0, dw, dh, dx, dy, dw, dh)`.
-4. **Riesgo `canvasRef`/WeakRef**: `Image.canvasRef` se lee en `Image.surf()` antes de devolver el id (`if (canvasRef == null) holdSurface()`) además del chequeo con GC forzado; el barrido de `WeakRef` muertas se hace en `createSurface`, `surfaceFromPixels` y `surfaceFromRegion`.
-5. **Bucle**: acumulador para mantener ~30 FPS sin caer a 20 por jitter (`lastPresent += minDt * floor(elapsed/minDt)`); pausa ticks cuando `document.hidden`; contexto del canvas visible con `{ alpha: false }`; instrumentación opcional `C4DJ.perfEnable(true)` / `C4DJ.perfStats()` para p50/p95/p99 de tick+dibujo.
-6. **Portal**: no hay Three.js; se pausan las animaciones CSS decorativas del hero mientras el player está abierto (`body.playing`).
-7. **Teclado**: el catálogo reenvía teclas (WASD/flechas/Enter/Z/X/números) al iframe si el foco está en la página padre, con fallback `postMessage` (file://).
+2. **Ciclo de vida de superficies**: `glue/boot.js` guarda `WeakRef`s al canvas en lugar de referencias fuertes; cada `Image` de Java mantiene una referencia `JSObject` al canvas mientras vive (`Canvas2D.surfaceHandle`), de modo que los canvas pueden ser recolectados al morir la imagen Java. La superficie de pantalla se conserva fuerte en JS (`markScreen`). `Image.recreate()` descarta la superficie anterior con `width = height = 0` (`disposeSurface`). `getSurf()` incrementa `window.__surfMisses` si una superficie viva desaparece; las pruebas de GC forzado comprueban que quede en 0.
+3. **`drawRegion` sin asignaciones**: `Graphics.drawRegion` llama directo a `C4DJ.drawRegion` (sin crear un `Image`/canvas por sprite); se corrigieron las 8 transformaciones MIDP, incluidas `MIRROR_ROT270` (4) y `MIRROR_ROT90` (7), verificadas con un patrón asimétrico (3×3 tipo “F”).
+4. **`drawRGB` con buffers contenidos**: sin alfa `putImageData(img, dx, dy, 0, 0, dw, dh)`; con alfa `putImageData` en temporal + `drawImage`. Cada buffer crece **por dimensión por separado** (`max(dw, ancho_actual)`, `max(dh, alto_actual)`, sin duplicar). El clip se recorta primero a `surf.width/height` y luego al rectángulo del blit, así `setClip` enormes/negativos no inflan los buffers ni dibujan fuera. `C4DJ.bufferInfo()` expone los tamaños resultantes. Prueba con alturas 20→30→50→100→200: ambos buffers terminan en 240×200, se crean solo 3 canvas y el píxel/clip son correctos.
+5. **Semántica de clip MIDP**: el clip se guarda en coordenadas de **dispositivo**; `translate()` no lo mueve. `setClip`/`clipRect` reciben coordenadas relativas al origen actual y se intersectan con el lienzo; `getClip*` las devuelve relativas a ese mismo origen. Antes el clip se desplazaba con la traslación y recortaba fuera de pantalla los sprites del mundo (God of War: Betrayal perdía a Kratos y enemigos al mover la cámara). `TiledLayer` usa `getClipX/Y` directamente.
+6. **Riesgo `canvasRef`/WeakRef**: `Image.canvasRef` se lee en `Image.surf()` antes de devolver el id (`if (canvasRef == null) holdSurface()`) además del chequeo con GC forzado; el barrido de `WeakRef` muertas se hace en `createSurface`, `surfaceFromPixels` y `surfaceFromRegion`.
+7. **Bucle**: acumulador para mantener ~30 FPS sin caer a 20 por jitter (`lastPresent += minDt * floor(elapsed/minDt)`); pausa ticks cuando `document.hidden`; contexto del canvas visible con `{ alpha: false }`; instrumentación opcional `C4DJ.perfEnable(true)` / `C4DJ.perfStats()` para p50/p95/p99 de tick+dibujo y primitivas por segundo.
+8. **Portal**: no hay Three.js; se pausan las animaciones CSS decorativas del hero mientras el player está abierto (`body.playing`).
+9. **Teclado**: el catálogo reenvía teclas (WASD/flechas/Enter/Z/X/números) al iframe si el foco está en la página padre, con fallback `postMessage` (file://).
 
 ## Diagnóstico
-Herramienta reproducible: `python3 tools/j2me-web-port/perf_probe.py games/<juego>.html --seconds 15`
+Herramienta reproducible:
 
-Mide:
-- profundidad de `save/restore` (debe quedar estable, idealmente 0 al final de cada frame),
-- canvas creados (no debe crecer durante la partida),
-- heap JS con `--enable-precise-memory-info`, cadencia rAF (p50/p95/p99), tareas largas,
-- primitivas C4DJ por segundo y tiempo dentro de primitivas (`C4DJ.perfStats()`), además del tick+blit del bucle rAF.
+```bash
+python3 tools/j2me-web-port/perf_probe.py games/collider-4d.html --seconds 30 --interval 10
+# prueba real de 15 min con ventana/GPU (primer plano):
+python3 tools/j2me-web-port/perf_probe.py games/collider-4d.html --headed --seconds 900 --interval 60
+```
 
-Para prueba real: `python3 tools/j2me-web-port/perf_probe.py games/uno.html --headed --seconds 900` (ventana real, GPU, 15 min). El modo headless usa `--disable-gpu` y no reproduce la ruta GPU de Chrome. Nota: si la ventana de Chrome queda oculta/detrás de otra en el escritorio, Chromium throttlea `requestAnimationFrame` (~1 s); la prueba larga debe hacerse con la ventana en primer plano o en un dispositivo Android real vía `chrome://inspect`.
+`--headed` usa ventana real sin `--disable-gpu`; `--enable-precise-memory-info` ya se activa siempre. **Cada intervalo reinicia contadores** (`C4DJ.perfEnable(true)` y `__surfMisses`, rAF/cola de frames) y reporta: heap (`heapKB`/`heapDeltaKB`), canvas creados en el intervalo, fallos de superficie, profundidad de `save/restore` (final/máx), frames rAF + percentiles, long tasks, primitivas/segundo + ms totales/medias, y p50/p95/p99/max de tick+dibujo. `perfTicks` conserva solo las últimas 3000 muestras, por eso el resumen por intervalo es necesario en una prueba de 15 min. `bufferInfo` reporta `rgbW/rgbH/tmpW/tmpH`.
 
-Muestras (Chrome, 10 s headless / 8-12 s headed; pendiente prueba Android de 15 min):
-- UNO (headless 10 s, memoria precisa): `depth` máx. 2 / final 0; `canvases` 14→14 (0 nuevos); heap 8697→9715 KB (+1 MB por buffers de arranque, no por frame); tick+blit p95 0.1 ms / p99 0.2 ms; primitivas 1862 (186/s), 4.4 ms en total (0.002 ms/primitiva); 0 long tasks.
-- UNO (headed 8 s, ventana real): mismo `depth`/canvas; 1862 primitivas (186/s), 4.7 ms total; rAF p95 16.7 ms (un pico de 1 s durante arranque).
-- Might and Magic II (headless 10 s): `depth` máx. 1 / final 0; `canvases` 5→7 (solo carga de menú); heap delta 0 KB; tick+blit p95 0.1 ms, p99 0.2 ms; rAF p95 16.8 ms.
-- Test JS aislado `drawRGB` con 14 llamadas de tamaños variables: solo 2 canvas de buffer (no se recrean por tamaño), píxel y clip correctos.
-- Test GC forzado (3× `HeapProfiler.collectGarbage`): Spider-Man (19 colores / 8657 px no negros) y Wonder Zoo (40 / 14460) idénticos antes/después, sin errores: los canvas siguen vivos con las referencias Java.
-- Transformaciones 4 y 7 corregidas y verificadas con patrón 3×3 asimétrico: las 8 coinciden con las fórmulas MIDP.
+Nota: si la ventana de Chrome queda oculta/detrás de otra en el escritorio, Chromium throttlea `requestAnimationFrame` (~1 s); la prueba larga debe hacerse con la ventana en primer plano o en un dispositivo Android real vía `chrome://inspect`.
+
+## Muestras (Chrome; pendiente prueba Android de 15 min)
+- **Collider 4D** (headless 30 s, intervalos de 10 s, memoria precisa): `depth` final 0 / máx 1; `surfaceMisses` 0; `rgb` 320×212 al entrar en escena; primitivas 72→567→1762/s con 0,018→0,008→0,009 ms de media por primitiva; tick+blit p95 0,1→0,2→0,3 ms; rAF p95 16,7–16,8 ms. Picos de canvas (487 en arranque, 353 al cargar otra escena, 2 en intervalo estable) y de heap coinciden con cargas únicas de superficies (`surfaceFromPixels`), no con el bucle de render; 0 fallos de superficie. Prueba headed corta 10 s: intervalo de 5 s con 456 frames rAF (p95 16,7 ms), tick+blit p95 0,1 ms, 0 fallos.
+- **UNO** (headless 10 s, memoria precisa): `depth` máx 2 / final 0; `canvases` 0 nuevos en intervalo; `surfaceMisses` 0; heap +1036 KB (arranque); 1862 primitivas (186/s), 3,2 ms totales (0,002 ms/primitiva); tick+blit p95 0,1 ms / p99 0,2 ms; rAF p95 16,7 ms; 0 long tasks durante la partida.
+- **UNO** (headed 8 s anterior, ventana real): mismo `depth`/canvas; 1862 primitivas (186/s), 4,7 ms totales; rAF p95 16,7 ms (pico de arranque).
+- **Might and Magic II** (headless 10 s): `depth` máx 1 / final 0; `surfaceMisses` 0; 2782 primitivas (277/s), 42,1 ms totales (0,015 ms/primitiva); tick+blit p95 0,1 ms; rAF p95 16,8 ms; heap +5989 KB y 2 canvas nuevos por carga de escena.
+- **Test JS aislado `drawRGB`**: 14 llamadas de tamaños variables; solo 2 canvas de buffer (no se recrean por tamaño); tamaño final 240×200 para `rgb` y `tmp`; clip enorme recortado sin crecimiento; píxel `[255,0,0,255]` correcto.
+- **GC forzado** (4× `HeapProfiler.collectGarbage` + seguir jugando): Spider-Man (19 colores / 8657 px no negros), Wonder Zoo (195 / 14415) y UNO (84 / 19045) con `__surfMisses = 0` y sin errores; God of War (265 colores / 18270 px no negros) también con 0 fallos.
+- **God of War: Betrayal**: tras corregir el clip MIDP se ven Kratos y enemigos en gameplay (240×320, 320 colores, 18565 px no negros, 0 fallos), con la cámara/traslación activa.
+- **Transformaciones 4 y 7** corregidas y verificadas con patrón 3×3 asimétrico: las 8 coinciden con las fórmulas MIDP.
 
 ## Otros puntos a revisar si aparece lag
 - `Graphics.drawString` usa `ctx.fillText` (fuente del navegador); un atlas bitmap o cache de strings daría píxeles más nítidos y evitaría coste de texto.
-- `Image.createImage(source, …)` sigue creando un canvas temporal (ahora recolectable); si un juego lo usa cada frame, considerar un pool pequeño.
-- `Graphics.drawString` usa `ctx.fillText`; un atlas bitmap/cache de strings es la mejora pendiente para texto.
+- `Image.createImage(w,h)` crea un canvas por superficie; Collider 4D crea ~500 al arrancar/cambiar de escena. Si el perfil de 15 min en Android muestra pausas repetidas, considerar pool/atlas, pero no se observó crecimiento continuo en los intervalos estables.
 - `Surface` de Java: si se añaden APIs que crean `int surf` fuera de `Image`, recordar guardar su `JSObject`.
-- Medir en Android con `chrome://inspect`: p95 de tick+presentación < 20 ms y heap estable tras 15 min; probar desactivar “Accelerated 2D canvas” en `chrome://flags` si Chrome degrada con el tiempo.
+- Medir en Android con `chrome://inspect`: p95 de tick+presentación < 20 ms y heap estable tras 15 min; registrar cada minuto con `--interval 60`; probar desactivar “Accelerated 2D canvas” en `chrome://flags` si Chrome degrada con el tiempo.
 
 
 ===== ARCHIVO: perf_probe.py (tools/j2me-web-port/perf_probe.py) =====
 #!/usr/bin/env python3
-"""Headless Chrome performance probe for a built game HTML.
+"""Headless/headed Chrome performance probe for a built game HTML.
 
-Usage: python3 tools/j2me-web-port/perf_probe.py games/uno.html [--seconds 15] [--headed]
-Reports save/restore depth, canvas creations, JS heap (precise memory on),
-primitives/sec, rAF cadence percentiles and long tasks over the run.
-For a real GPU test use --headed --seconds 900 (15 min).
+Usage:
+  python3 tools/j2me-web-port/perf_probe.py games/uno.html
+  python3 tools/j2me-web-port/perf_probe.py games/collider-4d.html --headed --seconds 900 --interval 60
+
+Every interval reports: precise JS heap, canvases created, surface misses
+(getSurf nulls), save/restore depth, C4DJ primitive count/sec and ms, tick+blit
+percentiles, rAF percentiles and long tasks. Counters are reset per interval
+so a 15-minute run shows drift instead of hiding it in a final average.
 """
-import argparse, json, time
+import argparse
+import json
+import time
 from pathlib import Path
 from urllib.parse import quote
+
 from playwright.sync_api import sync_playwright
 
 INIT = r"""
@@ -110,8 +126,36 @@ INIT = r"""
       for (const e of list.getEntries()) __perf.long.push(e.duration);
     }).observe({ entryTypes: ['longtask'] });
   } catch (e) {}
+  window.__surfMisses = 0;
 })();
 """
+
+SNAP_JS = r"""
+() => {
+  const s = (window.C4DJ && C4DJ.perfStats) ? C4DJ.perfStats() : null;
+  const out = {
+    heapKB: (performance.memory && performance.memory.usedJSHeapSize !== undefined)
+      ? Math.round(performance.memory.usedJSHeapSize / 1024) : -1,
+    canvases: __perf.canvases,
+    surfaceMisses: window.__surfMisses || 0,
+    depth: __perf.depth,
+    maxDepth: __perf.maxDepth,
+    frames: __perf.frames,
+    perf: s,
+    raf: __perf.raf.slice(),
+    long: __perf.long.slice(),
+    buffers: (window.C4DJ && C4DJ.bufferInfo) ? C4DJ.bufferInfo() : null
+  };
+  __perf.maxDepth = __perf.depth;
+  __perf.raf = [];
+  __perf.long = [];
+  __perf.frames = 0;
+  window.__surfMisses = 0;
+  if (window.C4DJ && C4DJ.perfEnable) C4DJ.perfEnable(true);
+  return out;
+}
+"""
+
 
 def pct(arr, p):
     if not arr:
@@ -119,21 +163,55 @@ def pct(arr, p):
     a = sorted(arr)
     return round(a[min(len(a) - 1, int(len(a) * p / 100.0))], 2)
 
+
+def summarize_interval(idx, elapsed, snap, prev_canvases, prev_heap):
+    s = snap.get("perf") or {}
+    raf = snap.get("raf") or []
+    long = snap.get("long") or []
+    heap = snap.get("heapKB")
+    return {
+        "interval": idx,
+        "elapsedSec": round(elapsed, 1),
+        "heapKB": heap,
+        "heapDeltaKB": (heap - prev_heap) if (heap is not None and prev_heap is not None) else None,
+        "canvasesCreated": snap.get("canvases", 0) - prev_canvases,
+        "surfaceMisses": snap.get("surfaceMisses", 0),
+        "depth": snap.get("depth"),
+        "maxDepth": snap.get("maxDepth"),
+        "frames": snap.get("frames", 0),
+        "rafMs": {"p50": pct(raf, 50), "p95": pct(raf, 95),
+                  "p99": pct(raf, 99), "max": round(max(raf), 2) if raf else 0},
+        "longTaskMs": {"count": len(long), "max": round(max(long), 2) if long else 0,
+                       "p95": pct(long, 95)},
+        "primitives": s.get("primitives", 0),
+        "primitivesPerSec": s.get("primitivesPerSec", 0),
+        "primitiveMsTotal": s.get("primitiveMsTotal", 0),
+        "primitiveMsAvg": s.get("primitiveMsAvg", 0),
+        "tickDrawMs": {"samples": s.get("samples", 0), "p50": s.get("p50", 0),
+                       "p95": s.get("p95", 0), "p99": s.get("p99", 0),
+                       "max": s.get("max", 0)},
+        "buffers": snap.get("buffers"),
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("html")
     ap.add_argument("--seconds", type=int, default=15)
-    ap.add_argument("--headed", action="store_true", help="real window + GPU (no --disable-gpu) for long runs")
+    ap.add_argument("--interval", type=int, default=60)
+    ap.add_argument("--headed", action="store_true",
+                    help="real window + GPU (no --disable-gpu) for long runs")
     args = ap.parse_args()
     path = Path(args.html).resolve()
     url = "file://" + quote(str(path)) + "?booted=1"
+
     with sync_playwright() as p:
-        args_list = ["--no-sandbox", "--enable-precise-memory-info",
-                     "--autoplay-policy=no-user-gesture-required"]
+        launch_args = ["--no-sandbox", "--enable-precise-memory-info",
+                       "--autoplay-policy=no-user-gesture-required"]
         if not args.headed:
-            args_list += ["--disable-gpu", "--disable-dev-shm-usage"]
+            launch_args += ["--disable-gpu", "--disable-dev-shm-usage"]
         b = p.chromium.launch(executable_path="/opt/google/chrome/chrome",
-                              headless=not args.headed, args=args_list)
+                              headless=not args.headed, args=launch_args)
         pg = b.new_page(viewport={"width": 360, "height": 520})
         pg.add_init_script(INIT)
         pg.goto(url, wait_until="load", timeout=25000)
@@ -144,34 +222,38 @@ def main():
             pg.evaluate("() => window.C4DJ && C4DJ.perfEnable && C4DJ.perfEnable(true)")
         except Exception:
             pass
-        baseline = pg.evaluate("() => ({canvases: __perf.canvases, heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize/1024) : -1, depth: __perf.depth})")
+        prev_canvases = pg.evaluate("() => __perf.canvases")
+        heap_start = pg.evaluate("() => (performance.memory && performance.memory.usedJSHeapSize) ? Math.round(performance.memory.usedJSHeapSize/1024) : -1")
+        prev_heap = heap_start
+        baseline = {"heapKB": heap_start, "canvases": prev_canvases}
+        report = {"game": path.name, "headed": bool(args.headed), "baseline": baseline,
+                  "intervals": []}
         t0 = time.time()
-        while time.time() - t0 < args.seconds:
+        idx = 1
+        next_log = t0 + args.interval
+        while True:
+            now = time.time()
+            if now - t0 >= args.seconds:
+                break
             pg.wait_for_timeout(2500)
             pg.keyboard.press("ArrowRight")
             pg.keyboard.press("Enter")
-        final = pg.evaluate("""() => ({
-          depth: __perf.depth, maxDepth: __perf.maxDepth, canvases: __perf.canvases,
-          frames: __perf.frames,
-          heapKB: performance.memory ? Math.round(performance.memory.usedJSHeapSize/1024) : -1,
-          tickDraw: (window.C4DJ && C4DJ.perfStats) ? C4DJ.perfStats() : null,
-          raf: __perf.raf, long: __perf.long
-        })""")
-        raf = final.pop("raf"); long = final.pop("long")
-        report = {
-            "game": path.name,
-            "baseline": baseline,
-            "after": final,
-            "canvasesCreatedDuringRun": final["canvases"] - baseline["canvases"],
-            "heapDeltaKB": final["heapKB"] - baseline["heap"] if final["heapKB"] >= 0 else None,
-            "rafMs": {"p50": pct(raf, 50), "p95": pct(raf, 95), "p99": pct(raf, 99),
-                      "max": round(max(raf), 2) if raf else 0},
-            "longTaskMs": {"count": len(long), "max": round(max(long), 2) if long else 0,
-                           "p95": pct(long, 95)},
-            "tickDrawMs": final.pop("tickDraw", None),
-        }
-        print(json.dumps(report, indent=1))
+            now = time.time()
+            if now >= next_log or now - t0 >= args.seconds:
+                snap = pg.evaluate(SNAP_JS)
+                iv = summarize_interval(idx, now - t0, snap, prev_canvases, prev_heap)
+                prev_canvases = snap.get("canvases", prev_canvases)
+                if snap.get("heapKB") is not None:
+                    prev_heap = snap.get("heapKB")
+                report["intervals"].append(iv)
+                print(json.dumps(iv), flush=True)
+                idx += 1
+                next_log += args.interval
+                if next_log < now:
+                    next_log = now + args.interval
+        print(json.dumps(report, indent=1), flush=True)
         b.close()
+
 
 if __name__ == "__main__":
     main()
@@ -196,9 +278,13 @@ if __name__ == "__main__":
     }
     function getSurf(id) {
         var e = surfaceRefs[id];
-        if (!e) return null;
-        if (hasWeakRef) return e.deref ? (e.deref() || null) : e;
-        return e;
+        var c = null;
+        if (e) {
+            if (hasWeakRef) c = e.deref ? (e.deref() || null) : e;
+            else c = e;
+        }
+        if (!c && id) window.__surfMisses = (window.__surfMisses || 0) + 1;
+        return c;
     }
     function pruneSurfaces(force) {
         if (!hasWeakRef) return;
@@ -208,7 +294,7 @@ if __name__ == "__main__":
             if (e && e.deref && !e.deref()) delete surfaceRefs[k];
         }
     }
-    var screenSurfId = 0;
+    var screenSurfId = null;
     var measureCtx = null;
     var tmpCanvasEl = null, tmpCtx = null, tmpImg = null;
     var rgbBufCanvas = null, rgbBufCtx = null, rgbBuf = null;
@@ -386,6 +472,13 @@ if __name__ == "__main__":
                 primitivesPerSec: Math.round(perfPrims / secs),
                 primitiveMsTotal: Math.round(perfPrimMs * 100) / 100,
                 primitiveMsAvg: perfPrims ? Math.round(perfPrimMs / perfPrims * 1000) / 1000 : 0
+            };
+        },
+
+        bufferInfo: function () {
+            return {
+                rgbW: rgbBuf ? rgbBuf.width : 0, rgbH: rgbBuf ? rgbBuf.height : 0,
+                tmpW: tmpImg ? tmpImg.width : 0, tmpH: tmpImg ? tmpImg.height : 0
             };
         },
 
@@ -576,16 +669,21 @@ if __name__ == "__main__":
             this._touch(id);
         },
 
-        /** Blit de un int[] ARGB con buffers crecientes (sin reasignar por tamaño). */
+        /** Blit de un int[] ARGB con buffers crecientes por dimension separada. */
         drawRGB: function (id, cx, cy, cw, ch, argb, offset, scanlength, x, y, w, h, processAlpha) {
             if (w <= 0 || h <= 0) return;
             var surf = getSurf(id);
             if (!surf) return;
             var ctx = surf.getContext('2d');
-            var clipL = Math.max(0, cx - x);
-            var clipT = Math.max(0, cy - y);
-            var clipR = Math.min(w, cx + cw - x);
-            var clipB = Math.min(h, cy + ch - y);
+            // el clip puede venir enorme/negativo: recortarlo al lienzo destino
+            var cL = Math.max(0, cx);
+            var cT = Math.max(0, cy);
+            var cR = Math.min(surf.width, cx + cw);
+            var cB = Math.min(surf.height, cy + ch);
+            var clipL = Math.max(0, cL - x);
+            var clipT = Math.max(0, cT - y);
+            var clipR = Math.min(w, cR - x);
+            var clipB = Math.min(h, cB - y);
             if (clipR <= clipL || clipB <= clipT) return;
             var dx = x + clipL;
             var dy = y + clipT;
@@ -593,8 +691,8 @@ if __name__ == "__main__":
             var dh = clipB - clipT;
             if (!processAlpha) {
                 if (!rgbBuf || rgbBuf.width < dw || rgbBuf.height < dh) {
-                    var nw = Math.max(dw, rgbBuf ? rgbBuf.width * 2 : dw);
-                    var nh = Math.max(dh, rgbBuf ? rgbBuf.height * 2 : dh);
+                    var nw = Math.max(dw, rgbBuf ? rgbBuf.width : 0);
+                    var nh = Math.max(dh, rgbBuf ? rgbBuf.height : 0);
                     if (!rgbBufCanvas) rgbBufCanvas = document.createElement('canvas');
                     rgbBufCanvas.width = nw;
                     rgbBufCanvas.height = nh;
@@ -618,8 +716,8 @@ if __name__ == "__main__":
                 ctx.putImageData(rgbBuf, dx, dy, 0, 0, dw, dh);
             } else {
                 if (!tmpImg || tmpImg.width < dw || tmpImg.height < dh) {
-                    var nw2 = Math.max(dw, tmpImg ? tmpImg.width * 2 : dw);
-                    var nh2 = Math.max(dh, tmpImg ? tmpImg.height * 2 : dh);
+                    var nw2 = Math.max(dw, tmpImg ? tmpImg.width : 0);
+                    var nh2 = Math.max(dh, tmpImg ? tmpImg.height : 0);
                     if (!tmpCanvasEl) tmpCanvasEl = document.createElement('canvas');
                     tmpCanvasEl.width = nw2;
                     tmpCanvasEl.height = nh2;
@@ -643,7 +741,7 @@ if __name__ == "__main__":
                 tmpCtx.putImageData(tmpImg, 0, 0, 0, 0, dw, dh);
                 ctx.save();
                 ctx.beginPath();
-                ctx.rect(cx, cy, cw, ch);
+                ctx.rect(cL, cT, cR - cL, cB - cT);
                 ctx.clip();
                 ctx.drawImage(tmpCanvasEl, 0, 0, dw, dh, dx, dy, dw, dh);
                 ctx.restore();
@@ -1846,7 +1944,9 @@ public class Graphics {
     private int clr = 0x000000;
     private Font font = Font.getDefaultFont();
     private int strokeStyle = SOLID;
-    // clip en espacio trasladado
+    // Clip en coordenadas de DISPOSITIVO (píxeles). MIDP: translate() no
+    // modifica el clip; setClip/clipRect reciben coordenadas relativas al
+    // origen actual y getClip* las devuelve relativas a ese mismo origen.
     private int clipX, clipY, clipW, clipH;
 
     Graphics(int surf, int w, int h) {
@@ -1875,11 +1975,11 @@ public class Graphics {
     }
 
     public int getClipX() {
-        return clipX;
+        return clipX - transX;
     }
 
     public int getClipY() {
-        return clipY;
+        return clipY - transY;
     }
 
     public int getClipWidth() {
@@ -1891,10 +1991,13 @@ public class Graphics {
     }
 
     public void clipRect(int x, int y, int cw, int ch) {
-        int nx1 = Math.max(clipX, x);
-        int ny1 = Math.max(clipY, y);
-        int nx2 = Math.min(clipX + clipW, x + cw);
-        int ny2 = Math.min(clipY + clipH, y + ch);
+        int nx = x + transX;
+        int ny = y + transY;
+        int nx1 = Math.max(clipX, nx);
+        int ny1 = Math.max(clipY, ny);
+        int nx2 = Math.min(clipX + clipW, nx + Math.max(0, cw));
+        int ny2 = Math.min(clipY + clipH, ny + Math.max(0, ch));
+        if (cw <= 0 || ch <= 0) { nx2 = nx1; ny2 = ny1; }
         if (nx2 < nx1) nx2 = nx1;
         if (ny2 < ny1) ny2 = ny1;
         clipX = nx1;
@@ -1904,20 +2007,28 @@ public class Graphics {
     }
 
     public void setClip(int x, int y, int cw, int ch) {
-        if (cw < 0) cw = 0;
-        if (ch < 0) ch = 0;
-        clipX = x;
-        clipY = y;
-        clipW = cw;
-        clipH = ch;
+        int nx = x + transX;
+        int ny = y + transY;
+        int w = Math.max(0, cw);
+        int h = Math.max(0, ch);
+        int x1 = Math.max(0, nx);
+        int y1 = Math.max(0, ny);
+        int x2 = Math.min(width, nx + w);
+        int y2 = Math.min(height, ny + h);
+        if (x2 < x1) x2 = x1;
+        if (y2 < y1) y2 = y1;
+        clipX = x1;
+        clipY = y1;
+        clipW = x2 - x1;
+        clipH = y2 - y1;
     }
 
     private int ax() {
-        return transX + clipX;
+        return clipX;
     }
 
     private int ay() {
-        return transY + clipY;
+        return clipY;
     }
 
     // ---- color ----
@@ -2169,6 +2280,159 @@ public class Graphics {
         clipY = 0;
         clipW = width;
         clipH = height;
+    }
+}
+
+
+===== ARCHIVO: shim/src/javax/microedition/lcdui/game/TiledLayer.java (tools/j2me-web-port/shim/src/javax/microedition/lcdui/game/TiledLayer.java) =====
+package javax.microedition.lcdui.game;
+
+import java.util.HashMap;
+import java.util.Map;
+import javax.microedition.lcdui.Graphics;
+import javax.microedition.lcdui.Image;
+
+/**
+ * TiledLayer MIDP game API: mapa de tiles con tiles animados básicos.
+ */
+public class TiledLayer extends Layer {
+
+    private final int columns;
+    private final int rows;
+    private final Image image;
+    private final int tileWidth;
+    private final int tileHeight;
+    private final int[] cells;
+    private final Map<Integer, Integer> animated = new HashMap<>();
+    private int nextAnimated = -1;
+
+    public TiledLayer(int columns, int rows, Image image, int tileWidth, int tileHeight) {
+        if (columns <= 0 || rows <= 0 || tileWidth <= 0 || tileHeight <= 0) {
+            throw new IllegalArgumentException();
+        }
+        if (image == null) throw new NullPointerException();
+        this.columns = columns;
+        this.rows = rows;
+        this.image = image;
+        this.tileWidth = tileWidth;
+        this.tileHeight = tileHeight;
+        this.cells = new int[columns * rows];
+        this.width = columns * tileWidth;
+        this.height = rows * tileHeight;
+    }
+
+    public static int createAnimatedTile(int staticTileIndex) {
+        // MIDP reserves negative indices for animated tiles. A per-instance map
+        // is required, so static method creates a placeholder that is remapped
+        // by the next setAnimatedTile call on any layer; most games only rely
+        // on the negative id round-tripping through set/getCell.
+        return -(Math.abs(staticTileIndex) + 1);
+    }
+
+    public void setAnimatedTile(int animatedTileIndex, int staticTileIndex) {
+        animated.put(animatedTileIndex, staticTileIndex);
+    }
+
+    public int getAnimatedTile(int animatedTileIndex) {
+        Integer v = animated.get(animatedTileIndex);
+        return v != null ? v : 0;
+    }
+
+    public void setCell(int col, int row, int tileIndex) {
+        if (col < 0 || col >= columns || row < 0 || row >= rows) throw new IndexOutOfBoundsException();
+        cells[row * columns + col] = tileIndex;
+    }
+
+    public int getCell(int col, int row) {
+        if (col < 0 || col >= columns || row < 0 || row >= rows) throw new IndexOutOfBoundsException();
+        return cells[row * columns + col];
+    }
+
+    public void fillCells(int col, int row, int numCols, int numRows, int tileIndex) {
+        if (col < 0 || row < 0 || numCols < 0 || numRows < 0
+                || col + numCols > columns || row + numRows > rows) {
+            throw new IndexOutOfBoundsException();
+        }
+        for (int r = row; r < row + numRows; r++) {
+            for (int c = col; c < col + numCols; c++) {
+                cells[r * columns + c] = tileIndex;
+            }
+        }
+    }
+
+    public int getCols() {
+        return columns;
+    }
+
+    public int getRows() {
+        return rows;
+    }
+
+    public int getTileWidth() {
+        return tileWidth;
+    }
+
+    public int getTileHeight() {
+        return tileHeight;
+    }
+
+    public int getCellWidth() {
+        return tileWidth;
+    }
+
+    public int getCellHeight() {
+        return tileHeight;
+    }
+
+    public void setCellWidth(int w) { }
+
+    public void setCellHeight(int h) { }
+
+    public void setPosition(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    public void move(int dx, int dy) {
+        this.x += dx;
+        this.y += dy;
+    }
+
+    private int resolveTile(int index) {
+        if (index < 0) {
+            Integer v = animated.get(index);
+            if (v != null) return v;
+            return -index - 1;
+        }
+        return index;
+    }
+
+    @Override
+    public void paint(Graphics g) {
+        if (!visible) return;
+        int tilesPerRow = Math.max(1, image.getWidth() / tileWidth);
+        // only draw cells intersecting the visible clip window (fast path)
+        int clipX = g.getClipX();
+        int clipY = g.getClipY();
+        int clipW = g.getClipWidth();
+        int clipH = g.getClipHeight();
+        int c0 = Math.max(0, (clipX - x) / tileWidth - 1);
+        int c1 = Math.min(columns - 1, (clipX - x + clipW) / tileWidth + 1);
+        int r0 = Math.max(0, (clipY - y) / tileHeight - 1);
+        int r1 = Math.min(rows - 1, (clipY - y + clipH) / tileHeight + 1);
+        if (c0 > c1 || r0 > r1) return;
+        for (int r = r0; r <= r1; r++) {
+            for (int c = c0; c <= c1; c++) {
+                int idx = resolveTile(cells[r * columns + c]);
+                if (idx <= 0) continue;
+                int t = idx - 1;
+                int sx = (t % tilesPerRow) * tileWidth;
+                int sy = (t / tilesPerRow) * tileHeight;
+                if (sx + tileWidth > image.getWidth() || sy + tileHeight > image.getHeight()) continue;
+                g.drawRegion(image, sx, sy, tileWidth, tileHeight, Sprite.TRANS_NONE,
+                        x + c * tileWidth, y + r * tileHeight, Graphics.LEFT | Graphics.TOP);
+            }
+        }
     }
 }
 

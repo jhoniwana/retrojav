@@ -28,7 +28,9 @@ public class Graphics {
     private int clr = 0x000000;
     private Font font = Font.getDefaultFont();
     private int strokeStyle = SOLID;
-    // clip en espacio trasladado
+    // Clip en coordenadas de DISPOSITIVO (píxeles). MIDP: translate() no
+    // modifica el clip; setClip/clipRect reciben coordenadas relativas al
+    // origen actual y getClip* las devuelve relativas a ese mismo origen.
     private int clipX, clipY, clipW, clipH;
 
     Graphics(int surf, int w, int h) {
@@ -57,11 +59,11 @@ public class Graphics {
     }
 
     public int getClipX() {
-        return clipX;
+        return clipX - transX;
     }
 
     public int getClipY() {
-        return clipY;
+        return clipY - transY;
     }
 
     public int getClipWidth() {
@@ -73,10 +75,13 @@ public class Graphics {
     }
 
     public void clipRect(int x, int y, int cw, int ch) {
-        int nx1 = Math.max(clipX, x);
-        int ny1 = Math.max(clipY, y);
-        int nx2 = Math.min(clipX + clipW, x + cw);
-        int ny2 = Math.min(clipY + clipH, y + ch);
+        int nx = x + transX;
+        int ny = y + transY;
+        int nx1 = Math.max(clipX, nx);
+        int ny1 = Math.max(clipY, ny);
+        int nx2 = Math.min(clipX + clipW, nx + Math.max(0, cw));
+        int ny2 = Math.min(clipY + clipH, ny + Math.max(0, ch));
+        if (cw <= 0 || ch <= 0) { nx2 = nx1; ny2 = ny1; }
         if (nx2 < nx1) nx2 = nx1;
         if (ny2 < ny1) ny2 = ny1;
         clipX = nx1;
@@ -86,20 +91,28 @@ public class Graphics {
     }
 
     public void setClip(int x, int y, int cw, int ch) {
-        if (cw < 0) cw = 0;
-        if (ch < 0) ch = 0;
-        clipX = x;
-        clipY = y;
-        clipW = cw;
-        clipH = ch;
+        int nx = x + transX;
+        int ny = y + transY;
+        int w = Math.max(0, cw);
+        int h = Math.max(0, ch);
+        int x1 = Math.max(0, nx);
+        int y1 = Math.max(0, ny);
+        int x2 = Math.min(width, nx + w);
+        int y2 = Math.min(height, ny + h);
+        if (x2 < x1) x2 = x1;
+        if (y2 < y1) y2 = y1;
+        clipX = x1;
+        clipY = y1;
+        clipW = x2 - x1;
+        clipH = y2 - y1;
     }
 
     private int ax() {
-        return transX + clipX;
+        return clipX;
     }
 
     private int ay() {
-        return transY + clipY;
+        return clipY;
     }
 
     // ---- color ----

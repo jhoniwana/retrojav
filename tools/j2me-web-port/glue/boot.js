@@ -16,9 +16,13 @@
     }
     function getSurf(id) {
         var e = surfaceRefs[id];
-        if (!e) return null;
-        if (hasWeakRef) return e.deref ? (e.deref() || null) : e;
-        return e;
+        var c = null;
+        if (e) {
+            if (hasWeakRef) c = e.deref ? (e.deref() || null) : e;
+            else c = e;
+        }
+        if (!c && id) window.__surfMisses = (window.__surfMisses || 0) + 1;
+        return c;
     }
     function pruneSurfaces(force) {
         if (!hasWeakRef) return;
@@ -28,7 +32,7 @@
             if (e && e.deref && !e.deref()) delete surfaceRefs[k];
         }
     }
-    var screenSurfId = 0;
+    var screenSurfId = null;
     var measureCtx = null;
     var tmpCanvasEl = null, tmpCtx = null, tmpImg = null;
     var rgbBufCanvas = null, rgbBufCtx = null, rgbBuf = null;
@@ -206,6 +210,13 @@
                 primitivesPerSec: Math.round(perfPrims / secs),
                 primitiveMsTotal: Math.round(perfPrimMs * 100) / 100,
                 primitiveMsAvg: perfPrims ? Math.round(perfPrimMs / perfPrims * 1000) / 1000 : 0
+            };
+        },
+
+        bufferInfo: function () {
+            return {
+                rgbW: rgbBuf ? rgbBuf.width : 0, rgbH: rgbBuf ? rgbBuf.height : 0,
+                tmpW: tmpImg ? tmpImg.width : 0, tmpH: tmpImg ? tmpImg.height : 0
             };
         },
 
@@ -396,16 +407,21 @@
             this._touch(id);
         },
 
-        /** Blit de un int[] ARGB con buffers crecientes (sin reasignar por tamaño). */
+        /** Blit de un int[] ARGB con buffers crecientes por dimension separada. */
         drawRGB: function (id, cx, cy, cw, ch, argb, offset, scanlength, x, y, w, h, processAlpha) {
             if (w <= 0 || h <= 0) return;
             var surf = getSurf(id);
             if (!surf) return;
             var ctx = surf.getContext('2d');
-            var clipL = Math.max(0, cx - x);
-            var clipT = Math.max(0, cy - y);
-            var clipR = Math.min(w, cx + cw - x);
-            var clipB = Math.min(h, cy + ch - y);
+            // el clip puede venir enorme/negativo: recortarlo al lienzo destino
+            var cL = Math.max(0, cx);
+            var cT = Math.max(0, cy);
+            var cR = Math.min(surf.width, cx + cw);
+            var cB = Math.min(surf.height, cy + ch);
+            var clipL = Math.max(0, cL - x);
+            var clipT = Math.max(0, cT - y);
+            var clipR = Math.min(w, cR - x);
+            var clipB = Math.min(h, cB - y);
             if (clipR <= clipL || clipB <= clipT) return;
             var dx = x + clipL;
             var dy = y + clipT;
@@ -413,8 +429,8 @@
             var dh = clipB - clipT;
             if (!processAlpha) {
                 if (!rgbBuf || rgbBuf.width < dw || rgbBuf.height < dh) {
-                    var nw = Math.max(dw, rgbBuf ? rgbBuf.width * 2 : dw);
-                    var nh = Math.max(dh, rgbBuf ? rgbBuf.height * 2 : dh);
+                    var nw = Math.max(dw, rgbBuf ? rgbBuf.width : 0);
+                    var nh = Math.max(dh, rgbBuf ? rgbBuf.height : 0);
                     if (!rgbBufCanvas) rgbBufCanvas = document.createElement('canvas');
                     rgbBufCanvas.width = nw;
                     rgbBufCanvas.height = nh;
@@ -438,8 +454,8 @@
                 ctx.putImageData(rgbBuf, dx, dy, 0, 0, dw, dh);
             } else {
                 if (!tmpImg || tmpImg.width < dw || tmpImg.height < dh) {
-                    var nw2 = Math.max(dw, tmpImg ? tmpImg.width * 2 : dw);
-                    var nh2 = Math.max(dh, tmpImg ? tmpImg.height * 2 : dh);
+                    var nw2 = Math.max(dw, tmpImg ? tmpImg.width : 0);
+                    var nh2 = Math.max(dh, tmpImg ? tmpImg.height : 0);
                     if (!tmpCanvasEl) tmpCanvasEl = document.createElement('canvas');
                     tmpCanvasEl.width = nw2;
                     tmpCanvasEl.height = nh2;
@@ -463,7 +479,7 @@
                 tmpCtx.putImageData(tmpImg, 0, 0, 0, 0, dw, dh);
                 ctx.save();
                 ctx.beginPath();
-                ctx.rect(cx, cy, cw, ch);
+                ctx.rect(cL, cT, cR - cL, cB - cT);
                 ctx.clip();
                 ctx.drawImage(tmpCanvasEl, 0, 0, dw, dh, dx, dy, dw, dh);
                 ctx.restore();
