@@ -260,6 +260,7 @@ public final class Display {
             }
             if (cur instanceof Canvas) {
                 Canvas c = (Canvas) cur;
+                c.updateKeyState(keyCode, pressed);
                 if (c instanceof GameCanvas && ((GameCanvas) c).suppressesKeyEvents()) return;
                 if (pressed) c.keyPressed(keyCode);
                 else c.keyReleased(keyCode);

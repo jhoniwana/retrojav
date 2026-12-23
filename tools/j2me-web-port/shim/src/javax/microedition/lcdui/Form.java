@@ -40,6 +40,35 @@ public class Form extends Screen {
         return append(new StringItem(null, str));
     }
 
+    public int append(Image img) {
+        return append(new ImageItem(null, img, Item.LAYOUT_DEFAULT, null));
+    }
+
+    public int append(String str, Image img) {
+        return append(new ImageItem(null, img, Item.LAYOUT_DEFAULT, str));
+    }
+
+    public int append(Item item, int index) {
+        // not standard; harmless overload guard (never referenced by bytecode)
+        return append(item);
+    }
+
+    public void deleteAll() {
+        for (Item it : items) it.setOwner(null);
+        items.clear();
+        focusIndex = -1;
+        scrollY = 0;
+        Display.refresh();
+    }
+
+    public void insert(int itemNum, Item item) {
+        if (itemNum < 0 || itemNum > items.size()) throw new IndexOutOfBoundsException();
+        item.setOwner(this);
+        items.add(itemNum, item);
+        if (focusIndex < 0) focusIndex = 0;
+        Display.refresh();
+    }
+
     public void delete(int itemNum) {
         if (itemNum < 0 || itemNum >= items.size()) throw new IndexOutOfBoundsException();
         items.remove(itemNum).setOwner(null);

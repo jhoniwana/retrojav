@@ -39,6 +39,12 @@ def main():
                                           else errors.append("CONSOLE: " + m.text)))
             page.goto(url, wait_until="load", timeout=25000)
             page.wait_for_timeout(args.wait)
+            # Nudge past "press any key" alerts / title screens like a player would.
+            try:
+                page.keyboard.press("Enter")
+                page.wait_for_timeout(1200)
+            except Exception:
+                pass
             state = page.evaluate("""() => {
               const c = document.getElementById('screen');
               if (!c) return {canvas:false};

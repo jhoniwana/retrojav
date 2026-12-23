@@ -42,6 +42,15 @@ public interface DirectGraphics {
     void drawPixels(short[] pixels, int offset, int scanlength,
                     int x, int y, int width, int height, int manipulation, int format);
 
+    void drawPixels(short[] pixels, boolean transparency, int offset, int scanlength,
+                    int x, int y, int width, int height, int manipulation, int format);
+
+    void drawPixels(int[] pixels, boolean transparency, int offset, int scanlength,
+                    int x, int y, int width, int height, int manipulation, int format);
+
+    void drawPixels(byte[] pixels, boolean transparency, int offset, int scanlength,
+                    int x, int y, int width, int height, int manipulation, int format);
+
     void fillPolygon(int[] xPoints, int xOffset, int[] yPoints, int yOffset,
                      int nPoints, int argbColor);
 

@@ -44,6 +44,30 @@ public abstract class Canvas extends Displayable {
     public static final int KEY_GAME_C = -11;
     public static final int KEY_GAME_D = -12;
 
+    public static final int UP_PRESSED = 0x0002;
+    public static final int DOWN_PRESSED = 0x0040;
+    public static final int LEFT_PRESSED = 0x0004;
+    public static final int RIGHT_PRESSED = 0x0020;
+    public static final int FIRE_PRESSED = 0x0100;
+    public static final int GAME_A_PRESSED = 0x0200;
+    public static final int GAME_B_PRESSED = 0x0400;
+    public static final int GAME_C_PRESSED = 0x0800;
+    public static final int GAME_D_PRESSED = 0x1000;
+    public static final int KEY_NUM1_PRESSED = 0x0002;
+    public static final int KEY_NUM2_PRESSED = 0x0004;
+    public static final int KEY_NUM3_PRESSED = 0x0008;
+    public static final int KEY_NUM4_PRESSED = 0x0010;
+    public static final int KEY_NUM5_PRESSED = 0x0020;
+    public static final int KEY_NUM6_PRESSED = 0x0040;
+    public static final int KEY_NUM7_PRESSED = 0x0080;
+    public static final int KEY_NUM8_PRESSED = 0x0100;
+    public static final int KEY_NUM9_PRESSED = 0x0200;
+    public static final int KEY_STAR_PRESSED = 0x0400;
+    public static final int KEY_NUM0_PRESSED = 0x0800;
+    public static final int KEY_POUND_PRESSED = 0x1000;
+
+    private int keyStates = 0;
+
     protected boolean fullScreenMode = false;
 
     // buffer de contenido cacheado (se recrea al cambiar de tamaño)
@@ -126,6 +150,52 @@ public abstract class Canvas extends Displayable {
     }
 
     // ---- eventos que el juego sobreescribe ----
+
+    public int getKeyStates() {
+        return keyStates;
+    }
+
+    void updateKeyState(int keyCode, boolean pressed) {
+        int mask = 0;
+        switch (keyCode) {
+            case KEY_UP: mask = UP_PRESSED; break;
+            case KEY_DOWN: mask = DOWN_PRESSED; break;
+            case KEY_LEFT: mask = LEFT_PRESSED; break;
+            case KEY_RIGHT: mask = RIGHT_PRESSED; break;
+            case KEY_FIRE: mask = FIRE_PRESSED; break;
+            case KEY_GAME_A: mask = GAME_A_PRESSED; break;
+            case KEY_GAME_B: mask = GAME_B_PRESSED; break;
+            case KEY_GAME_C: mask = GAME_C_PRESSED; break;
+            case KEY_GAME_D: mask = GAME_D_PRESSED; break;
+            case KEY_NUM0: mask = KEY_NUM0_PRESSED; break;
+            case KEY_NUM1: mask = KEY_NUM1_PRESSED; break;
+            case KEY_NUM2: mask = KEY_NUM2_PRESSED; break;
+            case KEY_NUM3: mask = KEY_NUM3_PRESSED; break;
+            case KEY_NUM4: mask = KEY_NUM4_PRESSED; break;
+            case KEY_NUM5: mask = KEY_NUM5_PRESSED; break;
+            case KEY_NUM6: mask = KEY_NUM6_PRESSED; break;
+            case KEY_NUM7: mask = KEY_NUM7_PRESSED; break;
+            case KEY_NUM8: mask = KEY_NUM8_PRESSED; break;
+            case KEY_NUM9: mask = KEY_NUM9_PRESSED; break;
+            case KEY_STAR: mask = KEY_STAR_PRESSED; break;
+            case KEY_POUND: mask = KEY_POUND_PRESSED; break;
+            default: mask = 0;
+        }
+        if (pressed) keyStates |= mask;
+        else keyStates &= ~mask;
+    }
+
+    public boolean hasPointerEvents() {
+        return true;
+    }
+
+    public boolean hasPointerMotionEvents() {
+        return true;
+    }
+
+    public boolean hasRepeatEvents() {
+        return true;
+    }
 
     protected void keyPressed(int keyCode) {
     }

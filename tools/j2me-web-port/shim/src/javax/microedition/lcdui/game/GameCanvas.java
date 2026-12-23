@@ -48,8 +48,9 @@ public abstract class GameCanvas extends Canvas {
     }
 
     /** Estado de teclas para el modo suprimido. */
-    protected int getKeyStates() {
-        return 0;
+    @Override
+    public int getKeyStates() {
+        return super.getKeyStates();
     }
 
     public boolean suppressesKeyEvents() {

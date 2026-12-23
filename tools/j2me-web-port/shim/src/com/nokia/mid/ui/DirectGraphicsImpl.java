@@ -153,6 +153,38 @@ final class DirectGraphicsImpl implements DirectGraphics {
         drawRgb(rgb, width, height, x, y, manipulation);
     }
 
+    public void drawPixels(short[] pixels, boolean transparency, int offset, int scanlength,
+                           int x, int y, int width, int height, int manipulation, int format) {
+        drawPixels(pixels, offset, scanlength, x, y, width, height, manipulation, format);
+    }
+
+    public void drawPixels(int[] pixels, boolean transparency, int offset, int scanlength,
+                           int x, int y, int width, int height, int manipulation, int format) {
+        drawPixels(pixels, offset, scanlength, x, y, width, height, manipulation, format);
+    }
+
+    public void drawPixels(byte[] pixels, boolean transparency, int offset, int scanlength,
+                           int x, int y, int width, int height, int manipulation, int format) {
+        if (pixels == null || width <= 0 || height <= 0) return;
+        int[] rgb = new int[width * height];
+        for (int row = 0; row < height; row++) {
+            for (int col = 0; col < width; col++) {
+                int idx = offset + row * scanlength + col;
+                if (idx < 0 || idx >= pixels.length) continue;
+                int v = pixels[idx] & 0xFF;
+                if (format == TYPE_BYTE_332_RGB) {
+                    int r = ((v >> 5) & 7) * 255 / 7;
+                    int gg = ((v >> 2) & 7) * 255 / 7;
+                    int b = (v & 3) * 255 / 3;
+                    rgb[row * width + col] = 0xFF000000 | (r << 16) | (gg << 8) | b;
+                } else {
+                    rgb[row * width + col] = 0xFF000000 | (v << 16) | (v << 8) | v;
+                }
+            }
+        }
+        drawRgb(rgb, width, height, x, y, manipulation);
+    }
+
     private void drawRgb(int[] rgb, int w, int h, int x, int y, int manipulation) {
         Image img = Image.createRGBImage(rgb, w, h, true);
         drawImage(img, x, y, Graphics.LEFT | Graphics.TOP, manipulation);
