@@ -672,6 +672,105 @@ const GAMES = [
     publisher: "Gameloft S.A.",
     source: "https://www.myabandonware.com/game/driver-san-francisco-wbx",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Ferrari GT: Evolution", url: SITE + "games/ferrari-gt-evolution.html",
+    desc: "Racing game by Gameloft S.A.", genre: "Racing",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/ferrari-gt-evolution.png", icon: "FG",
+    year: "2008",
+    developer: "Gameloft S.A.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/ferrari-gt-evolution-w95",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "FIFA 09", url: SITE + "games/fifa-09.html",
+    desc: "Sports game by Electronic Arts, Inc.", genre: "Sports",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/fifa-09.png", icon: "F0",
+    year: "2008",
+    developer: "Distinctive Developments Ltd.",
+    publisher: "Electronic Arts, Inc.",
+    source: "https://www.myabandonware.com/game/fifa-09-w9c",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Harry Potter and the Half-Blood Prince", url: SITE + "games/harry-potter-and-the-half-blood-prince.html",
+    desc: "Action game by Electronic Arts, Inc.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/harry-potter-and-the-half-blood-prince.png", icon: "HP",
+    year: "2009",
+    developer: "Electronic Arts Romania SRL",
+    publisher: "Electronic Arts, Inc.",
+    source: "https://www.myabandonware.com/game/harry-potter-and-the-half-blood-prince-w7t",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Hexic", url: SITE + "games/hexic.html",
+    desc: "Puzzle game by Microsoft Corporation", genre: "Puzzle",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/hexic.png", icon: "HE",
+    year: "2003",
+    developer: "Carbonated Games",
+    publisher: "Microsoft Corporation",
+    source: "https://www.myabandonware.com/game/hexic-pgp",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "LEGO Star Wars II", url: SITE + "games/lego-star-wars-ii.html",
+    desc: "Action game by Tt Games Publishing Ltd.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/lego-star-wars-ii.png", icon: "LS",
+    year: "2007",
+    developer: "Universomo, Ltd.",
+    publisher: "Tt Games Publishing Ltd.",
+    source: "https://www.myabandonware.com/game/lego-star-wars-ii-w52",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Lost: The Game", url: SITE + "games/lost-the-game.html",
+    desc: "Action game by Gameloft S.A.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/lost-the-game.png", icon: "LT",
+    year: "2007",
+    developer: "Gameloft Srl",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/lost-the-game-w5g",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Miami Nights 2: The City is Yours", url: SITE + "games/miami-nights-2-the-city-is-yours.html",
+    desc: "Simulation game by Gameloft S.A.", genre: "Simulation",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/miami-nights-2-the-city-is-yours.png", icon: "MN",
+    year: "2009",
+    developer: "Gameloft Iberica S.A.U.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/miami-nights-2-the-city-is-yours-w4b",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "N.O.V.A.: Near Orbit Vanguard Alliance", url: SITE + "games/n-o-v-a-near-orbit-vanguard-alliance.html",
+    desc: "Action game by Gameloft S.A.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/n-o-v-a-near-orbit-vanguard-alliance.png", icon: "NO",
+    year: "2011",
+    developer: "Gameloft Software Beijing Ltd.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/n-o-v-a-near-orbit-vanguard-alliance-w3o",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Ну, погоди!: На пляже", url: SITE + "games/game.html",
+    desc: "Action game by Nomoc World Publishing", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/game.png", icon: "JV",
+    year: "2013",
+    developer: "Qplaze Mobile Development",
+    publisher: "Nomoc World Publishing",
+    source: "https://www.myabandonware.com/game/nu-pogodi-na-plyazhe-wak",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   }
 ];
 
