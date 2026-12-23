@@ -34,7 +34,7 @@
         <version>${teavm.version}</version>
         <configuration>
           <targetType>JAVASCRIPT</targetType>
-          <mainClass>Main</mainClass>
+          <mainClass>RetroJavLauncher</mainClass>
           <targetDirectory>${project.basedir}/teavm-out</targetDirectory>
           <targetFileName>game.js</targetFileName>
           <minifying>true</minifying>

@@ -248,21 +248,23 @@ def main():
     used_slugs = set(have)
     queue = []
     for c in cands:
-        slug = slugify(c["title"])
-        base = slug
+        base = slugify(c["title"])
+        if base in have:
+            continue
+        if c["url"] in {v.get("url") for v in state.values() if v.get("status") == "ok"}:
+            continue
+        slug = base
         n = 2
         while slug in used_slugs:
             slug = f"{base}-{n}"
             n += 1
         used_slugs.add(slug)
-        c["slug"] = slug
         if slug in state:
             if state[slug].get("status") == "ok":
                 continue
             if state[slug].get("status") == "failed" and not args.retry_failed:
                 continue
-        if c["url"] in {v.get("url") for v in state.values() if v.get("status") == "ok"}:
-            continue
+        c["slug"] = slug
         queue.append(c)
 
     # create workers
@@ -336,26 +338,19 @@ def main():
                         if git_commit_push(since_commit, pending_slugs):
                             since_commit = 0
                             pending_slugs = []
-                    if successes >= args.target:
-                        # stop submitting new work
-                        next_idx = len(queue)
-                        for f in list(running.keys()):
-                            f.cancel()
-                        break
                 else:
                     state[slug] = {"status": "failed", "reason": res.get("reason", ""), "url": res["url"]}
                     save_state(state)
                     print(f"[batch] fail {slug}: {res.get('reason','?')[:120]}", flush=True)
-                submit_next()
+                if successes < args.target:
+                    submit_next()
+                else:
+                    next_idx = len(queue)
             if successes >= args.target:
+                # drain any already running jobs (let them finish and add if OK)
+                next_idx = len(queue)
+            if not running:
                 break
-        # wait for any still-running futures (can't really cancel running)
-        if running:
-            for fut in concurrent.futures.as_completed(list(running.keys())):
-                try:
-                    fut.result()
-                except Exception:
-                    pass
 
     if since_commit > 0 or pending_slugs:
         # stage any per-game files and commit what's left

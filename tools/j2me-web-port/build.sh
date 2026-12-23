@@ -89,7 +89,7 @@ if os.path.exists(manifest_path):
             curk=k.strip(); curv=v.lstrip()
     if curk: props[curk]=curv
 props.setdefault('MIDlet-Name', game_name)
-props.setdefault('MIDlet-1', f"{game_name}, /icon.png, Main")
+props.setdefault('MIDlet-1', f"{game_name}, /icon.png, GameMIDlet")
 os.makedirs(os.path.dirname(out_path), exist_ok=True)
 def esc(s): return s.replace('\\','\\\\').replace('"','\\"').replace('\n','\\n').replace('\r','\\r')
 with open(out_path,'w') as f:
@@ -132,7 +132,7 @@ MIDLET_CLASS="${MIDLET_CLASS:-GameMIDlet}"
 echo "[build] MIDlet class: $MIDLET_CLASS"
 
 # generate Main.java wrapper
-cat > "$HERE/build/generated/Main.java" <<JAVA
+cat > "$HERE/build/generated/RetroJavLauncher.java" <<JAVA
 import collider.web.Canvas2D;
 import collider.web.EventPump;
 import collider.web.Lifecycle;
@@ -142,14 +142,14 @@ import org.teavm.jso.JSBody;
 import org.teavm.jso.JSFunctor;
 import org.teavm.jso.JSObject;
 
-public final class Main {
+public final class RetroJavLauncher {
     @JSFunctor public interface TickFn extends JSObject { void call(); }
     @JSFunctor public interface KeyFn extends JSObject { void call(int code, boolean pressed); }
     @JSFunctor public interface KeyRepFn extends JSObject { void call(int code); }
     @JSFunctor public interface CharFn extends JSObject { void call(int ch); }
     @JSFunctor public interface PointerFn extends JSObject { void call(int x, int y, int kind); }
     @JSFunctor public interface VisibleFn extends JSObject { void call(int visible); }
-    private Main() {}
+    private RetroJavLauncher() {}
     public static void main(String[] args) {
         Canvas2D.log("starting midlet ${MIDLET_CLASS}");
         setTick(Main::onTick); setKey(Main::onKey); setKeyRep(Main::onKeyRep);
@@ -186,9 +186,9 @@ mkdir -p build/generated-stubs
 python3 gen_stubs.py build/gameclasses build/generated-stubs --shim-src shim/src || true
 
 echo "[build] 3/5 compiling MIDP shim (ECJ)..."
-find shim/src build/generated-stubs -name '*.java' ! -path '*/collider/web/Cfg.java' ! -path '*/Main.java' > build/shim-sources.txt
+find shim/src build/generated-stubs -name '*.java' ! -path '*/collider/web/Cfg.java' ! -path '*/Main.java' ! -path '*/RetroJavLauncher.java' > build/shim-sources.txt
 echo "$HERE/build/generated/collider/web/Cfg.java" >> build/shim-sources.txt
-echo "$HERE/build/generated/Main.java" >> build/shim-sources.txt
+echo "$HERE/build/generated/RetroJavLauncher.java" >> build/shim-sources.txt
 CP="$HERE/build/gameclasses:$JSO"
 [ -f "$JSO_APIS" ] && CP="$CP:$JSO_APIS"
 java -jar "$ECJ" -encoding UTF-8 -source 11 -target 11 -nowarn \

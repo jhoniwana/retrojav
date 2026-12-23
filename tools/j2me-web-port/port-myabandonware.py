@@ -149,13 +149,12 @@ def screen_hint_from_props(props):
     return w, h, known
 
 
-def clean_manifest(props, game_name):
+def clean_manifest(props, game_name, midlet_fallback=None):
     props = dict(props)
     if not props.get("MIDlet-Name"):
         props["MIDlet-Name"] = game_name
     if not props.get("MIDlet-1"):
-        # try JAD/class discovery elsewhere; default entry
-        props["MIDlet-1"] = f"{game_name}, , Main"
+        props["MIDlet-1"] = f"{game_name}, , {midlet_fallback or 'GameMIDlet'}"
     return props
 
 
@@ -322,15 +321,31 @@ def prepare_game(url, slug, args):
                 f"MIDlet-1: {name}, , {mid}\n",
                 encoding="utf-8")
 
-    props = clean_manifest(props, name)
+    guessed_midlet = None
+    m1_parts = [x.strip() for x in props.get("MIDlet-1", "").split(",")]
+    if len(m1_parts) < 3 or not m1_parts[2]:
+        guessed_midlet = _guess_midlet_class(jsrc)
+    props = clean_manifest(props, name, guessed_midlet)
+    # write a synthetic manifest with MIDlet-1 so Cfg sees the guessed class
+    if guessed_midlet and manifest_path:
+        try:
+            txt = Path(manifest_path).read_text(encoding="latin1", errors="ignore")
+        except Exception:
+            txt = ""
+        if "MIDlet-1:" not in txt:
+            txt = txt.rstrip() + f"\nMIDlet-1: {name}, , {guessed_midlet}\n"
+            try:
+                Path(manifest_path).write_text(txt, encoding="latin1")
+            except Exception:
+                pass
     hint_w, hint_h, _ = screen_hint_from_props(props)
     if args.w and args.h:
         w, h = args.w, args.h
     else:
         w, h = hint_w, hint_h
     midlet = (props.get("MIDlet-1", "").split(",") + ["", "", ""])[2].strip()
-    if not midlet:
-        midlet = _guess_midlet_class(jsrc) or "GameMIDlet"
+    if not midlet or midlet == "Main" and guessed_midlet:
+        midlet = guessed_midlet or midlet or "GameMIDlet"
 
     # screenshot fallback for cover
     shot = None

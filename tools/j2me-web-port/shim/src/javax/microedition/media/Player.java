@@ -3,7 +3,7 @@ package javax.microedition.media;
 /**
  * Player MMAPI con estados UNREALIZED/REALIZED/PREFETCHED/STARTED.
  */
-public interface Player {
+public interface Player extends Controllable {
     int UNREALIZED = 100;
     int REALIZED = 200;
     int PREFETCHED = 300;
