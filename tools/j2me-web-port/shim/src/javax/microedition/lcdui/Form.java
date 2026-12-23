@@ -48,11 +48,6 @@ public class Form extends Screen {
         return append(new ImageItem(null, img, Item.LAYOUT_DEFAULT, str));
     }
 
-    public int append(Item item, int index) {
-        // not standard; harmless overload guard (never referenced by bytecode)
-        return append(item);
-    }
-
     public void deleteAll() {
         for (Item it : items) it.setOwner(null);
         items.clear();

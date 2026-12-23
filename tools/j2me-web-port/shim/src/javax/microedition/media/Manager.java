@@ -29,7 +29,6 @@ public final class Manager {
     }
 
     public static void playTone(int note, int duration, int volume) throws MediaException {
-        // tonos DTMF/juegos: no usados aquí
-        throw new MediaException("playTone no soportado");
+        // tonos simples: silencio (evita romper juegos que no capturan MediaException)
     }
 }

@@ -16,6 +16,7 @@ public interface Choice {
     int append(String stringPart, Image imagePart);
     void insert(int elementNum, String stringPart, Image imagePart);
     void delete(int elementNum);
+    void deleteAll();
     void set(int elementNum, String stringPart, Image imagePart);
     boolean isSelected(int elementNum);
     int getSelectedIndex();

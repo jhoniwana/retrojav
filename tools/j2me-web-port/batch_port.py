@@ -213,8 +213,9 @@ def git_commit_push(count, slugs):
     subprocess.run(["git", "add", "--"] + paths, cwd=str(ROOT), check=True)
     msg = f"Port {count} more J2ME games from MyAbandonware"
     c = subprocess.run(["git", "commit", "-m", msg], cwd=str(ROOT), capture_output=True, text=True)
-    if c.returncode != 0:
-        print(f"[batch] commit: {c.stdout.strip()} {c.stderr.strip()}", flush=True)
+    cout = (c.stdout or "") + (c.stderr or "")
+    if c.returncode != 0 and "nothing to commit" not in cout:
+        print(f"[batch] commit: {cout.strip()[:300]}", flush=True)
         return False
     r = subprocess.run(["git", "push", "origin", "main"], cwd=str(ROOT),
                        capture_output=True, text=True)

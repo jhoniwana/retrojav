@@ -58,6 +58,13 @@ public class TextField extends Item {
         return maxSize;
     }
 
+    public int getCaretPosition() {
+        return 0;
+    }
+
+    public void setCaretPosition(int position) {
+    }
+
     public int getConstraints() {
         return constraints;
     }

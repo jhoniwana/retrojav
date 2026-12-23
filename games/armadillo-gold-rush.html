@@ -71,8 +71,7 @@
     background: #0b1030;
     outline: none;
     touch-action: none;
-    border-radius: 8px;
-    box-shadow: 0 0 0 2px #1d2a5f, 0 8px 20px rgba(20, 35, 90, 0.28);
+    border-radius: 0;
   }
 
   /* ============ start screen (standalone open) ============ */
@@ -189,6 +188,7 @@
   #gamepad.on { display: flex; }
 
   .vbtn {
+    cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     flex-direction: column;
     box-sizing: border-box;
@@ -353,8 +353,7 @@
     }
     /* pantalla embutida en el cuerpo */
     body.pad-on #screen {
-      border-radius: 6px;
-      box-shadow: 0 0 0 1px #8fb2dd;
+      border-radius: 0;
     }
     #gamepad.on {
       --db: clamp(36px, 12vmin, 64px);
@@ -425,6 +424,62 @@
     .tk b { font-size: 13px; }
     .tk small { display: none; }
     .tk-star, .tk-hash { display: none; }
+  }
+
+  /* ---- EMBEDDED in the retrojav player: full-bleed game + floating controls ---- */
+  body.embed #stage { flex: 1 1 auto; }
+  body.embed.pad-on #stage { background: #000; }
+  body.embed.pad-on #stage::before { display: none; }
+  body.embed #screen { border: 0; }
+  body.embed #gamepad.on {
+    position: fixed; inset: 0;
+    display: block;
+    pointer-events: none;
+    background: none;
+    width: auto; height: auto; min-height: 0;
+    padding: 0; border: 0; box-shadow: none;
+    font-family: var(--font-pixel);
+    --db: clamp(28px, 10vmin, 48px);
+    --fire: clamp(50px, 16vmin, 78px);
+  }
+  body.embed #gamepad.on .vbtn { pointer-events: auto; }
+  body.embed #dpad {
+    position: absolute;
+    left: calc(8px + env(safe-area-inset-left));
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    background: rgba(232, 243, 255, 0.86);
+    padding: 4px;
+    border-radius: 12px;
+    box-shadow: 0 1px 0 #ffffff inset, 0 4px 12px rgba(40, 65, 140, 0.25);
+  }
+  body.embed .dbtn { border-radius: 8px; }
+  body.embed #firewrap {
+    position: absolute;
+    right: calc(10px + env(safe-area-inset-right));
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  body.embed .pad-softbar {
+    position: absolute;
+    top: calc(6px + env(safe-area-inset-top));
+    left: calc(6px + env(safe-area-inset-left));
+    width: auto;
+    flex-direction: row;
+    gap: 4px;
+    z-index: 2;
+  }
+  body.embed .sb {
+    width: auto; height: 28px; padding: 0 9px;
+    flex: 0 0 auto; border-radius: 999px;
+  }
+  body.embed .sb .dash { width: 16px; }
+  body.embed .sb.key-c { flex: 0 0 42px; height: 28px; font-size: 13px; }
+  body.embed .sb small { font-size: 9px; }
+  body.embed .pad-t9 { display: none; }
+  body.embed #fs-btn { display: none !important; }
+  body.embed #pad-toggle {
+    top: calc(6px + env(safe-area-inset-top));
+    right: calc(6px + env(safe-area-inset-right));
+    height: 30px; width: 34px; padding: 0;
   }
 </style>
 </head>
@@ -1951,6 +2006,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
     function initShell() {
         displayCanvas = $('screen');
         if (!displayCanvas) return;
+        // Embedded inside the catalog player iframe: use full-bleed game +
+        // floating overlay controls instead of the standalone phone layout.
+        try {
+            var embedParam = new URLSearchParams(location.search).get('embed') === '1';
+            if (embedParam || window.self !== window.top) document.body.classList.add('embed');
+        } catch (e) {
+            document.body.classList.add('embed');
+        }
         displayCanvas.width = W;
         displayCanvas.height = H;
         displayCtx = displayCanvas.getContext('2d');
@@ -2082,12 +2145,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
         var vw = holder.clientWidth || window.innerWidth;
         var vh = holder.clientHeight || window.innerHeight;
         if (!vw || !vh) { vw = window.innerWidth; vh = window.innerHeight; }
-        // Integer scale when there is room (crisp). Fractional on small screens
-        // to avoid wasting space.
+        // Fill the available stage exactly at the game's aspect ratio. No
+        // integer rounding: fractional scaling avoids letterboxing/cropping
+        // differences between games and screen sizes.
         var s = Math.min(vw / W, vh / H);
-        if (s >= 2) s = Math.floor(s);
         if (!isFinite(s) || s <= 0) s = 1;
-        s = Math.round(s * 100) / 100;
+        s = Math.round(s * 1000) / 1000;
         displayCanvas.style.width = (W * s) + 'px';
         displayCanvas.style.height = (H * s) + 'px';
         displayCanvas._cssScale = s;
@@ -2214,6 +2277,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
 
     var padEl = null;
     var padTouchKeys = {};   // identifier -> tecla que sostiene ese dedo
+    var padMouseKey = 0;     // tecla sostenida con el ratón (PC)
+    var lastTouchAt = 0;
     var padRefs = {};        // tecla -> nº de dedos que la sostienen
     var padRep = {};         // tecla -> temporizadores de auto-repetición
 
@@ -2279,6 +2344,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
         if (!padEl) return;
         var held = {};
         for (var id in padTouchKeys) held[padTouchKeys[id]] = true;
+        if (padMouseKey) held[padMouseKey] = true;
         var btns = padEl.querySelectorAll('.vbtn');
         for (var i = 0; i < btns.length; i++) {
             var k = parseInt(btns[i].getAttribute('data-k'), 10);
@@ -2290,6 +2356,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
         for (var id in padTouchKeys) {
             if (padTouchKeys[id]) padUp(padTouchKeys[id]);
             delete padTouchKeys[id];
+        }
+        if (padMouseKey) {
+            padUp(padMouseKey);
+            padMouseKey = 0;
         }
         padRepaint();
     }
@@ -2317,6 +2387,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
 
         function padEv(e) {
             e.preventDefault();
+            lastTouchAt = Date.now();
             var end = (e.type === 'touchend' || e.type === 'touchcancel');
             var ts = e.changedTouches;
             for (var i = 0; i < ts.length; i++) {
@@ -2329,6 +2400,43 @@ if (typeof module !== 'undefined' && module.exports) module.exports = C4DSynth;
         padEl.addEventListener('touchcancel', padEv, { passive: false });
         // sin menú contextual ni selección al mantener pulsado
         padEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+        // PC: botones del teclado virtual clicables con ratón (mantener pulsado
+        // también repite, igual que con el dedo).
+        function padBtnEl(target) {
+            var el = target;
+            while (el && el !== padEl) {
+                if (el.classList && el.classList.contains('vbtn')) return el;
+                el = el.parentElement;
+            }
+            return null;
+        }
+        padEl.addEventListener('mousedown', function (e) {
+            if (e.button !== 0 || Date.now() - lastTouchAt < 800) return;
+            var el = padBtnEl(e.target);
+            if (!el) return;
+            e.preventDefault();
+            var k = parseInt(el.getAttribute('data-k'), 10);
+            if (isNaN(k) || !k) return;
+            if (padMouseKey) padUp(padMouseKey);
+            padMouseKey = k;
+            padDown(k);
+            padRepaint();
+        });
+        window.addEventListener('mouseup', function (e) {
+            if (!padMouseKey) return;
+            e.preventDefault();
+            padUp(padMouseKey);
+            padMouseKey = 0;
+            padRepaint();
+        });
+        window.addEventListener('blur', function () {
+            if (padMouseKey) {
+                padUp(padMouseKey);
+                padMouseKey = 0;
+                padRepaint();
+            }
+        });
 
         var tgl = $('pad-toggle');
         if (tgl) tgl.addEventListener('click', function () {

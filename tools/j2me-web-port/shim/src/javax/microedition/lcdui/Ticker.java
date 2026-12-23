@@ -15,7 +15,11 @@ public class Ticker {
         return text;
     }
 
-    public void setText(String s) {
+    public void setString(String s) {
         this.text = s == null ? "" : s;
+    }
+
+    public void setText(String s) {
+        setString(s);
     }
 }

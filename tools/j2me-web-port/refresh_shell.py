@@ -5,6 +5,7 @@ without recompiling their TeaVM bytecode.
 Usage: python3 tools/j2me-web-port/refresh_shell.py games/*.html
 """
 import base64
+import json
 import os
 import re
 import sys
@@ -53,6 +54,32 @@ def refresh(path):
     screen_h = int(canvas.group(2)) if canvas else (int(h.group(1)) if h else 320)
     head = render_shell(game_name, game_title, screen_w, screen_h)
     head = head[:head.index("<script>/*__RESOURCES__*/</script>")]
+
+    # Inject W/H/name globals for older builds that didn't embed them.
+    if (not re.search(r"window\.SCREEN_W\s*=\s*\d+", tail)
+            or not re.search(r"window\.GAME_NAME\s*=", tail)):
+        globals_js = (
+            "<script>"
+            f"window.GAME_NAME={json.dumps(game_name)};"
+            f"window.SCREEN_W={screen_w};window.SCREEN_H={screen_h};"
+            "</script>\n"
+        )
+        tail = globals_js + tail
+
+    # Keep the embedded runtime bridge (RMS namespacing, FPS cap, save hooks)
+    # in sync with glue/boot.js when refreshing existing games.
+    try:
+        with open(os.path.join(HERE, "glue", "boot.js"), encoding="utf-8") as f:
+            boot_src = f.read().strip()
+        pos = tail.find("var C4DJ = window.C4DJ")
+        if pos >= 0:
+            s0 = tail.rfind("<script>", 0, pos)
+            s1 = tail.find("</script>", pos)
+            if s0 >= 0 and s1 >= 0:
+                tail = tail[:s0] + "<script>\n" + boot_src + "\n" + tail[s1:]
+    except Exception as e:
+        print(f"[refresh] boot update skipped: {e}", file=sys.stderr)
+
     with open(path, "w", encoding="utf-8") as f:
         f.write(head + tail)
     print(f"[refresh] {path}: {game_name} ({screen_w}x{screen_h})")

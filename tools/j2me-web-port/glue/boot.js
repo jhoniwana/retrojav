@@ -608,6 +608,14 @@
     function initShell() {
         displayCanvas = $('screen');
         if (!displayCanvas) return;
+        // Embedded inside the catalog player iframe: use full-bleed game +
+        // floating overlay controls instead of the standalone phone layout.
+        try {
+            var embedParam = new URLSearchParams(location.search).get('embed') === '1';
+            if (embedParam || window.self !== window.top) document.body.classList.add('embed');
+        } catch (e) {
+            document.body.classList.add('embed');
+        }
         displayCanvas.width = W;
         displayCanvas.height = H;
         displayCtx = displayCanvas.getContext('2d');
@@ -739,12 +747,12 @@
         var vw = holder.clientWidth || window.innerWidth;
         var vh = holder.clientHeight || window.innerHeight;
         if (!vw || !vh) { vw = window.innerWidth; vh = window.innerHeight; }
-        // Integer scale when there is room (crisp). Fractional on small screens
-        // to avoid wasting space.
+        // Fill the available stage exactly at the game's aspect ratio. No
+        // integer rounding: fractional scaling avoids letterboxing/cropping
+        // differences between games and screen sizes.
         var s = Math.min(vw / W, vh / H);
-        if (s >= 2) s = Math.floor(s);
         if (!isFinite(s) || s <= 0) s = 1;
-        s = Math.round(s * 100) / 100;
+        s = Math.round(s * 1000) / 1000;
         displayCanvas.style.width = (W * s) + 'px';
         displayCanvas.style.height = (H * s) + 'px';
         displayCanvas._cssScale = s;
@@ -871,6 +879,8 @@
 
     var padEl = null;
     var padTouchKeys = {};   // identifier -> tecla que sostiene ese dedo
+    var padMouseKey = 0;     // tecla sostenida con el ratón (PC)
+    var lastTouchAt = 0;
     var padRefs = {};        // tecla -> nº de dedos que la sostienen
     var padRep = {};         // tecla -> temporizadores de auto-repetición
 
@@ -936,6 +946,7 @@
         if (!padEl) return;
         var held = {};
         for (var id in padTouchKeys) held[padTouchKeys[id]] = true;
+        if (padMouseKey) held[padMouseKey] = true;
         var btns = padEl.querySelectorAll('.vbtn');
         for (var i = 0; i < btns.length; i++) {
             var k = parseInt(btns[i].getAttribute('data-k'), 10);
@@ -947,6 +958,10 @@
         for (var id in padTouchKeys) {
             if (padTouchKeys[id]) padUp(padTouchKeys[id]);
             delete padTouchKeys[id];
+        }
+        if (padMouseKey) {
+            padUp(padMouseKey);
+            padMouseKey = 0;
         }
         padRepaint();
     }
@@ -974,6 +989,7 @@
 
         function padEv(e) {
             e.preventDefault();
+            lastTouchAt = Date.now();
             var end = (e.type === 'touchend' || e.type === 'touchcancel');
             var ts = e.changedTouches;
             for (var i = 0; i < ts.length; i++) {
@@ -986,6 +1002,43 @@
         padEl.addEventListener('touchcancel', padEv, { passive: false });
         // sin menú contextual ni selección al mantener pulsado
         padEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+        // PC: botones del teclado virtual clicables con ratón (mantener pulsado
+        // también repite, igual que con el dedo).
+        function padBtnEl(target) {
+            var el = target;
+            while (el && el !== padEl) {
+                if (el.classList && el.classList.contains('vbtn')) return el;
+                el = el.parentElement;
+            }
+            return null;
+        }
+        padEl.addEventListener('mousedown', function (e) {
+            if (e.button !== 0 || Date.now() - lastTouchAt < 800) return;
+            var el = padBtnEl(e.target);
+            if (!el) return;
+            e.preventDefault();
+            var k = parseInt(el.getAttribute('data-k'), 10);
+            if (isNaN(k) || !k) return;
+            if (padMouseKey) padUp(padMouseKey);
+            padMouseKey = k;
+            padDown(k);
+            padRepaint();
+        });
+        window.addEventListener('mouseup', function (e) {
+            if (!padMouseKey) return;
+            e.preventDefault();
+            padUp(padMouseKey);
+            padMouseKey = 0;
+            padRepaint();
+        });
+        window.addEventListener('blur', function () {
+            if (padMouseKey) {
+                padUp(padMouseKey);
+                padMouseKey = 0;
+                padRepaint();
+            }
+        });
 
         var tgl = $('pad-toggle');
         if (tgl) tgl.addEventListener('click', function () {

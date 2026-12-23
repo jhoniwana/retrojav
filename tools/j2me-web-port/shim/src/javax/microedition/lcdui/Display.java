@@ -120,6 +120,26 @@ public final class Display {
         if (r != null) EventPump.INSTANCE.post(r);
     }
 
+    public boolean flashBacklight(int duration) {
+        return false;
+    }
+
+    public boolean isColor() {
+        return true;
+    }
+
+    public int numColors() {
+        return 65536;
+    }
+
+    public int getColorCount() {
+        return 65536;
+    }
+
+    public int getNumAlphaLevels() {
+        return 256;
+    }
+
     /** Vibración del teléfono (si el navegador la soporta). */
     public boolean vibrate(int duration) {
         try {

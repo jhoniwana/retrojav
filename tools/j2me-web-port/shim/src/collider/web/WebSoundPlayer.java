@@ -11,6 +11,7 @@ import javax.microedition.media.Controllable;
 import javax.microedition.media.MediaException;
 import javax.microedition.media.Player;
 import javax.microedition.media.PlayerListener;
+import javax.microedition.media.control.MIDIControl;
 import javax.microedition.media.control.ToneControl;
 import javax.microedition.media.control.VolumeControl;
 import org.teavm.jso.JSBody;
@@ -126,8 +127,25 @@ public abstract class WebSoundPlayer implements Player, Controllable {
         public void setSequence(byte[] seq, int off, int len) { }
     }
 
+    private static final class MidiCtl implements MIDIControl {
+        public boolean isBankQuerySupported() { return false; }
+        public int[] getBankList(boolean custom) { return new int[0]; }
+        public int getProgram(int bank, int program, int channel) { return 0; }
+        public int[] getProgramList(int bank) { return new int[0]; }
+        public String getProgramName(int bank, int program, int channel) { return ""; }
+        public String getKeyName(int bank, int program, int key) { return ""; }
+        public void sendKey(int key, int channel) { }
+        public void sendControlChange(int control, int value, int channel) { }
+        public void sendProgramChange(int bank, int program, int channel) { }
+        public int getChannelVolume(int channel) { return 100; }
+        public void setChannelVolume(int channel, int volume) { }
+        public int[] getChannelVolumes() { return new int[16]; }
+        public void setProgram(int bank, int program, int channel) { }
+    }
+
     private final VolumeControl volumeControl = new VolCtl();
     private final ToneControl toneControl = new ToneCtl();
+    private final MIDIControl midiControl = new MidiCtl();
 
     @Override
     public Control getControl(String controlType) {
@@ -135,12 +153,13 @@ public abstract class WebSoundPlayer implements Player, Controllable {
         String t = controlType.toLowerCase();
         if (t.endsWith("volumecontrol")) return volumeControl;
         if (t.endsWith("tonecontrol")) return toneControl;
+        if (t.endsWith("midicontrol")) return midiControl;
         return null;
     }
 
     @Override
     public Control[] getControls() {
-        return new Control[]{volumeControl, toneControl};
+        return new Control[]{volumeControl, toneControl, midiControl};
     }
 
     /** Nombre único de la instancia para el lado JS. */

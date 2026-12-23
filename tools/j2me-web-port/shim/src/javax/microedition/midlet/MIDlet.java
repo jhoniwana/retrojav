@@ -24,6 +24,10 @@ public abstract class MIDlet {
         return collider.web.Cfg.getAppProperty(key);
     }
 
+    public final int checkPermission(String permission) {
+        return 0;
+    }
+
     /** Petición de URL externa (el juego la usa para enlaces; se ignora). */
     public final boolean platformRequest(String url) {
         try {

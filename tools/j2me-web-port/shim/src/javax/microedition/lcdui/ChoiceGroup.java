@@ -40,6 +40,13 @@ public class ChoiceGroup extends Item implements Choice {
         Display.refresh();
     }
 
+    public void deleteAll() {
+        strings.clear();
+        images.clear();
+        selected.clear();
+        Display.refresh();
+    }
+
     public void set(int elementNum, String stringPart, Image imagePart) {
         strings.set(elementNum, stringPart == null ? "" : stringPart);
         images.set(elementNum, imagePart);

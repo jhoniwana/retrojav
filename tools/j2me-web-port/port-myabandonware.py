@@ -223,6 +223,61 @@ def _guess_midlet_class(root: Path):
     return None
 
 
+def extract_metadata(page_html, fallback_genre=None):
+    """Read JSON-LD VideoGame metadata (developer, publisher, year, genre)."""
+    out = {"genre": None, "year": None, "developer": None, "publisher": None}
+    for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', page_html, re.S):
+        try:
+            data = json.loads(m.group(1))
+        except Exception:
+            continue
+        if isinstance(data, dict) and data.get("@type") == "VideoGame":
+            def first(v):
+                if isinstance(v, list):
+                    return first(v[0]) if v else ""
+                if isinstance(v, dict):
+                    return v.get("name", "") or ""
+                return str(v or "")
+            out["developer"] = first(data.get("author")) or None
+            out["publisher"] = first(data.get("publisher")) or None
+            out["year"] = str(data.get("datePublished", ""))[:4] or None
+            out["genre"] = first(data.get("genre")) or None
+            break
+    if not out["genre"] and fallback_genre:
+        out["genre"] = fallback_genre
+    return out
+
+
+def normalize_genre(g):
+    g = (g or "Action").split("/")[0].strip()
+    gl = g.lower()
+    if "racing" in gl:
+        return "Racing"
+    if "role-play" in gl or "(rpg)" in gl or gl == "rpg":
+        return "RPG"
+    if "shoot" in gl:
+        return "Shooter"
+    if "platform" in gl:
+        return "Platformer"
+    if "fight" in gl:
+        return "Fighting"
+    if "puzzle" in gl:
+        return "Puzzle"
+    if "adventure" in gl:
+        return "Adventure"
+    if "simulation" in gl:
+        return "Simulation"
+    if "sport" in gl:
+        return "Sports"
+    if "strateg" in gl:
+        return "Strategy"
+    if "arcade" in gl:
+        return "Arcade"
+    if "action" in gl:
+        return "Action"
+    return g[:16] if g else "Action"
+
+
 def prepare_game(url, slug, args):
     """Download + extract + inspect. Returns dict with jsrc, manifest path, props, etc."""
     page, _ = fetch(url)
@@ -252,6 +307,14 @@ def prepare_game(url, slug, args):
     pm = re.search(r'Published by ([^.,]+)', meta_desc)
     if pm:
         pub = pm.group(1).strip()
+    ld = extract_metadata(page_html, genre)
+    if ld.get("genre"):
+        genre = ld["genre"]
+    if ld.get("year"):
+        year = ld["year"]
+    if ld.get("publisher"):
+        pub = ld["publisher"]
+    dev = ld.get("developer")
 
     cands = j2me_downloads(page_html)
     dl = pick_download(cands)
@@ -366,6 +429,7 @@ def prepare_game(url, slug, args):
         "meta_desc": meta_desc,
         "meta_year": year,
         "meta_publisher": pub,
+        "meta_developer": dev,
     }
 
 
@@ -510,17 +574,16 @@ def _icon(name):
 
 def catalog_entry(pack, desc=None, genre=None, controls=None, icon=None):
     if desc is None:
-        bits = []
-        if pack.get("meta_year"):
-            bits.append(pack["meta_year"])
+        g0 = (pack.get("meta_genre") or "Arcade")
+        gshort = re.split(r"\s*/\s*", g0)[0].strip() or "Arcade"
         if pack.get("meta_publisher"):
-            bits.append("by " + pack["meta_publisher"])
-        desc = " ".join(bits).strip() or "Classic J2ME mobile game"
+            desc = f"{gshort} game by {pack['meta_publisher']}"
+        else:
+            desc = f"{gshort} J2ME game"
         if len(desc) > 64:
             desc = desc[:61].rstrip() + "..."
     if genre is None:
-        g = pack.get("meta_genre") or "Arcade"
-        genre = re.split(r"\s*/\s*", g)[0].strip() or "Arcade"
+        genre = normalize_genre(pack.get("meta_genre") or "Action")
     if len(genre) > 16:
         genre = "Action"
     if controls is None:
@@ -534,8 +597,15 @@ def catalog_entry(pack, desc=None, genre=None, controls=None, icon=None):
         "aspect": _aspect(pack["w"], pack["h"]),
         "cover": f"covers/{pack['slug']}.png",
         "icon": icon or _icon(pack["name"]),
+        "year": pack.get("meta_year"),
+        "developer": pack.get("meta_developer"),
+        "publisher": pack.get("meta_publisher"),
+        "source": pack.get("url"),
         "controls": controls,
     }
+    for k in ("year", "developer", "publisher", "source"):
+        if not entry.get(k):
+            entry.pop(k, None)
     return entry
 
 
@@ -546,6 +616,10 @@ def catalog_entry_js(entry):
         f'    desc: {json.dumps(entry["desc"], ensure_ascii=False)}, genre: {json.dumps(entry["genre"], ensure_ascii=False)},\n'
         f'    res: {json.dumps(entry["res"], ensure_ascii=False)}, aspect: {json.dumps(entry["aspect"])},\n'
         f'    cover: {json.dumps(entry["cover"])}, icon: {json.dumps(entry["icon"])},\n'
+        + "".join(
+            f'    {k}: {json.dumps(entry[k], ensure_ascii=False)},\n'
+            for k in ("year", "developer", "publisher", "source") if entry.get(k)
+        ) +
         f'    controls: {json.dumps(entry["controls"], ensure_ascii=False)}\n'
         "  }"
     )

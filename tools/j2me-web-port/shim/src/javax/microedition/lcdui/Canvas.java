@@ -185,6 +185,10 @@ public abstract class Canvas extends Displayable {
         else keyStates &= ~mask;
     }
 
+    public boolean isDoubleBuffered() {
+        return true;
+    }
+
     public boolean hasPointerEvents() {
         return true;
     }

@@ -4,20 +4,21 @@
    HOW TO ADD A REAL GAME (the only two steps):
      1. drop the ported HTML into games/ and the cover into covers/
      2. add one entry to GAMES below (name, url, cover, desc,
-        genre, res, aspect, controls) — the grid, the player and
-        the start screen update themselves.
+        genre, res, aspect, controls, plus optional credits:
+        year, developer, publisher, source) — the category grid,
+        the player and the start screen update themselves.
    ============================================================ */
 "use strict";
 
 const SITE = ""; // empty = relative paths (works on GitHub Pages and locally)
 
 const GAMES = [
-  /* ---- real games ---- */
+  /* ---- games (field order: name, url, desc, genre, res, aspect, cover, icon, credits/source, controls) ---- */
   {
     name: "Collider 4D",
     url: SITE + "games/collider-4d.html",
     desc: "3D corridor shooter, J2ME style",
-    genre: "Action",
+    genre: "Shooter",
     res: "320×240",
     aspect: "4 / 3",
     cover: "covers/collider-4d-cover.png",
@@ -36,164 +37,346 @@ const GAMES = [
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter to jump"
   },
   {
-    name: "Pac-Mania", url: SITE + "games/pac-mania.html",
-    desc: "Maze-chomping arcade classic", genre: "Arcade",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/pac-mania.png", icon: "PM",
+    name: "Pac-Mania",
+    url: SITE + "games/pac-mania.html",
+    desc: "Maze-chomping arcade classic",
+    genre: "Arcade",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/pac-mania.png",
+    icon: "PM",
+    year: "1991",
+    developer: "Namco Limited",
+    publisher: "Tengen Inc.",
+    source: "https://www.myabandonware.com/game/pac-mania-5nq",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Lemmings", url: SITE + "games/lemmings.html",
-    desc: "Classic J2ME mobile game", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/lemmings.png", icon: "LE",
+    name: "Lemmings",
+    url: SITE + "games/lemmings.html",
+    desc: "Puzzle game by Psygnosis Limited",
+    genre: "Puzzle",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/lemmings.png",
+    icon: "LE",
+    year: "1991",
+    developer: "DMA Design Limited",
+    publisher: "Psygnosis Limited",
+    source: "https://www.myabandonware.com/game/lemmings-16x",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Feeding Frenzy", url: SITE + "games/feeding-frenzy.html",
-    desc: "Classic J2ME mobile game", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/feeding-frenzy.png", icon: "FF",
+    name: "Feeding Frenzy",
+    url: SITE + "games/feeding-frenzy.html",
+    desc: "Arcade game by GameHouse, Inc.",
+    genre: "Arcade",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/feeding-frenzy.png",
+    icon: "FF",
+    year: "2004",
+    developer: "Sprout Games, LLC",
+    publisher: "GameHouse, Inc.",
+    source: "https://www.myabandonware.com/game/feeding-frenzy-g24",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Metal Gear", url: SITE + "games/metal-gear.html",
-    desc: "1987 by Konami Industry Co", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/metal-gear.png", icon: "MG",
+    name: "Metal Gear",
+    url: SITE + "games/metal-gear.html",
+    desc: "Action game by Konami Industry Co. Ltd.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/metal-gear.png",
+    icon: "MG",
+    year: "1987",
+    developer: "Konami Industry Co. Ltd.",
+    publisher: "Konami Industry Co. Ltd.",
+    source: "https://www.myabandonware.com/game/metal-gear-qlq",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Wonder Zoo", url: SITE + "games/wonder-zoo.html",
-    desc: "Classic J2ME mobile game", genre: "Simulation",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/wonder-zoo.png", icon: "WZ",
+    name: "Wonder Zoo",
+    url: SITE + "games/wonder-zoo.html",
+    desc: "Simulation game by Gameloft S.A.",
+    genre: "Simulation",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/wonder-zoo.png",
+    icon: "WZ",
+    year: "2012",
+    developer: "Gameloft Madrid S.L.U.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/wonder-zoo-vf9",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Gauntlet", url: SITE + "games/gauntlet.html",
-    desc: "1988 by Mindscape", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/gauntlet.png", icon: "GA",
+    name: "Gauntlet",
+    url: SITE + "games/gauntlet.html",
+    desc: "Action game by Mindscape, Inc.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/gauntlet.png",
+    icon: "GA",
+    year: "1988",
+    developer: "Atari Games Corporation",
+    publisher: "Mindscape, Inc.",
+    source: "https://www.myabandonware.com/game/gauntlet-g6",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Ghouls 'N Ghosts", url: SITE + "games/ghouls-n-ghosts.html",
-    desc: "Classic J2ME mobile game", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/ghouls-n-ghosts.png", icon: "GN",
+    name: "Ghouls 'N Ghosts",
+    url: SITE + "games/ghouls-n-ghosts.html",
+    desc: "Action game by SEGA Enterprises Ltd.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/ghouls-n-ghosts.png",
+    icon: "GN",
+    year: "1989",
+    developer: "Capcom Co., Ltd.",
+    publisher: "SEGA Enterprises Ltd.",
+    source: "https://www.myabandonware.com/game/ghouls-n-ghosts-64h",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "PaperBoy", url: SITE + "games/paperboy.html",
-    desc: "Classic J2ME mobile game", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/paperboy.png", icon: "PA",
+    name: "PaperBoy",
+    url: SITE + "games/paperboy.html",
+    desc: "Arcade game by Mindscape, Inc.",
+    genre: "Arcade",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/paperboy.png",
+    icon: "PA",
+    year: "1988",
+    developer: "Atari, Inc.",
+    publisher: "Mindscape, Inc.",
+    source: "https://www.myabandonware.com/game/paperboy-ht",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "R-Type", url: SITE + "games/r-type.html",
-    desc: "Classic J2ME mobile game", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/r-type.png", icon: "RT",
+    name: "R-Type",
+    url: SITE + "games/r-type.html",
+    desc: "Shooter game by Electric Dreams Software",
+    genre: "Shooter",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/r-type.png",
+    icon: "RT",
+    year: "1988",
+    developer: "Irem Corp.",
+    publisher: "Electric Dreams Software",
+    source: "https://www.myabandonware.com/game/r-type-50t",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Immortals", url: SITE + "games/immortals.html",
-    desc: "Classic J2ME mobile game", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/immortals.png", icon: "IM",
+    name: "Immortals",
+    url: SITE + "games/immortals.html",
+    desc: "Action game by Gameloft S.A.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/immortals.png",
+    icon: "IM",
+    year: "2011",
+    developer: "Gameloft Software Shanghai Ltd.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/immortals-w77",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Lemonade Tycoon", url: SITE + "games/lemonade-tycoon.html",
-    desc: "Classic J2ME mobile game", genre: "Simulation",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/lemonade-tycoon.png", icon: "LT",
+    name: "Lemonade Tycoon",
+    url: SITE + "games/lemonade-tycoon.html",
+    desc: "Simulation game by Brøderbund Software, Inc.",
+    genre: "Simulation",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/lemonade-tycoon.png",
+    icon: "LT",
+    year: "2003",
+    developer: "Hexacto Games Inc.",
+    publisher: "Brøderbund Software, Inc.",
+    source: "https://www.myabandonware.com/game/lemonade-tycoon-c4f",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Predators", url: SITE + "games/predators.html",
-    desc: "Classic J2ME mobile game", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/predators.png", icon: "PR",
+    name: "Predators",
+    url: SITE + "games/predators.html",
+    desc: "Action game by Gameloft S.A.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/predators.png",
+    icon: "PR",
+    year: "2010",
+    developer: "Gameloft Software Beijing Ltd.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/predators-w24",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Assassin's Creed: Brotherhood", url: SITE + "games/assassin-s-creed-brotherhood.html",
-    desc: "Classic J2ME mobile game", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/assassin-s-creed-brotherhood.png", icon: "AS",
+    name: "Assassin's Creed: Brotherhood",
+    url: SITE + "games/assassin-s-creed-brotherhood.html",
+    desc: "Action game by Gameloft S.A.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/assassin-s-creed-brotherhood.png",
+    icon: "AS",
+    year: "2010",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/assassin-s-creed-brotherhood-w1w",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Darkest Fear", url: SITE + "games/darkest-fear.html",
-    desc: "Classic J2ME mobile game", genre: "Adventure",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/darkest-fear.png", icon: "DF",
+    name: "Darkest Fear",
+    url: SITE + "games/darkest-fear.html",
+    desc: "Adventure game by MFORMA Group Inc.",
+    genre: "Adventure",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/darkest-fear.png",
+    icon: "DF",
+    year: "2005",
+    developer: "Rovio Mobile Oy",
+    publisher: "MFORMA Group Inc.",
+    source: "https://www.myabandonware.com/game/darkest-fear-wc1",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Lode Runner", url: SITE + "games/lode-runner.html",
-    desc: "Classic J2ME mobile game", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/lode-runner.png", icon: "LR",
+    name: "Lode Runner",
+    url: SITE + "games/lode-runner.html",
+    desc: "Puzzle game by Brøderbund Software, Inc.",
+    genre: "Puzzle",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/lode-runner.png",
+    icon: "LR",
+    year: "1987",
+    publisher: "Brøderbund Software, Inc.",
+    source: "https://www.myabandonware.com/game/lode-runner-xt",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Midnight Pool", url: SITE + "games/midnight-pool.html",
-    desc: "Classic J2ME mobile game", genre: "Sports",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/midnight-pool.png", icon: "MP",
+    name: "Midnight Pool",
+    url: SITE + "games/midnight-pool.html",
+    desc: "Sports game by Gameloft S.A.",
+    genre: "Sports",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/midnight-pool.png",
+    icon: "MP",
+    year: "2005",
+    developer: "Gameloft Divertissements Inc.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/midnight-pool-w4k",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Speed Buggy", url: SITE + "games/speed-buggy.html",
-    desc: "Classic J2ME mobile game", genre: "Racing",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/speed-buggy.png", icon: "SB",
+    name: "Speed Buggy",
+    url: SITE + "games/speed-buggy.html",
+    desc: "Racing game by Elite Systems Ltd.",
+    genre: "Racing",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/speed-buggy.png",
+    icon: "SB",
+    year: "1987",
+    developer: "Tatsumi Electronics Co., Ltd.",
+    publisher: "Elite Systems Ltd.",
+    source: "https://www.myabandonware.com/game/speed-buggy-6az",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Bubble Bobble", url: SITE + "games/bubble-bobble.html",
-    desc: "Classic J2ME mobile game", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/bubble-bobble.png", icon: "BB",
+    name: "Bubble Bobble",
+    url: SITE + "games/bubble-bobble.html",
+    desc: "Arcade game by Taito Software Inc.",
+    genre: "Arcade",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/bubble-bobble.png",
+    icon: "BB",
+    year: "1988",
+    developer: "Taito Corporation",
+    publisher: "Taito Software Inc.",
+    source: "https://www.myabandonware.com/game/bubble-bobble-m4",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Final Fantasy", url: SITE + "games/final-fantasy.html",
-    desc: "Classic J2ME mobile game", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/final-fantasy.png", icon: "FF",
+    name: "Final Fantasy",
+    url: SITE + "games/final-fantasy.html",
+    desc: "RPG game by Micro Cabin Corp.",
+    genre: "RPG",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/final-fantasy.png",
+    icon: "FF",
+    year: "1989",
+    developer: "Square Co., Ltd.",
+    publisher: "Micro Cabin Corp.",
+    source: "https://www.myabandonware.com/game/final-fantasy-9rk",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Little Big City", url: SITE + "games/little-big-city.html",
-    desc: "Classic J2ME mobile game", genre: "Simulation",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/little-big-city.png", icon: "LB",
+    name: "Little Big City",
+    url: SITE + "games/little-big-city.html",
+    desc: "Simulation game by Gameloft S.A.",
+    genre: "Simulation",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/little-big-city.png",
+    icon: "LB",
+    year: "2012",
+    developer: "Gameloft Co., Ltd.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/little-big-city-w58",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Nowhere", url: SITE + "games/nowhere.html",
-    desc: "Classic J2ME mobile game", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/nowhere.png", icon: "NO",
+    name: "Nowhere",
+    url: SITE + "games/nowhere.html",
+    desc: "Action game by In-Fusio",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/nowhere.png",
+    icon: "NO",
+    year: "2007",
+    developer: "Devalley Entertainment",
+    publisher: "In-Fusio",
+    source: "https://www.myabandonware.com/game/nowhere-w3p",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Prince of Persia: The Forgotten Sands", url: SITE + "games/prince-of-persia-the-forgotten-sands.html",
-    desc: "2010 by Gameloft S", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/prince-of-persia-the-forgotten-sands.png", icon: "PO",
+    name: "Prince of Persia: The Forgotten Sands",
+    url: SITE + "games/prince-of-persia-the-forgotten-sands.html",
+    desc: "Action game by Gameloft S.A.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/prince-of-persia-the-forgotten-sands.png",
+    icon: "PO",
+    year: "2010",
+    developer: "Gameloft Software Beijing Ltd.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/prince-of-persia-the-forgotten-sands-w26",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   },
   {
-    name: "Zombie Infection 2", url: SITE + "games/zombie-infection-2.html",
-    desc: "Classic J2ME mobile game", genre: "Action",
-    res: "240×320", aspect: "3 / 4",
-    cover: "covers/zombie-infection-2.png", icon: "ZI",
+    name: "Zombie Infection 2",
+    url: SITE + "games/zombie-infection-2.html",
+    desc: "Action game by Gameloft S.A.",
+    genre: "Action",
+    res: "240×320",
+    aspect: "3 / 4",
+    cover: "covers/zombie-infection-2.png",
+    icon: "ZI",
+    year: "2010",
+    developer: "Gameloft Software Shanghai Ltd.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/zombie-infection-2-vef",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   }
 ];
@@ -219,14 +402,15 @@ function coverHTML(game, extraCls) {
 }
 
 /* ---------- catalog ---------- */
-function renderCatalog() {
-  const q = $("search").value.trim().toLowerCase();
-  const items = GAMES
-    .map((game, index) => ({ game, index }))
-    .filter(({ game }) =>
-      (game.name + " " + game.genre + " " + game.desc).toLowerCase().includes(q));
+const CATEGORY_ORDER = [
+  "Action", "Arcade", "Puzzle", "Shooter", "Racing", "Sports",
+  "Simulation", "Adventure", "RPG", "Strategy", "Fighting", "Platformer", "Other"
+];
+let activeCategory = "All";
 
-  $("game-list").innerHTML = items.map(({ game, index }) => `
+function gameCardHTML(game, index) {
+  const credit = [game.year, game.publisher || game.developer].filter(Boolean).join(" · ");
+  return `
     <a class="game-card" href="#game-${index + 1}">
       ${coverHTML(game, "game-cover")}
       <span class="play-chip">
@@ -236,14 +420,58 @@ function renderCatalog() {
       <div class="game-meta">
         <b class="gm-name">${esc(game.name)}</b>
         <span class="gm-desc">${esc(game.desc)}</span>
+        ${credit ? `<span class="gm-credit">${esc(credit)}</span>` : ""}
         <div class="gm-tags">
           <span class="pill pill-cyan">${esc(game.genre)}</span>
           <span class="pill gm-res">${esc(game.res || "J2ME")}</span>
         </div>
       </div>
-    </a>`).join("");
+    </a>`;
+}
 
-  $("empty").classList.toggle("show", items.length === 0);
+function categorySort(a, b) {
+  const ia = CATEGORY_ORDER.indexOf(a), ib = CATEGORY_ORDER.indexOf(b);
+  return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+}
+
+function renderCatalog() {
+  const q = $("search").value.trim().toLowerCase();
+  const all = GAMES
+    .map((game, index) => ({ game, index }))
+    .filter(({ game }) =>
+      (game.name + " " + game.genre + " " + game.desc + " " +
+       (game.publisher || "") + " " + (game.developer || "") + " " +
+       (game.year || "")).toLowerCase().includes(q));
+
+  const categories = [...new Set(all.map(({ game }) => game.genre || "Other"))].sort(categorySort);
+  if (activeCategory !== "All" && !categories.includes(activeCategory)) activeCategory = "All";
+
+  const counts = {};
+  for (const { game } of all) counts[game.genre || "Other"] = (counts[game.genre || "Other"] || 0) + 1;
+  $("cat-bar").innerHTML = [
+    `<button type="button" class="cat-chip${activeCategory === "All" ? " active" : ""}" data-cat="All" role="tab" aria-selected="${activeCategory === "All"}">All <span>${all.length}</span></button>`,
+    ...categories.map((cat) =>
+      `<button type="button" class="cat-chip${activeCategory === cat ? " active" : ""}" data-cat="${esc(cat)}" role="tab" aria-selected="${activeCategory === cat}">${esc(cat)} <span>${counts[cat]}</span></button>`)
+  ].join("");
+
+  const shown = activeCategory === "All"
+    ? all
+    : all.filter(({ game }) => (game.genre || "Other") === activeCategory);
+  const groups = [...new Set(shown.map(({ game }) => game.genre || "Other"))].sort(categorySort);
+
+  $("game-list").innerHTML = groups.map((cat) => {
+    const items = shown.filter(({ game }) => (game.genre || "Other") === cat);
+    return `<section class="cat-group">
+      <div class="cat-heading">
+        <h3>${esc(cat)}</h3>
+        <span class="pill pill-cyan">${items.length} ${items.length === 1 ? "game" : "games"}</span>
+      </div>
+      <div class="game-grid">${items.map(({ game, index }) => gameCardHTML(game, index)).join("")}</div>
+    </section>`;
+  }).join("");
+
+  $("empty").classList.toggle("show", shown.length === 0);
+  $("cat-bar").style.display = all.length ? "" : "none";
   $("game-count").textContent = GAMES.length + (GAMES.length === 1 ? " game" : " games");
   $("stat-games").textContent = String(GAMES.length);
 }
@@ -254,7 +482,10 @@ let currentGame = null;
 function launchUrl(game, skipBoot) {
   if (!game.url) return "#";
   const params = [];
-  if (skipBoot) params.push("booted=1");
+  if (skipBoot) {
+    params.push("booted=1");
+    params.push("embed=1");
+  }
   if (game.cover && !game.cover.startsWith("http")) {
     // game pages live in /games/, covers in /covers/
     params.push("cover=" + encodeURIComponent("../" + game.cover.replace(/^\//, "")));
@@ -301,10 +532,32 @@ function showPlayer(game) {
   $("boot-controls").innerHTML = game.controls ||
     "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows + Enter";
 
+  // credits + source link
+  const who = [game.developer, game.publisher].filter((v, i, a) => v && a.indexOf(v) === i).join(" / ");
+  const creditBits = [];
+  if (who) creditBits.push("Original game: " + who);
+  if (game.year) creditBits.push(game.year);
+  const creditEl = $("player-credit");
+  const sourceEl = $("player-source");
+  $("player-credit-text").textContent = creditBits.join(" · ");
+  if (game.source) {
+    sourceEl.href = game.source;
+    sourceEl.textContent = "Downloaded from MyAbandonware ↗";
+    sourceEl.hidden = false;
+  } else {
+    sourceEl.hidden = true;
+  }
+  creditEl.hidden = !creditBits.length && !game.source;
+  const sourceLabel = game.source
+    ? "via MyAbandonware" + (!creditBits.length && game.year ? " · " + game.year : "")
+    : creditBits.join(" · ");
+  $("boot-source").textContent = sourceLabel;
+  $("boot-source").hidden = !sourceLabel;
+
   // actions
   $("btn-open").href = game.url ? standaloneUrl(game) : "#";
   $("btn-open").style.display = game.url ? "" : "none";
-  $("player-note").textContent = "Use the on-screen keypad inside the game. Fullscreen gives the best feel on mobile.";
+  $("player-note").textContent = "Inside the game, tap + to show the phone keypad on desktop. Fullscreen fills the whole screen.";
 
   window.scrollTo({ top: $("player-view").offsetTop - 10, behavior: "smooth" });
 }
@@ -349,8 +602,15 @@ function route() {
 
 /* ---------- wiring ---------- */
 $("search").addEventListener("input", renderCatalog);
+$("cat-bar").addEventListener("click", (e) => {
+  const chip = e.target.closest(".cat-chip");
+  if (!chip) return;
+  activeCategory = chip.dataset.cat || "All";
+  renderCatalog();
+});
 $("clear-search").addEventListener("click", () => {
   $("search").value = "";
+  activeCategory = "All";
   renderCatalog();
   $("search").focus();
 });
@@ -364,20 +624,16 @@ $("boot").addEventListener("keydown", (e) => {
 });
 
 $("btn-fullscreen").addEventListener("click", () => {
-  // Prefer fullscreening the game's canvas (lowest overhead). Fall back to iframe/screen.
-  try {
-    const frame = $("game-frame");
-    const inner = frame.contentDocument;
-    const canvas = inner && inner.getElementById("screen");
-    const target = (canvas && canvas.requestFullscreen && canvas) ||
-                   (frame.requestFullscreen && frame) ||
-                   $("screen");
-    if (target && target.requestFullscreen) target.requestFullscreen().catch(() => {
-      if (frame.requestFullscreen) frame.requestFullscreen();
-    });
-  } catch (e) {
-    const frame = $("game-frame");
-    if (frame.requestFullscreen) frame.requestFullscreen();
+  // Fullscreen the site's screen container so the iframe (and its in-game
+  // keypad) fills the display; the game shell resizes the canvas to fit.
+  const target = $("screen");
+  if (!target.requestFullscreen) return;
+  const cur = document.fullscreenElement || document.webkitFullscreenElement;
+  if (cur) {
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  } else {
+    const req = target.requestFullscreen || target.webkitRequestFullscreen;
+    if (req) req.call(target).catch(() => {});
   }
 });
 

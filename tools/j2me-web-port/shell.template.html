@@ -71,8 +71,7 @@
     background: #0b1030;
     outline: none;
     touch-action: none;
-    border-radius: 8px;
-    box-shadow: 0 0 0 2px #1d2a5f, 0 8px 20px rgba(20, 35, 90, 0.28);
+    border-radius: 0;
   }
 
   /* ============ start screen (standalone open) ============ */
@@ -189,6 +188,7 @@
   #gamepad.on { display: flex; }
 
   .vbtn {
+    cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     flex-direction: column;
     box-sizing: border-box;
@@ -353,8 +353,7 @@
     }
     /* pantalla embutida en el cuerpo */
     body.pad-on #screen {
-      border-radius: 6px;
-      box-shadow: 0 0 0 1px #8fb2dd;
+      border-radius: 0;
     }
     #gamepad.on {
       --db: clamp(36px, 12vmin, 64px);
@@ -425,6 +424,62 @@
     .tk b { font-size: 13px; }
     .tk small { display: none; }
     .tk-star, .tk-hash { display: none; }
+  }
+
+  /* ---- EMBEDDED in the retrojav player: full-bleed game + floating controls ---- */
+  body.embed #stage { flex: 1 1 auto; }
+  body.embed.pad-on #stage { background: #000; }
+  body.embed.pad-on #stage::before { display: none; }
+  body.embed #screen { border: 0; }
+  body.embed #gamepad.on {
+    position: fixed; inset: 0;
+    display: block;
+    pointer-events: none;
+    background: none;
+    width: auto; height: auto; min-height: 0;
+    padding: 0; border: 0; box-shadow: none;
+    font-family: var(--font-pixel);
+    --db: clamp(28px, 10vmin, 48px);
+    --fire: clamp(50px, 16vmin, 78px);
+  }
+  body.embed #gamepad.on .vbtn { pointer-events: auto; }
+  body.embed #dpad {
+    position: absolute;
+    left: calc(8px + env(safe-area-inset-left));
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    background: rgba(232, 243, 255, 0.86);
+    padding: 4px;
+    border-radius: 12px;
+    box-shadow: 0 1px 0 #ffffff inset, 0 4px 12px rgba(40, 65, 140, 0.25);
+  }
+  body.embed .dbtn { border-radius: 8px; }
+  body.embed #firewrap {
+    position: absolute;
+    right: calc(10px + env(safe-area-inset-right));
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  body.embed .pad-softbar {
+    position: absolute;
+    top: calc(6px + env(safe-area-inset-top));
+    left: calc(6px + env(safe-area-inset-left));
+    width: auto;
+    flex-direction: row;
+    gap: 4px;
+    z-index: 2;
+  }
+  body.embed .sb {
+    width: auto; height: 28px; padding: 0 9px;
+    flex: 0 0 auto; border-radius: 999px;
+  }
+  body.embed .sb .dash { width: 16px; }
+  body.embed .sb.key-c { flex: 0 0 42px; height: 28px; font-size: 13px; }
+  body.embed .sb small { font-size: 9px; }
+  body.embed .pad-t9 { display: none; }
+  body.embed #fs-btn { display: none !important; }
+  body.embed #pad-toggle {
+    top: calc(6px + env(safe-area-inset-top));
+    right: calc(6px + env(safe-area-inset-right));
+    height: 30px; width: 34px; padding: 0;
   }
 </style>
 </head>

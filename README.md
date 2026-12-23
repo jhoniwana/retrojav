@@ -7,7 +7,7 @@ A static web catalog for playing retro Java (J2ME) phone games in the browser.
 ## What's inside
 
 - `index.html` — the site shell (catalog + player).
-- `assets/app.js` — the `GAMES` catalog and player logic.
+- `assets/app.js` — the `GAMES` catalog (grouped by category, with credits/source links) and player logic.
 - `assets/styles.css` — Pastel Arcade theme (CSS variables in `:root`).
 - `games/` — self-contained HTML game ports.
 - `covers/` — catalog/boot cover art.
@@ -28,6 +28,10 @@ A static web catalog for playing retro Java (J2ME) phone games in the browser.
   aspect: "3 / 4",   // "4 / 3" for landscape, "3 / 4" for portrait
   cover: "covers/my-game.png",
   icon: "MG",
+  year: "2005",
+  developer: "Studio",
+  publisher: "Publisher",
+  source: "https://www.myabandonware.com/game/...",
   controls: "<b>Mobile:</b> on-screen keypad<br><b>Keyboard:</b> arrows / WASD · Enter"
 }
 ```
