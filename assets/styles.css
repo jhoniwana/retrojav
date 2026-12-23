@@ -872,7 +872,7 @@ body.playing .hero-scene * { animation-play-state: paused !important; }
   .stat { text-align: center; }
   .panel { padding: 18px 14px 20px; }
   .device-shell { padding: 10px 10px 14px; border-radius: 24px; }
-  .game-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .game-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; }
   .cat-bar { gap: 6px; }
   .cat-chip { padding: 7px 10px; font-size: 9px; }
   .cat-heading h3 { font-size: 12px; }
@@ -893,6 +893,9 @@ body.playing .hero-scene * { animation-play-state: paused !important; }
   .star-strip .btn { flex: 1 1 100%; justify-content: center; }
 }
 @media (max-width: 380px) {
+  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .game-card .gm-name { font-size: 10px; }
+  .game-card .gm-desc { font-size: 10px; line-height: 1.35; }
   .hero-badge { font-size: 10px; padding: 7px 8px; }
   .phone { width: 170px; height: 296px; }
   .phone-screen { height: 232px; }

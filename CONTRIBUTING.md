@@ -99,4 +99,5 @@ python3 tools/j2me-web-port/perf_probe.py games/<slug>.html --seconds 15
 - [ ] Game has a cover, credits/source metadata and accurate controls.
 - [ ] Legal notice or third-party assets were not altered incorrectly.
 - [ ] No build artifacts, downloaded archives or caches are committed.
+- [ ] Responsive layout checked at 320, 360 and 390 px widths (no horizontal overflow, readable catalog cards, visible controls).
 - [ ] Screenshots/docs updated if user-facing behavior or appearance changed.
