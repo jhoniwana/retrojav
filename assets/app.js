@@ -48,6 +48,13 @@ const GAMES = [
     res: "240×320", aspect: "3 / 4",
     cover: "covers/lemmings.png", icon: "LE",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Feeding Frenzy", url: SITE + "games/feeding-frenzy.html",
+    desc: "Classic J2ME mobile game", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/feeding-frenzy.png", icon: "FF",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   }
 ];
 
