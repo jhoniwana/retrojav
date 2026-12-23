@@ -126,6 +126,16 @@ a { color: var(--cyan-ink); }
   box-shadow: 0 2px 0 #d7f7ff inset, 0 0 0 2px #22d3ff, 0 10px 20px rgba(0, 170, 255, 0.45);
 }
 
+.btn-star {
+  border-color: #f0a400;
+  color: #5a3a00;
+  background: linear-gradient(180deg, #ffe75c 0%, #ffd23d 55%, #ffb300 100%);
+  box-shadow: 0 2px 0 #fff8d6 inset, 0 6px 14px rgba(200, 140, 0, 0.28);
+}
+.btn-star:hover {
+  box-shadow: 0 2px 0 #fff8d6 inset, 0 0 0 2px #ffd23d, 0 10px 18px rgba(200, 140, 0, 0.4);
+}
+
 .btn svg { width: 14px; height: 14px; flex: none; }
 
 /* ---------- 5. Header — chrome bezel ---------- */
@@ -169,6 +179,17 @@ a { color: var(--cyan-ink); }
   transition: background 0.15s ease;
 }
 .nav a:hover { background: rgba(255, 255, 255, 0.55); }
+.nav a.nav-star {
+  color: #5a3a00;
+  text-shadow: none;
+  background: linear-gradient(180deg, #ffe75c 0%, #ffd23d 55%, #ffb300 100%);
+  border-color: #f0a400;
+  box-shadow: 0 2px 0 #fff8d6 inset, 0 4px 10px rgba(200, 140, 0, 0.3);
+}
+.nav a.nav-star:hover {
+  background: linear-gradient(180deg, #fff27a 0%, #ffe04c 55%, #ffbf1f 100%);
+  transform: translateY(-1px);
+}
 
 /* ---------- 6. Hero ---------- */
 .hero {
@@ -334,6 +355,27 @@ a { color: var(--cyan-ink); }
   transform: rotate(8deg);
   box-shadow: 0 8px 16px rgba(130, 95, 20, 0.3), 0 1px 0 #ffffff88 inset;
 }
+
+.star-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  margin: 12px 0 18px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  border: 1px solid #e6c978;
+  background: linear-gradient(100deg, #fff9df 0%, #fff0b0 58%, #ffe8f5 100%);
+  box-shadow: 0 8px 20px rgba(80, 70, 30, 0.12);
+}
+.star-strip-copy { display: flex; align-items: center; gap: 12px; flex: 1 1 320px; }
+.star-strip-icon {
+  width: 38px; height: 38px; flex: none;
+  display: grid; place-items: center;
+  font-size: 22px; line-height: 1; color: #6a4700;
+  background: linear-gradient(180deg, #fff06a 0%, #ffd23d 58%, #ffb300 100%);
+  border: 2px solid #fff; border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(130, 95, 20, 0.22);
+}
+.star-strip p { font-size: 12px; line-height: 1.5; color: #3c4a7d; margin: 0; }
+.star-strip p strong { color: var(--ink); }
 
 /* ---------- 7. Panels (unibody device look) ---------- */
 .panel {
@@ -774,6 +816,12 @@ body.playing .hero-scene * { animation-play-state: paused !important; }
   border-color: rgba(255, 255, 255, 0.95);
   color: #14204d;
 }
+.nav a.nav-star[aria-current="page"] {
+  color: #5a3a00;
+  background: linear-gradient(180deg, #ffe75c 0%, #ffd23d 55%, #ffb300 100%);
+  border-color: #fff;
+  box-shadow: 0 2px 0 #fff8d6 inset, 0 0 0 2px #ffd23d, 0 4px 10px rgba(200, 140, 0, 0.3);
+}
 .star-panel { padding-top: 28px; padding-bottom: 28px; }
 .star-hero { text-align: center; max-width: 720px; margin: 0 auto 22px; }
 .star-mark {
@@ -813,7 +861,8 @@ body.playing .hero-scene * { animation-play-state: paused !important; }
   .logo { font-size: 22px; }
   .tagline { display: none; }
   .site-header { justify-content: center; }
-  .nav { width: 100%; justify-content: center; }
+  .nav { width: 100%; justify-content: center; gap: 5px; }
+  .nav a { padding: 7px 8px; font-size: 9px; letter-spacing: .8px; }
   .hero { padding: 20px 16px; }
   .hero h1 { font-size: 24px; }
   .hero-scene { min-height: 290px; }
@@ -840,6 +889,8 @@ body.playing .hero-scene * { animation-play-state: paused !important; }
   .boot-controls { font-size: 9px; max-width: 180px; }
   .boot-start { flex-basis: 100%; justify-content: center; font-size: 13px; padding: 9px 16px; }
   .player-head h2 { font-size: 14px; }
+  .star-strip { padding: 12px 14px; }
+  .star-strip .btn { flex: 1 1 100%; justify-content: center; }
 }
 @media (max-width: 380px) {
   .hero-badge { font-size: 10px; padding: 7px 8px; }
