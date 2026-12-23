@@ -4,7 +4,7 @@
  * validan con assert; después se procesan los MIDI reales del juego y se
  * imprime una tabla (eventos / duración / noteOns / programas / canales).
  *
- * Ejecutar: node test-midisynth.js
+ * Ejecutar: node tools/j2me-web-port/tests/test-midisynth.js [midi-dir]
  * ===========================================================================*/
 'use strict';
 
@@ -12,7 +12,7 @@ var assert = require('assert');
 var fs = require('fs');
 var path = require('path');
 
-var C4DSynth = require('./midisynth.js');
+var C4DSynth = require('../glue/midisynth.js');
 
 // ---------------------------------------------------------------------------
 // Utilidades para construir SMF byte a byte
@@ -174,13 +174,19 @@ try {
 console.log('OK: la API no lanza excepciones sin audio (' + avisos + ' avisos capturados)');
 
 // ---------------------------------------------------------------------------
-// MIDI reales del juego: parser + tabla resumen
+// MIDI reales opcionales: pasa un directorio como argumento (p. ej. assets de
+// un juego extraído) para validar también sus .mid con el parser.
 // ---------------------------------------------------------------------------
-var DIR = '/home/z/my-project/j2me_src/game/sound';
+var DIR = process.argv[2] || process.env.MIDI_TEST_DIR || null;
+if (!DIR) {
+  console.log('\nOK: tests sintéticos completados (sin directorio MIDI externo).');
+  process.exit(0);
+}
+
 var files = fs.readdirSync(DIR).filter(function (f) { return /\.mid$/i.test(f); }).sort();
 assert.ok(files.length > 0, 'no hay .mid en ' + DIR);
 
-console.log('\n== MIDI reales de j2me_src/game/sound (' + files.length + ') ==');
+console.log('\n== MIDI reales de ' + DIR + ' (' + files.length + ') ==');
 console.log(
   'archivo'.padEnd(20) + 'eventos'.padStart(9) + 'duración'.padStart(12) +
   'noteOns'.padStart(9) + 'programas'.padStart(24) + 'canales'.padStart(9)

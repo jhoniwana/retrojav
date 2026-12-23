@@ -15,7 +15,8 @@ What it does:
   5. Generates covers/<slug>.png from the game's own splash/title art or screenshot.
   6. Adds the catalog entry to assets/app.js (with --add-to-catalog).
 
-Also importable: fetch_game(url, slug) returns a GamePack with all the pieces.
+Also importable: prepare_game(url, slug, args, offline=False) returns the extracted
+pack plus manifest metadata, cover hints and catalog metadata.
 """
 import argparse
 import html as htmllib
@@ -36,7 +37,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = Path(__file__).resolve().parent
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-CACHE_DIR = Path(os.environ.get("RETROJAV_PORT_CACHE", "/home/jhon/.cache/retrojav-port"))
+sys.path.insert(0, str(TOOL))
+from envutil import cache_dir
+CACHE_DIR = cache_dir()
 
 import threading
 _tls = threading.local()
@@ -278,52 +281,71 @@ def normalize_genre(g):
     return g[:16] if g else "Action"
 
 
-def prepare_game(url, slug, args):
-    """Download + extract + inspect. Returns dict with jsrc, manifest path, props, etc."""
-    page, _ = fetch(url)
-    page_html = page.decode("utf-8", "ignore")
-    title_m = re.search(r'class="game-intro__title[^"]*"[^>]*>\s*([^<]+)', page_html)
-    if not title_m:
-        title_m = re.search(r"<h1[^>]*>\s*([^<]+)", page_html)
-    raw_name = title_m.group(1).strip() if title_m else slug
-    name = args.name or re.sub(r"\s+", " ", htmllib.unescape(raw_name)).strip()
+def prepare_game(url, slug, args, offline=False):
+    """Download or reuse cached ZIP, extract it and inspect the game.
 
-    # light metadata for the catalog (genre / description / year)
-    gm = re.search(r'class="c-breadcrumb__item"[^>]*>([^<]+)</a>\s*</li>\s*(?:<!--.*?-->\s*)*</ol>', page_html)
-    genre = None
-    for m in re.finditer(r'href="/browse/genre/[^"]*/"[^>]*>([^<]+)</a>', page_html):
-        genre = htmllib.unescape(m.group(1)).strip()
-        if genre and genre.lower() not in ("genres", "genre"):
-            break
-    meta_desc = ""
-    dm = re.search(r'<meta name="description" content="([^"]+)"', page_html)
-    if dm:
-        meta_desc = htmllib.unescape(dm.group(1)).strip()
-    year = None
-    ym = re.search(r'(\d{4}), the year .*? was released', meta_desc)
-    if ym:
-        year = ym.group(1)
-    pub = None
-    pm = re.search(r'Published by ([^.,]+)', meta_desc)
-    if pm:
-        pub = pm.group(1).strip()
-    ld = extract_metadata(page_html, genre)
-    if ld.get("genre"):
-        genre = ld["genre"]
-    if ld.get("year"):
-        year = ld["year"]
-    if ld.get("publisher"):
-        pub = ld["publisher"]
-    dev = ld.get("developer")
-
-    cands = j2me_downloads(page_html)
-    dl = pick_download(cands)
-    if not dl:
-        raise RuntimeError("no J2ME download found")
-
+    With offline=True no network request is made: the cached
+    <cache>/<slug>.download.zip must already exist and catalog metadata comes
+    from args (used by rebuild_existing.py).
+    """
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     zpath = CACHE_DIR / f"{slug}.download.zip"
-    if os.environ.get("RETROJAV_REUSE_CACHE") == "1" and zpath.exists():
+    cached = zpath.exists()
+    if offline and not cached:
+        raise RuntimeError(f"cached ZIP not found for offline rebuild: {zpath}")
+
+    if offline:
+        page_html = ""
+        cands = []
+        dl = None
+        name = args.name or slug
+        genre = getattr(args, "genre", None)
+        meta_desc = getattr(args, "desc", None) or ""
+        year = getattr(args, "year", None)
+        pub = getattr(args, "publisher", None)
+        dev = getattr(args, "developer", None)
+    else:
+        page, _ = fetch(url)
+        page_html = page.decode("utf-8", "ignore")
+        title_m = re.search(r'class="game-intro__title[^"]*"[^>]*>\s*([^<]+)', page_html)
+        if not title_m:
+            title_m = re.search(r"<h1[^>]*>\s*([^<]+)", page_html)
+        raw_name = title_m.group(1).strip() if title_m else slug
+        name = args.name or re.sub(r"\s+", " ", htmllib.unescape(raw_name)).strip()
+
+        # light metadata for the catalog (genre / description / year)
+        genre = None
+        for m in re.finditer(r'href="/browse/genre/[^"]*/"[^>]*>([^<]+)</a>', page_html):
+            genre = htmllib.unescape(m.group(1)).strip()
+            if genre and genre.lower() not in ("genres", "genre"):
+                break
+        meta_desc = ""
+        dm = re.search(r'<meta name="description" content="([^"]+)"', page_html)
+        if dm:
+            meta_desc = htmllib.unescape(dm.group(1)).strip()
+        year = None
+        ym = re.search(r'(\d{4}), the year .*? was released', meta_desc)
+        if ym:
+            year = ym.group(1)
+        pub = None
+        pm = re.search(r'Published by ([^.,]+)', meta_desc)
+        if pm:
+            pub = pm.group(1).strip()
+        ld = extract_metadata(page_html, genre)
+        if ld.get("genre"):
+            genre = ld["genre"]
+        if ld.get("year"):
+            year = ld["year"]
+        if ld.get("publisher"):
+            pub = ld["publisher"]
+        dev = ld.get("developer")
+
+        cands = j2me_downloads(page_html)
+        dl = pick_download(cands)
+        if not dl:
+            raise RuntimeError("no J2ME download found")
+
+    if cached and (offline or os.environ.get("RETROJAV_REUSE_CACHE") == "1"):
         data = zpath.read_bytes()
     else:
         data, _ = fetch(dl[1], url)
@@ -413,14 +435,15 @@ def prepare_game(url, slug, args):
     if not midlet or midlet == "Main" and guessed_midlet:
         midlet = guessed_midlet or midlet or "GameMIDlet"
 
-    # screenshot fallback for cover
+    # screenshot fallback for cover (online port only)
     shot = None
-    m = re.search(r'href="(/media/screenshots/[^"]+\.(?:png|jpg|gif))"', page_html)
-    if m:
-        try:
-            shot, _ = fetch("https://www.myabandonware.com" + m.group(1))
-        except Exception:
-            pass
+    if page_html:
+        m = re.search(r'href="(/media/screenshots/[^"]+\.(?:png|jpg|gif))"', page_html)
+        if m:
+            try:
+                shot, _ = fetch("https://www.myabandonware.com" + m.group(1))
+            except Exception:
+                pass
 
     return {
         "url": url, "slug": slug, "name": name, "downloads": cands, "dl": dl,

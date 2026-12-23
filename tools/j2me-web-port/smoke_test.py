@@ -12,6 +12,9 @@ from urllib.parse import quote
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from envutil import chrome_path
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -26,11 +29,14 @@ def main():
     browser = None
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(
-                executable_path="/opt/google/chrome/chrome",
+            launch_kwargs = dict(
                 args=["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
                       "--autoplay-policy=no-user-gesture-required"],
             )
+            chrome = chrome_path()
+            if chrome:
+                launch_kwargs["executable_path"] = chrome
+            browser = p.chromium.launch(**launch_kwargs)
             page = browser.new_page(viewport={"width": 900, "height": 800})
             errors = []
             logs = []

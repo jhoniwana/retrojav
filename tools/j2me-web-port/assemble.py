@@ -10,7 +10,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 FONT = os.path.join(ROOT, "assets", "fonts", "pixelify-sans.woff2")
 GAME_DIR = os.environ.get("GAME_SRC")
-OVERRIDE_DIR = os.environ.get("OVERRIDE_DIR", os.path.join(HERE, "extra"))
 OUT = os.environ.get("OUT_HTML")
 GAME_NAME = os.environ.get("GAME_NAME", "J2ME Game")
 GAME_TITLE = os.environ.get("GAME_TITLE", GAME_NAME)
@@ -58,14 +57,6 @@ def collect_resources():
                 except Exception as e:
                     print(f"[assemble] warning: could not transcode {rel}: {e}")
             res[rel] = data
-    if os.path.isdir(OVERRIDE_DIR):
-        for root, dirs, files in os.walk(OVERRIDE_DIR):
-            for f in files:
-                path = os.path.join(root, f)
-                rel = os.path.relpath(path, OVERRIDE_DIR).replace(os.sep, "/")
-                with open(path, "rb") as fh:
-                    res[rel] = fh.read()
-                print(f"[assemble] override applied: {rel}")
     return res
 
 

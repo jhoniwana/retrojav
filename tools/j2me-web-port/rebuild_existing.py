@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """Rebuild every existing catalog game with the current shim/shell/boot.js.
 
-Uses the cached MyAbandonware ZIPs in /home/jhon/.cache/retrojav-port, builds
-in isolated worker copies of the toolkit, smoke-tests the result and only then
-atomically replaces games/<slug>.html (restoring the old file on failure).
-Catalog entries and covers are left untouched.
+Uses the cached MyAbandonware ZIPs in RETROJAV_PORT_CACHE (~/.cache/retrojav-port
+by default) completely offline, builds in isolated worker copies of the
+toolkit, smoke-tests the result and only then atomically replaces
+games/<slug>.html (restoring the old file on failure). Catalog entries and
+covers are left untouched. Local-source ports (collider-4d, armadillo-gold-rush)
+are skipped; rebuild those separately when their source JARs change.
 """
 import argparse, concurrent.futures, html, importlib.util, json, os, re, shutil, signal, subprocess, sys, time
 from pathlib import Path
 
 TOOL = Path(__file__).resolve().parent
 ROOT = TOOL.parents[1]
-CACHE = Path(os.environ.get("RETROJAV_PORT_CACHE", "/home/jhon/.cache/retrojav-port"))
+sys.path.insert(0, str(TOOL))
+from envutil import cache_dir
+CACHE = cache_dir()
 
 spec = importlib.util.spec_from_file_location("port_maw", str(TOOL / "port-myabandonware.py"))
 port_maw = importlib.util.module_from_spec(spec); spec.loader.exec_module(port_maw)
@@ -75,7 +79,7 @@ def rebuild_one(entry, wtool):
     pack = None
     try:
         os.environ["RETROJAV_REUSE_CACHE"] = "1"
-        pack = port_maw.prepare_game(src, slug, Args(entry, w, h))
+        pack = port_maw.prepare_game(src, slug, Args(entry, w, h), offline=True)
         wlog(f"[rebuild] {entry['name']} {w}x{h} {src}")
         out = port_maw.build_game(pack, tmp_out, tool_dir=wtool, timeout=240)
         wlog("\n".join(out.strip().splitlines()[-3:]))

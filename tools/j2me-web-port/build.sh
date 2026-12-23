@@ -62,7 +62,6 @@ mkdir -p build/patcher-classes
 java -jar "$ECJ" -encoding UTF-8 -source 11 -target 11 -nowarn -cp "$ASM" \
   -d build/patcher-classes \
   patcher/src/collider/patch/PatchGame.java patcher/src/collider/patch/FixHands.java
-# FixHands is harmless for non-Collider games (only acts on matching patterns)
 # FixHands only applies to Collider 4D; skip it for other games
 if [ -f "$HERE/build/game-src/interface/h_title.png" ]; then
   java -cp build/patcher-classes:"$ASM" collider.patch.FixHands "$HERE/build/game-src" || true
@@ -131,7 +130,7 @@ fi
 MIDLET_CLASS="${MIDLET_CLASS:-GameMIDlet}"
 echo "[build] MIDlet class: $MIDLET_CLASS"
 
-# generate Main.java wrapper
+# generate per-game launcher
 cat > "$HERE/build/generated/RetroJavLauncher.java" <<JAVA
 import collider.web.Canvas2D;
 import collider.web.EventPump;
@@ -186,7 +185,7 @@ mkdir -p build/generated-stubs
 python3 gen_stubs.py build/gameclasses build/generated-stubs --shim-src shim/src || true
 
 echo "[build] 3/5 compiling MIDP shim (ECJ)..."
-find shim/src build/generated-stubs -name '*.java' ! -path '*/collider/web/Cfg.java' ! -path '*/Main.java' ! -path '*/RetroJavLauncher.java' > build/shim-sources.txt
+find shim/src build/generated-stubs -name '*.java' ! -path '*/collider/web/Cfg.java' ! -path '*/RetroJavLauncher.java' > build/shim-sources.txt
 echo "$HERE/build/generated/collider/web/Cfg.java" >> build/shim-sources.txt
 echo "$HERE/build/generated/RetroJavLauncher.java" >> build/shim-sources.txt
 CP="$HERE/build/gameclasses:$JSO"

@@ -1,7 +1,7 @@
 /* ============================================================
- * Collider 4D — glue del runtime web (puente Java/TeaVM <-> página)
- * C4DJ: superficies canvas, primitivas, RMS (localStorage), WAV,
- * callbacks y presentación a 60 Hz.
+ * retrojav — glue del runtime web de ports J2ME (puente Java/TeaVM <-> página)
+ * C4DJ: superficies canvas, primitivas, RMS (localStorage), audio, callbacks,
+ * presentación ~30/60 Hz y gamepad táctil.
  * ============================================================ */
 (function () {
     'use strict';

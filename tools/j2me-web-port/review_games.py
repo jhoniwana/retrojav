@@ -4,7 +4,8 @@ erroring screens, and builds contact sheets for manual inspection.
 
 Usage: python3 tools/j2me-web-port/review_games.py [games/*.html ...]
 Outputs screenshots + review_report.json + review_sheet_*.png in
-/home/jhon/.cache/retrojav-port/review/
+$RETROJAV_REVIEW_OUT (default: <RETROJAV_PORT_CACHE>/review, i.e.
+~/.cache/retrojav-port/review).
 """
 import base64
 import io
@@ -18,8 +19,11 @@ from urllib.parse import quote
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path("/home/jhon/.cache/retrojav-port/review")
-CHROME = "/opt/google/chrome/chrome"
+TOOL = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOL))
+from envutil import cache_dir, chrome_path
+OUT = Path(os.environ.get("RETROJAV_REVIEW_OUT", str(cache_dir() / "review")))
+CHROME = chrome_path()
 
 
 def capture(browser, html_path: Path, slug: str):
@@ -27,9 +31,12 @@ def capture(browser, html_path: Path, slug: str):
     own = None
     if browser is None:
         p = sync_playwright().start()
-        own = (p, p.chromium.launch(executable_path=CHROME,
-                                    args=["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
-                                          "--autoplay-policy=no-user-gesture-required"]))
+        launch_kwargs = dict(
+            args=["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
+                  "--autoplay-policy=no-user-gesture-required"])
+        if CHROME:
+            launch_kwargs["executable_path"] = CHROME
+        own = (p, p.chromium.launch(**launch_kwargs))
         browser = own[1]
     page = browser.new_page(viewport={"width": 700, "height": 760})
     errors = []

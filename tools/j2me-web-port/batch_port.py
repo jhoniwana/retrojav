@@ -27,11 +27,12 @@ from pathlib import Path
 
 TOOL = Path(__file__).resolve().parent
 ROOT = TOOL.parents[1]
-CACHE = Path(os.environ.get("RETROJAV_PORT_CACHE", "/home/jhon/.cache/retrojav-port"))
+sys.path.insert(0, str(TOOL))
+from envutil import cache_dir
+CACHE = cache_dir()
 STATE_PATH = CACHE / "batch_state.json"
 LOG_DIR = CACHE / "logs"
 
-sys.path.insert(0, str(TOOL))
 import importlib.util
 spec = importlib.util.spec_from_file_location("port_maw", str(TOOL / "port-myabandonware.py"))
 port_maw = importlib.util.module_from_spec(spec)

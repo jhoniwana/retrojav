@@ -1,7 +1,6 @@
 /* ============================================================================
  * C4DSynth — Sintetizador "General MIDI lite" + reproductor de Standard MIDI
  * File (SMF) en JavaScript puro sobre Web Audio API.
- * Port web de Collider 4D (subagente 3: audio/música).
  *
  * Fichero AUTOCONTENIDO: sin módulos ES, sin imports, sin dependencias.
  * Pensado para inlinearse dentro de un único HTML servido desde file://.

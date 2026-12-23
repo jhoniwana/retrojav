@@ -12,11 +12,15 @@ so a 15-minute run shows drift instead of hiding it in a final average.
 """
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 from urllib.parse import quote
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from envutil import chrome_path
 
 INIT = r"""
 (() => {
@@ -120,8 +124,11 @@ def main():
                        "--autoplay-policy=no-user-gesture-required"]
         if not args.headed:
             launch_args += ["--disable-gpu", "--disable-dev-shm-usage"]
-        b = p.chromium.launch(executable_path="/opt/google/chrome/chrome",
-                              headless=not args.headed, args=launch_args)
+        launch_kwargs = dict(headless=not args.headed, args=launch_args)
+        chrome = chrome_path()
+        if chrome:
+            launch_kwargs["executable_path"] = chrome
+        b = p.chromium.launch(**launch_kwargs)
         pg = b.new_page(viewport={"width": 360, "height": 520})
         pg.add_init_script(INIT)
         pg.goto(url, wait_until="load", timeout=25000)
