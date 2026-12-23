@@ -487,6 +487,71 @@ const GAMES = [
     developer: "Game Square Interactive Co., Ltd.",
     source: "https://www.myabandonware.com/game/after-dark-under-the-moon-light-wh7",
     controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "American Popstar: Road to Celebrity", url: SITE + "games/american-popstar-road-to-celebrity.html",
+    desc: "Action game by Gameloft S.A.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/american-popstar-road-to-celebrity.png", icon: "AP",
+    year: "2007",
+    developer: "Gameloft Inc.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/american-popstar-road-to-celebrity-w1c",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Arch Angel", url: SITE + "games/arch-angel.html",
+    desc: "Action game by Wait4u Co., Ltd.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/arch-angel.png", icon: "AA",
+    year: "2004",
+    developer: "WithMobile",
+    publisher: "Wait4u Co., Ltd.",
+    source: "https://www.myabandonware.com/game/arch-angel-w1p",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Asphalt 4: Elite Racing", url: SITE + "games/asphalt-4-elite-racing.html",
+    desc: "Racing game by Gameloft S.A.", genre: "Racing",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/asphalt-4-elite-racing.png", icon: "A4",
+    year: "2008",
+    developer: "Gameloft Software Shanghai Ltd.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/asphalt-4-elite-racing-vx1",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Beowulf: The Mobile Game", url: SITE + "games/beowulf-the-mobile-game.html",
+    desc: "Action game by Gameloft S.A.", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/beowulf-the-mobile-game.png", icon: "BT",
+    year: "2007",
+    developer: "Gameloft Software Beijing Ltd.",
+    publisher: "Gameloft S.A.",
+    source: "https://www.myabandonware.com/game/beowulf-the-mobile-game-wgi",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Big Kahuna Reef", url: SITE + "games/big-kahuna-reef.html",
+    desc: "Puzzle game by Reflexive Entertainment Inc.", genre: "Puzzle",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/big-kahuna-reef.png", icon: "BK",
+    year: "2004",
+    developer: "Reflexive Entertainment Inc.",
+    publisher: "Reflexive Entertainment Inc.",
+    source: "https://www.myabandonware.com/game/big-kahuna-reef-dz8",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
+  },
+  {
+    name: "Bobby Bearing", url: SITE + "games/bobby-bearing.html",
+    desc: "Action game by The Edge", genre: "Action",
+    res: "240×320", aspect: "3 / 4",
+    cover: "covers/bobby-bearing.png", icon: "BB",
+    year: "1986",
+    publisher: "The Edge",
+    source: "https://www.myabandonware.com/game/bobby-bearing-4lf",
+    controls: "<b>Mobile:</b> on-screen keypad — D-pad + FIRE<br><b>Keyboard:</b> arrows / WASD · Enter"
   }
 ];
 
